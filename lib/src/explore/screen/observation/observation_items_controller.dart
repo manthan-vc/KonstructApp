@@ -1,0 +1,292 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'package:get/get.dart';
+import 'package:konstruct/apiservices/core_http.dart';
+import 'package:konstruct/constant/application_url.dart';
+import 'package:konstruct/sessions/local_preference.dart';
+import 'package:konstruct/src/profile/controller/schedule_controller.dart';
+import 'package:konstruct/src/profile/model/profile_model.dart';
+import 'observation_item_model.dart';
+
+class ObservationItemsController extends GetxController {
+  var isLoading = false.obs;
+  var observationItems = <ObservationItemModel>[].obs;
+  var errorMessage = ''.obs;
+  var isChecker = false.obs;
+
+  var selectedProjectId = ''.obs;
+  var selectedProjectName = ''.obs;
+  var availableProjects = <Accesses>[].obs;
+
+  var searchQuery = ''.obs;
+  var selectedStatusFilter = 'All'.obs;
+
+  int get totalCount => observationItems.length;
+
+  int get openCount => observationItems.where((e) {
+        final s = e.status.toLowerCase();
+        return s == 'open' || s == 'pending' || s.contains('assigned');
+      }).length;
+
+  int get inProgressCount => observationItems.where((e) {
+        final s = e.status.toLowerCase();
+        return s.contains('progress') || s.contains('work');
+      }).length;
+
+  int get resolvedCount => observationItems.where((e) {
+        final s = e.status.toLowerCase();
+        return s.contains('resolved') || s.contains('completed');
+      }).length;
+
+  int get closedCount => observationItems.where((e) {
+        final s = e.status.toLowerCase();
+        return s.contains('close') || s.contains('approved');
+      }).length;
+
+  List<ObservationItemModel> get filteredObservationItems {
+    final query = searchQuery.value.trim().toLowerCase();
+    final filter = selectedStatusFilter.value;
+
+    return observationItems.where((item) {
+      final s = item.status.toLowerCase();
+
+      // Status Filter Matching
+      if (filter == 'Open') {
+        final isOpen = s == 'open' || s == 'pending' || s.contains('assigned');
+        if (!isOpen) return false;
+      } else if (filter == 'In Progress') {
+        final isInProgress = s.contains('progress') || s.contains('work');
+        if (!isInProgress) return false;
+      } else if (filter == 'Resolved') {
+        final isResolved = s.contains('resolved') || s.contains('completed');
+        if (!isResolved) return false;
+      } else if (filter == 'Closed') {
+        final isClosed = s.contains('close') || s.contains('approved');
+        if (!isClosed) return false;
+      }
+
+      // Search Query Matching
+      if (query.isNotEmpty) {
+        final idStr = item.id.toString().toLowerCase();
+        final obsIdStr = item.observation.toString().toLowerCase();
+        final checklist = item.observationHeader.checklistName.toLowerCase();
+        final remark = (item.observationRemark ?? '').toLowerCase();
+        final gap = (item.gapTypeName ?? item.gapType ?? '').toLowerCase();
+        final project = (item.observationHeader.projectName ?? '').toLowerCase();
+        final location = (item.observationHeader.customLocation ??
+                item.observationHeader.floorName ??
+                item.observationHeader.towerName ??
+                '')
+            .toLowerCase();
+
+        final matches = idStr.contains(query) ||
+            obsIdStr.contains(query) ||
+            checklist.contains(query) ||
+            remark.contains(query) ||
+            gap.contains(query) ||
+            project.contains(query) ||
+            location.contains(query);
+
+        if (!matches) return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    checkUserRole();
+    loadInitialProjectAndFetch();
+  }
+
+  Future<void> checkUserRole() async {
+    final String role = (await LocalPreference.getRole()).trim().toUpperCase();
+    if (role.contains("CHECKER")) {
+      isChecker.value = true;
+    } else {
+      isChecker.value = false;
+    }
+  }
+
+  Future<void> loadInitialProjectAndFetch() async {
+    // Load available projects
+    final accessList = await LocalPreference.getAccessList();
+    if (accessList != null && accessList.isNotEmpty) {
+      availableProjects.value = accessList;
+    }
+
+    // Load selected project
+    final selectedProject = await LocalPreference.getSelectedProject();
+    if (selectedProject != null) {
+      selectedProjectId.value = (selectedProject.projectId ?? '').toString();
+      selectedProjectName.value = selectedProject.projectName ?? '';
+    } else if (availableProjects.isNotEmpty) {
+      final first = availableProjects.first;
+      selectedProjectId.value = (first.projectId ?? '').toString();
+      selectedProjectName.value = first.projectName ?? '';
+      await LocalPreference.setSelectedProject(first);
+    }
+
+    await fetchObservationItems();
+  }
+
+  Future<void> onProjectSelected(Accesses project) async {
+    selectedProjectId.value = (project.projectId ?? '').toString();
+    selectedProjectName.value = project.projectName ?? '';
+    await LocalPreference.setSelectedProject(project);
+
+    if (Get.isRegistered<ScheduleController>()) {
+      Get.find<ScheduleController>().selectedProject.value = project;
+    }
+
+    await fetchObservationItems();
+  }
+
+  Future<void> fetchObservationItems() async {
+    isLoading.value = true;
+    errorMessage.value = '';
+
+    try {
+      String url = '${ApplicationUrl.baseUrlCheckList}observations/';
+      if (selectedProjectId.value.isNotEmpty) {
+        url += '?project=${selectedProjectId.value}';
+      }
+
+      log('Observation Items URL: $url');
+      final response = await getHttp(url);
+      log('Response Status: ${response.statusCode}');
+      log('Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final dynamic data = json.decode(response.body);
+        List<dynamic> rawList = [];
+
+        if (data is List) {
+          rawList = data;
+        } else if (data is Map && data.containsKey('results') && data['results'] is List) {
+          rawList = data['results'];
+        } else if (data is Map && data.containsKey('data') && data['data'] is List) {
+          rawList = data['data'];
+        } else if (data is Map && data.containsKey('items') && data['items'] is List) {
+          rawList = [data];
+        }
+
+        List<ObservationItemModel> items = [];
+        for (var obs in rawList) {
+          if (obs is Map<String, dynamic>) {
+            if (obs.containsKey('items') &&
+                obs['items'] is List &&
+                (obs['items'] as List).isNotEmpty) {
+              for (var subItem in obs['items']) {
+                if (subItem is Map<String, dynamic>) {
+                  Map<String, dynamic> merged = Map<String, dynamic>.from(subItem);
+                  merged['observation_header'] = obs;
+                  merged['observation'] = obs['id'] ?? subItem['observation'] ?? subItem['id'] ?? 0;
+                  items.add(ObservationItemModel.fromJson(merged));
+                }
+              }
+            } else {
+              items.add(ObservationItemModel.fromJson(obs));
+            }
+          }
+        }
+
+        observationItems.value = items;
+      } else if (response.statusCode == 401 || response.statusCode == 403) {
+        errorMessage.value =
+            'Your session has expired. Please re-login to continue.';
+      } else if (response.statusCode >= 500) {
+        errorMessage.value =
+            'Server is currently unreachable. Please try again in a few moments.';
+      } else {
+        errorMessage.value =
+            'Unable to load observations right now. Please try again.';
+      }
+    } catch (e) {
+      log('Error fetching observation items: $e');
+      final str = e.toString().toLowerCase();
+      if (str.contains('socketexception') ||
+          str.contains('failed host lookup') ||
+          str.contains('network is unreachable') ||
+          str.contains('clientexception') ||
+          str.contains('connection refused') ||
+          str.contains('connection closed') ||
+          str.contains('connection reset') ||
+          str.contains('handshakeexception')) {
+        errorMessage.value =
+            'No Internet Connection. Please check your network settings and try again.';
+      } else if (str.contains('timeoutexception') || str.contains('timed out')) {
+        errorMessage.value =
+            'Request timed out. Please check your connection and try again.';
+      } else {
+        errorMessage.value =
+            'Something went wrong while loading observations. Please try again.';
+      }
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  @override
+  Future<void> refresh() async {
+    await fetchObservationItems();
+  }
+
+  /// Returns a hex color string for the given status
+  String getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+      case 'open':
+        return '0xFFFFA726'; // Orange
+      case 'in_progress':
+      case 'in progress':
+        return '0xFF42A5F5'; // Blue
+      case 'completed':
+      case 'resolved':
+        return '0xFF66BB6A'; // Green
+      case 'rejected':
+        return '0xFFEF5350'; // Red
+      case 'approved':
+      case 'closed':
+        return '0xFF78909C'; // Blue Grey
+      default:
+        return '0xFF9E9E9E'; // Grey
+    }
+  }
+
+  String formatDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'N/A';
+    try {
+      final date = DateTime.parse(dateString).toLocal();
+      final day = date.day.toString().padLeft(2, '0');
+      final month = date.month.toString().padLeft(2, '0');
+      final year = date.year;
+      return '$day/$month/$year';
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  String formatDateTime(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'N/A';
+    try {
+      final date = DateTime.parse(dateString).toLocal();
+      final day = date.day.toString().padLeft(2, '0');
+      final month = date.month.toString().padLeft(2, '0');
+      final year = date.year;
+
+      final hourInt = date.hour;
+      final minute = date.minute.toString().padLeft(2, '0');
+      final period = hourInt >= 12 ? 'PM' : 'AM';
+      final hour12 =
+          hourInt == 0 ? 12 : (hourInt > 12 ? hourInt - 12 : hourInt);
+      final hourStr = hour12.toString().padLeft(2, '0');
+
+      return '$day/$month/$year, $hourStr:$minute $period';
+    } catch (e) {
+      return dateString;
+    }
+  }
+}
