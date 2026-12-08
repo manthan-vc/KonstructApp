@@ -890,6 +890,30 @@ class _ProjectScreenState extends State<ProjectScreen> {
     });
   }
 
+  bool _ensurePhaseSelected(String towerID) {
+    final selectedPhaseId = projectController.selectedTowerPhase[towerID];
+    final isValid = selectedPhaseId != null &&
+        projectController.towerChecklistPhase
+            .any((phase) => phase.id == selectedPhaseId);
+    if (!isValid) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Please select a phase first'),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: _inkPrimary,
+            duration: const Duration(seconds: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      return false;
+    }
+    return true;
+  }
+
   // ─── Tower Trailing Actions ───────────────────────────────────────────────
 
   Widget _buildTowerTrailingActions(
@@ -903,6 +927,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
           tooltip: "Add Checklist",
           onPressed: () async {
             HapticFeedback.selectionClick();
+            if (!_ensurePhaseSelected(towerID)) return;
             final selectedPhaseId =
                 projectController.selectedTowerPhase[towerID];
             final phaseModel = projectController.towerChecklistPhase
@@ -954,6 +979,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
             badgeCount: count,
             onPressed: () async {
               HapticFeedback.selectionClick();
+              if (!_ensurePhaseSelected(towerID)) return;
               final data = projectController.towerChecklistResponse[towerID];
               if (data != null) {
                 final role = await LocalPreference.getRole();
@@ -1088,6 +1114,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                     borderRadius: BorderRadius.circular(10),
                     onTap: () {
                       HapticFeedback.selectionClick();
+                      if (!_ensurePhaseSelected(towerID)) return;
                       Get.to(
                         () => UnitsScreen(
                           towerName: floor.name ?? "",

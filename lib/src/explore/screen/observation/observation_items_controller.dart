@@ -21,7 +21,15 @@ class ObservationItemsController extends GetxController {
   var searchQuery = ''.obs;
   var selectedStatusFilter = 'All'.obs;
 
-  int get totalCount => observationItems.length;
+  // Pagination State
+  var currentPage = 1.obs;
+  var pageSize = 12.obs;
+  var hasMore = true.obs;
+  var isLoadingMore = false.obs;
+  var apiTotalCount = 0.obs;
+
+  int get totalCount =>
+      apiTotalCount.value > 0 ? apiTotalCount.value : observationItems.length;
 
   int get openCount => observationItems.where((e) {
         final s = e.status.toLowerCase();
@@ -129,7 +137,7 @@ class ObservationItemsController extends GetxController {
       await LocalPreference.setSelectedProject(first);
     }
 
-    await fetchObservationItems();
+    await fetchObservationItems(page: 1);
   }
 
   Future<void> onProjectSelected(Accesses project) async {
@@ -141,18 +149,42 @@ class ObservationItemsController extends GetxController {
       Get.find<ScheduleController>().selectedProject.value = project;
     }
 
-    await fetchObservationItems();
+    await fetchObservationItems(page: 1);
   }
 
-  Future<void> fetchObservationItems() async {
-    isLoading.value = true;
+  Future<void> fetchObservationItems({
+    int page = 1,
+    bool isSilent = false,
+  }) async {
+    final bool isLoadMore = page > 1;
+    if (isLoadMore &&
+        (isLoading.value || isLoadingMore.value || !hasMore.value)) {
+      return;
+    }
+    if (!isLoadMore && isLoading.value) {
+      return;
+    }
+
+    if (isLoadMore) {
+      isLoadingMore.value = true;
+    } else {
+      currentPage.value = 1;
+      hasMore.value = true;
+      if (!isSilent) {
+        isLoading.value = true;
+      }
+    }
     errorMessage.value = '';
 
     try {
-      String url = '${ApplicationUrl.baseUrlCheckList}observations/';
-      if (selectedProjectId.value.isNotEmpty) {
-        url += '?project=${selectedProjectId.value}';
-      }
+      final queryParams = <String>[
+        if (selectedProjectId.value.isNotEmpty)
+          'project=${selectedProjectId.value}',
+        'page=$page',
+        'page_size=${pageSize.value}',
+      ];
+      final String url =
+          '${ApplicationUrl.baseUrlCheckList}observations/?${queryParams.join('&')}';
 
       log('Observation Items URL: $url');
       final response = await getHttp(url);
@@ -162,15 +194,39 @@ class ObservationItemsController extends GetxController {
       if (response.statusCode == 200) {
         final dynamic data = json.decode(response.body);
         List<dynamic> rawList = [];
+        bool nextAvailable = false;
+        int? totalFromApi;
 
         if (data is List) {
           rawList = data;
-        } else if (data is Map && data.containsKey('results') && data['results'] is List) {
-          rawList = data['results'];
-        } else if (data is Map && data.containsKey('data') && data['data'] is List) {
-          rawList = data['data'];
-        } else if (data is Map && data.containsKey('items') && data['items'] is List) {
-          rawList = [data];
+          nextAvailable = rawList.length >= pageSize.value;
+        } else if (data is Map) {
+          if (data.containsKey('results') && data['results'] is List) {
+            rawList = data['results'];
+          } else if (data.containsKey('data') && data['data'] is List) {
+            rawList = data['data'];
+          } else if (data.containsKey('items') && data['items'] is List) {
+            rawList = [data];
+          }
+
+          if (data['count'] is int) {
+            totalFromApi = data['count'] as int;
+          } else if (data['total'] is int) {
+            totalFromApi = data['total'] as int;
+          } else if (data['total_count'] is int) {
+            totalFromApi = data['total_count'] as int;
+          }
+
+          if (data.containsKey('next')) {
+            nextAvailable =
+                data['next'] != null && data['next'].toString().isNotEmpty;
+          } else if (data.containsKey('has_next')) {
+            nextAvailable = data['has_next'] == true;
+          } else if (data['total_pages'] is int) {
+            nextAvailable = page < (data['total_pages'] as int);
+          } else {
+            nextAvailable = rawList.length >= pageSize.value;
+          }
         }
 
         List<ObservationItemModel> items = [];
@@ -193,7 +249,22 @@ class ObservationItemsController extends GetxController {
           }
         }
 
-        observationItems.value = items;
+        if (isLoadMore) {
+          final existingIds = observationItems.map((e) => e.id).toSet();
+          final newItems =
+              items.where((e) => !existingIds.contains(e.id)).toList();
+          observationItems.addAll(newItems);
+        } else {
+          observationItems.value = items;
+        }
+
+        currentPage.value = page;
+        hasMore.value = nextAvailable;
+        if (totalFromApi != null) {
+          apiTotalCount.value = totalFromApi;
+        } else if (!isLoadMore) {
+          apiTotalCount.value = items.length;
+        }
       } else if (response.statusCode == 401 || response.statusCode == 403) {
         errorMessage.value =
             'Your session has expired. Please re-login to continue.';
@@ -226,12 +297,18 @@ class ObservationItemsController extends GetxController {
       }
     } finally {
       isLoading.value = false;
+      isLoadingMore.value = false;
     }
+  }
+
+  Future<void> loadMoreObservationItems() async {
+    if (isLoading.value || isLoadingMore.value || !hasMore.value) return;
+    await fetchObservationItems(page: currentPage.value + 1);
   }
 
   @override
   Future<void> refresh() async {
-    await fetchObservationItems();
+    await fetchObservationItems(page: 1);
   }
 
   /// Returns a hex color string for the given status

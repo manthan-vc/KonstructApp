@@ -19,16 +19,29 @@ class _ObservationListItemsScreenState
   final ObservationItemsController controller =
       Get.put(ObservationItemsController());
   final TextEditingController _searchCtrl = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     controller.checkUserRole();
     controller.loadInitialProjectAndFetch();
   }
 
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    if (currentScroll >= maxScroll - 200) {
+      controller.loadMoreObservationItems();
+    }
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchCtrl.dispose();
     super.dispose();
   }
@@ -247,7 +260,8 @@ class _ObservationListItemsScreenState
                   return _buildLoadingSkeleton();
                 }
 
-                if (controller.errorMessage.value.isNotEmpty) {
+                if (controller.errorMessage.value.isNotEmpty &&
+                    controller.observationItems.isEmpty) {
                   return _buildErrorState();
                 }
 
@@ -257,12 +271,20 @@ class _ObservationListItemsScreenState
                   return _buildEmptyState();
                 }
 
+                final bool showFooter = controller.isLoadingMore.value ||
+                    controller.hasMore.value;
+
                 return ListView.separated(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(
                       left: 16, right: 16, top: 12, bottom: 84),
-                  itemCount: items.length,
+                  itemCount: items.length + (showFooter ? 1 : 0),
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
+                    if (index == items.length) {
+                      return _buildPaginationFooter();
+                    }
                     final item = items[index];
                     return _buildObservationCard(item);
                   },
@@ -1580,5 +1602,51 @@ class _ObservationListItemsScreenState
         ),
       ],
     );
+  }
+
+  Widget _buildPaginationFooter() {
+    return Obx(() {
+      if (controller.isLoadingMore.value) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Color(0xFF1D4ED8),
+              ),
+            ),
+          ),
+        );
+      }
+      if (controller.hasMore.value) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Center(
+            child: OutlinedButton.icon(
+              onPressed: () => controller.loadMoreObservationItems(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF1D4ED8),
+                side: const BorderSide(color: Color(0xFFBFDBFE)),
+                backgroundColor: const Color(0xFFEFF6FF),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              icon: const Icon(Icons.expand_more_rounded, size: 18),
+              label: const Text(
+                'Load More Observations',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        );
+      }
+      return const SizedBox.shrink();
+    });
   }
 }

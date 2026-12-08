@@ -185,7 +185,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         },
       ),
       _ExploreModuleItem(
-        title: 'HOTOoooo',
+        title: 'HOTO',
         tag: 'HANDOVER',
         icon: Icons.handshake_outlined,
         color: const Color(0xFFBE185D),

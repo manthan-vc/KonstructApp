@@ -162,6 +162,12 @@ class SafePermitController extends GetxController {
     'CONFINED SPACE WORK',
   ].obs;
 
+  // Pagination State
+  var currentPage = 1.obs;
+  var pageSize = 10.obs;
+  var hasMore = true.obs;
+  var isLoadingMore = false.obs;
+
   // KPI Metrics counts
   var totalCount = 0.obs;
   var pendingApprovalCount = 0.obs;
@@ -619,16 +625,63 @@ class SafePermitController extends GetxController {
     }
   }
 
+  String? _resolveApiStatusParam() {
+    final statusFilter = selectedStatusFilter.value;
+    if (statusFilter != 'All') {
+      if (statusFilter == 'Pending for Approval' ||
+          statusFilter.contains('Approval')) {
+        return 'issue_in_progress';
+      } else if (statusFilter == 'Pending for Closer' ||
+          statusFilter.contains('Closer') ||
+          statusFilter.contains('Closure')) {
+        return 'closure_in_progress';
+      } else if (statusFilter == 'Issued Permits' ||
+          statusFilter == 'Issued' ||
+          statusFilter.contains('Issued')) {
+        return 'issued';
+      } else if (statusFilter == 'Closed Permits' ||
+          statusFilter == 'Closed' ||
+          statusFilter.contains('Closed')) {
+        return 'closed';
+      } else if (statusFilter == 'Rejected Permits' ||
+          statusFilter == 'Rejected' ||
+          statusFilter.contains('Rejected')) {
+        return 'rejected';
+      } else if (statusFilter == 'Cancelled Permits' ||
+          statusFilter == 'Cancelled' ||
+          statusFilter.contains('Cancelled')) {
+        return 'cancelled';
+      }
+    } else if (selectedTabIndex.value == 3) {
+      return 'closed';
+    }
+    return null;
+  }
+
   /// Fetch Permits from real API
   Future<void> fetchPermits({
     int? projectId,
     bool refreshWorkflow = false,
     bool isSilent = false,
+    int page = 1,
   }) async {
+    final bool isLoadMore = page > 1;
+    if (isLoadMore && (isLoading.value || isLoadingMore.value || !hasMore.value)) {
+      return;
+    }
+    if (!isLoadMore && isLoading.value) {
+      return;
+    }
+
     try {
-      final isFirstLoad = permitList.isEmpty;
-      if (isFirstLoad && !isSilent) {
-        isLoading.value = true;
+      if (isLoadMore) {
+        isLoadingMore.value = true;
+      } else {
+        currentPage.value = 1;
+        hasMore.value = true;
+        if (!isSilent) {
+          isLoading.value = true;
+        }
       }
       errorMessage.value = '';
 
@@ -654,32 +707,65 @@ class SafePermitController extends GetxController {
       }
       selectedProjectId.value = targetProjectId;
 
-      final refreshQuery = refreshWorkflow ? "&refresh_workflow=true" : "";
+      final String? statusParam = _resolveApiStatusParam();
+      final queryParams = <String>[
+        'project_id=$targetProjectId',
+        if (statusParam != null && statusParam.isNotEmpty)
+          'status=$statusParam',
+        'page=$page',
+        'page_size=${pageSize.value}',
+        if (refreshWorkflow) 'refresh_workflow=true',
+      ];
       final url =
-          "${ApplicationUrl.baseUrlCheckList}permits/?project_id=$targetProjectId$refreshQuery";
+          "${ApplicationUrl.baseUrlCheckList}permits/?${queryParams.join('&')}";
+      debugPrint("Permits API URL: $url");
       final response = await getHttp(url);
       debugPrint("Permits API Status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         List<dynamic> rawList = [];
+        bool nextAvailable = false;
+        int? apiTotalCount;
 
         if (parsed is List) {
           rawList = parsed;
-        } else if (parsed is Map &&
-            parsed.containsKey('results') &&
-            parsed['results'] is List) {
-          rawList = parsed['results'];
-        } else if (parsed is Map &&
-            parsed.containsKey('data') &&
-            parsed['data'] is List) {
-          rawList = parsed['data'];
+          nextAvailable = rawList.length >= pageSize.value;
+        } else if (parsed is Map) {
+          if (parsed['results'] is List) {
+            rawList = parsed['results'];
+          } else if (parsed['data'] is List) {
+            rawList = parsed['data'];
+          }
+
+          if (parsed['count'] is int) {
+            apiTotalCount = parsed['count'] as int;
+          } else if (parsed['total'] is int) {
+            apiTotalCount = parsed['total'] as int;
+          } else if (parsed['total_count'] is int) {
+            apiTotalCount = parsed['total_count'] as int;
+          }
+
+          if (parsed.containsKey('next')) {
+            nextAvailable =
+                parsed['next'] != null && parsed['next'].toString().isNotEmpty;
+          } else if (parsed.containsKey('has_next')) {
+            nextAvailable = parsed['has_next'] == true;
+          } else if (parsed['total_pages'] is int) {
+            nextAvailable = page < (parsed['total_pages'] as int);
+          } else {
+            nextAvailable = rawList.length >= pageSize.value;
+          }
         }
 
         final List<Map<String, dynamic>> mappedList = [];
         final List<PtwModel> modelList = [];
-        final Set<String> distinctWorkTypes = {'All Types'};
-        final Set<String> distinctContractors = {'All Contractors'};
+        final Set<String> distinctWorkTypes = isLoadMore
+            ? workTypes.toSet()
+            : {'All Types'};
+        final Set<String> distinctContractors = isLoadMore
+            ? contractorsList.toSet()
+            : {'All Contractors'};
 
         for (final item in rawList) {
           if (item is Map<String, dynamic>) {
@@ -821,8 +907,23 @@ class SafePermitController extends GetxController {
           }
         }
 
-        permitList.value = mappedList;
-        ptwModelList.value = modelList;
+        if (isLoadMore) {
+          final existingIds = permitList.map((e) => e['id']).toSet();
+          final newItems = mappedList
+              .where((e) => !existingIds.contains(e['id']))
+              .toList();
+          final newModels = modelList
+              .where((m) => !existingIds.contains(m.id))
+              .toList();
+          permitList.addAll(newItems);
+          ptwModelList.addAll(newModels);
+        } else {
+          permitList.value = mappedList;
+          ptwModelList.value = modelList;
+        }
+
+        currentPage.value = page;
+        hasMore.value = nextAvailable;
 
         if (distinctWorkTypes.length > 1) {
           workTypes.assignAll(distinctWorkTypes.toList());
@@ -832,33 +933,51 @@ class SafePermitController extends GetxController {
         }
 
         // Update KPIs
-        totalCount.value = mappedList.length;
-        pendingApprovalCount.value = mappedList
-            .where((e) =>
-                e['sub_status'] == 'Issue In Progress' ||
-                e['status'] == 'Pending for Approval')
-            .length;
-        pendingCloserCount.value = mappedList
-            .where((e) =>
-                e['sub_status'] == 'Closure In Progress' ||
-                e['status'] == 'Pending for Closer')
-            .length;
-        issuedCount.value = mappedList
-            .where(
-                (e) => e['status'] == 'Issued' || e['sub_status'] == 'Issued')
-            .length;
-        closedCount.value = mappedList
-            .where(
-                (e) => e['status'] == 'Closed' || e['sub_status'] == 'Closed')
-            .length;
-        rejectedCount.value = mappedList
-            .where((e) =>
-                e['status'] == 'Rejected' || e['sub_status'] == 'Rejected')
-            .length;
-        cancelledCount.value = mappedList
-            .where((e) =>
-                e['status'] == 'Cancelled' || e['sub_status'] == 'Cancelled')
-            .length;
+        final currentItems = permitList;
+        if (statusParam == null) {
+          totalCount.value = apiTotalCount ?? currentItems.length;
+          pendingApprovalCount.value = currentItems
+              .where((e) =>
+                  e['sub_status'] == 'Issue In Progress' ||
+                  e['status'] == 'Pending for Approval')
+              .length;
+          pendingCloserCount.value = currentItems
+              .where((e) =>
+                  e['sub_status'] == 'Closure In Progress' ||
+                  e['status'] == 'Pending for Closer')
+              .length;
+          issuedCount.value = currentItems
+              .where(
+                  (e) => e['status'] == 'Issued' || e['sub_status'] == 'Issued')
+              .length;
+          closedCount.value = currentItems
+              .where(
+                  (e) => e['status'] == 'Closed' || e['sub_status'] == 'Closed')
+              .length;
+          rejectedCount.value = currentItems
+              .where((e) =>
+                  e['status'] == 'Rejected' || e['sub_status'] == 'Rejected')
+              .length;
+          cancelledCount.value = currentItems
+              .where((e) =>
+                  e['status'] == 'Cancelled' || e['sub_status'] == 'Cancelled')
+              .length;
+        } else {
+          final filteredTotal = apiTotalCount ?? currentItems.length;
+          if (statusParam == 'issue_in_progress') {
+            pendingApprovalCount.value = filteredTotal;
+          } else if (statusParam == 'closure_in_progress') {
+            pendingCloserCount.value = filteredTotal;
+          } else if (statusParam == 'issued') {
+            issuedCount.value = filteredTotal;
+          } else if (statusParam == 'closed') {
+            closedCount.value = filteredTotal;
+          } else if (statusParam == 'rejected') {
+            rejectedCount.value = filteredTotal;
+          } else if (statusParam == 'cancelled') {
+            cancelledCount.value = filteredTotal;
+          }
+        }
       } else if (response.statusCode == 401 || response.statusCode == 403) {
         errorMessage.value = 'Session expired. Please log in again.';
       } else if (response.statusCode >= 500) {
@@ -889,7 +1008,16 @@ class SafePermitController extends GetxController {
       }
     } finally {
       isLoading.value = false;
+      isLoadingMore.value = false;
     }
+  }
+
+  Future<void> loadMorePermits() async {
+    if (isLoading.value || isLoadingMore.value || !hasMore.value) return;
+    await fetchPermits(
+      projectId: selectedProjectId.value,
+      page: currentPage.value + 1,
+    );
   }
 
   // Filtered list getter
@@ -1039,11 +1167,30 @@ class SafePermitController extends GetxController {
       projectId: selectedProjectId.value,
       refreshWorkflow: refreshWorkflow,
       isSilent: isSilent,
+      page: 1,
     );
   }
+
+  void setStatusFilter(String status) {
+    if (selectedStatusFilter.value == status) return;
+    selectedStatusFilter.value = status;
+    fetchPermits(
+      projectId: selectedProjectId.value,
+      page: 1,
+    );
+  }
+
   void switchTab(int index) {
     if (selectedTabIndex.value == index) return;
+    final prevIndex = selectedTabIndex.value;
     selectedTabIndex.value = index;
+    if (selectedStatusFilter.value == 'All' &&
+        (prevIndex == 3 || index == 3)) {
+      fetchPermits(
+        projectId: selectedProjectId.value,
+        page: 1,
+      );
+    }
   }
 
   void setDateRange(String from, String to) {

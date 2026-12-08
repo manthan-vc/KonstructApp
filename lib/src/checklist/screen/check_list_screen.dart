@@ -29,8 +29,10 @@ class CheckListScreen extends StatefulWidget {
   State<CheckListScreen> createState() => _CheckListScreenState();
 }
 
-class _CheckListScreenState extends State<CheckListScreen> with SingleTickerProviderStateMixin {
-  final CheckListController checkListController = Get.put(CheckListController());
+class _CheckListScreenState extends State<CheckListScreen>
+    with SingleTickerProviderStateMixin {
+  final CheckListController checkListController =
+      Get.put(CheckListController());
   late TabController _tabController;
   String? _userRole;
   bool _isLoadingUserRole = true;
@@ -71,24 +73,22 @@ class _CheckListScreenState extends State<CheckListScreen> with SingleTickerProv
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: CustomAppBar(
-          title: "CheckList",
-          action:
-          // _isLoadingUserRole
-          //     ? null
-          //     : (_userRole != null && _userRole == "CHECKER")
-          //     ?
-          [
-            IconButton(
-              icon: const Icon(Icons.receipt_long),
-              onPressed: () {
-                final intFlatId = int.tryParse(widget.flatID) ?? 0;
-                Get.to(() => FlatReportScreen(flatId: intFlatId));
-              },
+        appBar: CustomAppBar(title: "CheckList", action:
+                // _isLoadingUserRole
+                //     ? null
+                //     : (_userRole != null && _userRole == "CHECKER")
+                //     ?
+                [
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            onPressed: () {
+              final intFlatId = int.tryParse(widget.flatID) ?? 0;
+              Get.to(() => FlatReportScreen(flatId: intFlatId));
+            },
+          ),
+        ]
+            // : null,
             ),
-          ]
-              // : null,
-        ),
         body: Column(
           children: [
             Container(

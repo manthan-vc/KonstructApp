@@ -15,17 +15,30 @@ class SafePermit extends StatefulWidget {
 class _SafePermitState extends State<SafePermit> {
   final SafePermitController controller = Get.put(SafePermitController());
   final TextEditingController _searchCtrl = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     if (controller.permitList.isEmpty) {
       controller.fetchPermits(refreshWorkflow: false);
     }
   }
 
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    if (currentScroll >= maxScroll - 200) {
+      controller.loadMorePermits();
+    }
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchCtrl.dispose();
     super.dispose();
   }
@@ -223,8 +236,7 @@ class _SafePermitState extends State<SafePermit> {
               color: const Color(0xFFEA580C),
               onRefresh: () async => controller.refreshPermits(refreshWorkflow: true, isSilent: true),
               child: Obx(() {
-                if (controller.isLoading.value &&
-                    controller.permitList.isEmpty) {
+                if (controller.isLoading.value) {
                   return _buildLoadingSkeleton();
                 }
 
@@ -239,12 +251,20 @@ class _SafePermitState extends State<SafePermit> {
                   return _buildEmptyState();
                 }
 
+                final bool showFooter = controller.isLoadingMore.value ||
+                    controller.hasMore.value;
+
                 return ListView.separated(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(
                       left: 16, right: 16, top: 12, bottom: 90),
-                  itemCount: items.length,
+                  itemCount: items.length + (showFooter ? 1 : 0),
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
+                    if (index == items.length) {
+                      return _buildPaginationFooter();
+                    }
                     final item = items[index];
                     return _buildPermitCard(item);
                   },
@@ -662,9 +682,9 @@ class _SafePermitState extends State<SafePermit> {
                   onPressed: () {
                     _searchCtrl.clear();
                     controller.searchQuery.value = '';
-                    controller.selectedStatusFilter.value = 'All';
                     controller.clearDateRange();
                     controller.selectedContractor.value = 'All Contractors';
+                    controller.setStatusFilter('All');
                   },
                   style: TextButton.styleFrom(
                     padding:
@@ -764,7 +784,7 @@ class _SafePermitState extends State<SafePermit> {
                     padding: const EdgeInsets.only(right: 8),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
-                      onTap: () => controller.selectedStatusFilter.value = key,
+                      onTap: () => controller.setStatusFilter(key),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         padding: const EdgeInsets.symmetric(
@@ -2235,5 +2255,51 @@ class _SafePermitState extends State<SafePermit> {
         );
       },
     );
+  }
+
+  Widget _buildPaginationFooter() {
+    return Obx(() {
+      if (controller.isLoadingMore.value) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Color(0xFFEA580C),
+              ),
+            ),
+          ),
+        );
+      }
+      if (controller.hasMore.value) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Center(
+            child: OutlinedButton.icon(
+              onPressed: () => controller.loadMorePermits(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFEA580C),
+                side: const BorderSide(color: Color(0xFFFED7AA)),
+                backgroundColor: const Color(0xFFFFF7ED),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              icon: const Icon(Icons.expand_more_rounded, size: 18),
+              label: const Text(
+                'Load More Permits',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        );
+      }
+      return const SizedBox.shrink();
+    });
   }
 }
