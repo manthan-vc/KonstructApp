@@ -28,6 +28,13 @@ class CheckListController extends GetxController {
   var question = [].obs;
   var checkListStatus = Rxn<ChecklistStatusModel>();
   var userGeneratedChecklists = <dynamic>[].obs;
+  var trackedChecklists = <dynamic>[].obs;
+
+  // Currently selected room tab per primary tab (for pre-filling AddChecklistScreen)
+  var activeAvailableRoomId = Rxn<int>();
+  var activeAvailableRoomName = RxnString();
+  var activeAssignedRoomId = Rxn<int>();
+  var activeAssignedRoomName = RxnString();
 
   RxBool isLoading = false.obs;
   RxBool isLoadingAvailable = false.obs;
@@ -884,6 +891,10 @@ class CheckListController extends GetxController {
       // so that units without cache do not show stale data when offline.
       checkListData.clear();
       availableToMeData.clear();
+      activeAvailableRoomId.value = null;
+      activeAvailableRoomName.value = null;
+      activeAssignedRoomId.value = null;
+      activeAssignedRoomName.value = null;
       errorMessage.value = '';
       errorMessageAvailable.value = '';
 
@@ -1148,6 +1159,10 @@ class CheckListController extends GetxController {
 
       checkListData.clear();
       availableToMeData.clear();
+      activeAvailableRoomId.value = null;
+      activeAvailableRoomName.value = null;
+      activeAssignedRoomId.value = null;
+      activeAssignedRoomName.value = null;
       roomTypeList.clear();
 
       // Reset initialization so next init() will fetch from API
@@ -1633,7 +1648,7 @@ class CheckListController extends GetxController {
 
     try {
       String url =
-          "${ApplicationUrl.checkList}project_id=$projectId&flat_id=$flatID&status=in_progress&role_id=$userRole&phase_id=$phaseID&tower_id=$towerID&building_id=$towerID&level_id=$levelID";
+          "${ApplicationUrl.checkList}project_id=$projectId&flat_id=$flatID&status=in_progress,work_in_progress&role_id=$userRole&phase_id=$phaseID&tower_id=$towerID&building_id=$towerID&level_id=$levelID";
 
       log('Fetching Intializer Available To Me checklist from URL: $url');
 
@@ -1842,6 +1857,7 @@ class CheckListController extends GetxController {
         regular.CheckListModelCSM checkListModel = regular.CheckListModelCSM.fromJson(parsed);
 
         userGeneratedChecklists.assignAll(checkListModel.userGeneratedChecklists ?? []);
+        trackedChecklists.assignAll(checkListModel.trackedChecklists ?? []);
 
         log('Available To Me CheckListModel results count: ${checkListModel.results?.length}');
 

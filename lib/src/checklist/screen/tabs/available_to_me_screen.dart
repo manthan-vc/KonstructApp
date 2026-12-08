@@ -123,15 +123,18 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
       itemCount = items is List ? items.length : 0;
     }
 
+    final statusColor = _getStatusColor(checklistStatus);
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: ColorConstant.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE6EAF2)),
         boxShadow: [
           BoxShadow(
-            color: ColorConstant.grey.withValues(alpha: 0.1),
-            blurRadius: 10,
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
@@ -154,63 +157,134 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
             }
           },
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: TText(
-                        checklistName ?? 'N/A',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        Icons.fact_check_outlined,
+                        color: statusColor,
+                        size: 20,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: _getStatusColor(checklistStatus),
-                        borderRadius: BorderRadius.circular(20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TText(
+                            checklistName ?? 'N/A',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15.5,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          if (checklistDescription != null &&
+                              checklistDescription.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            TText(
+                              checklistDescription,
+                              style: const TextStyle(
+                                color: Color(0xFF64748B),
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                      child: TText(
-                        checklistStatus?.toString().toUpperCase() ?? 'N/A',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                            color: statusColor.withValues(alpha: 0.3)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: statusColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          TText(
+                            checklistStatus
+                                    ?.toString()
+                                    .replaceAll('_', ' ')
+                                    .toUpperCase() ??
+                                'N/A',
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                if (checklistDescription != null && checklistDescription.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  TText(
-                    checklistDescription,
-                    style: TextStyle(
-                      color: ColorConstant.grey,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Row(
                   children: [
-                    Icon(Icons.list_alt, size: 16, color: ColorConstant.grey),
-                    const SizedBox(width: 4),
-                    TText(
-                      '$itemCount items',
-                      style: TextStyle(
-                        color: ColorConstant.grey,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.checklist_rounded,
+                              size: 14, color: Color(0xFF475569)),
+                          const SizedBox(width: 5),
+                          TText(
+                            '$itemCount items',
+                            style: const TextStyle(
+                              color: Color(0xFF475569),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const Spacer(),
-                    Icon(Icons.arrow_forward_ios, size: 16, color: ColorConstant.grey),
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -298,11 +372,10 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
         try {
           final map = Map<String, dynamic>.from(item as Map);
           final status = (map['status'] ?? '').toString().toLowerCase();
-          // Only include checklists that are in progress (already initialized)
-          // Exclude: not_started, created, completed
+          // Include active and completed user-generated checklists
+          // Exclude: not_started, created
           return status != 'not_started' &&
               status != 'created' &&
-              status != 'completed' &&
               status.isNotEmpty;
         } catch (e) {
           log('Error filtering user-generated checklist: $e');
@@ -321,10 +394,26 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
           .whereType<regular.Checklist>() // Filter out nulls
           .toList();
 
-      // Combine both sources and remove duplicates by ID
+      // 3. From tracked_checklists (submitted checklists that should remain visible in this list)
+      final trackedFromArray = checkListController.trackedChecklists
+          .map((item) {
+        try {
+          if (item is regular.Checklist) return item;
+          final map = Map<String, dynamic>.from(item as Map);
+          return regular.Checklist.fromJson(map);
+        } catch (e) {
+          log('Error parsing tracked checklist: $e');
+          return null;
+        }
+      })
+          .whereType<regular.Checklist>()
+          .toList();
+
+      // Combine all sources and remove duplicates by ID
       final combinedUserGenerated = [
         ...userGeneratedFromResults,
         ...userGeneratedFromArray,
+        ...trackedFromArray,
       ].fold<List<regular.Checklist>>([], (list, item) {
         if (!list.any((existing) => existing.id == item.id)) {
           list.add(item);
@@ -409,73 +498,159 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
       }
 
       // Create tab list: Roomless Checklists (if any) + Room Types
-      final List<String> tabNames = [];
-      if (hasUserGenerated) {
-        tabNames.add('Checklists');
-      }
-      tabNames.addAll(filteredRoomTypes.map((rt) => rt.rooms ?? 'Unknown'));
-      tabNames.addAll(unknownRoomIds.map((id) => 'Room $id'));
+      final List<({int? id, String name})> tabDescriptors = [
+        if (hasUserGenerated) (id: null, name: 'Checklists'),
+        ...filteredRoomTypes.map(
+          (rt) => (id: rt.id, name: rt.rooms ?? 'Unknown'),
+        ),
+        ...unknownRoomIds.map((id) => (id: id, name: 'Room $id')),
+      ];
+      final tabNames = tabDescriptors.map((t) => t.name).toList();
 
       return DefaultTabController(
         length: tabNames.length,
-        child: Scaffold(
-          body: Column(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: ColorConstant.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: ColorConstant.grey.withValues(alpha: 0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+        child: _AvailableRoomTabTracker(
+          tabDescriptors: tabDescriptors,
+          onActiveRoomChanged: (id, name) {
+            checkListController.activeAvailableRoomId.value = id;
+            checkListController.activeAvailableRoomName.value = name;
+          },
+          child: Scaffold(
+            backgroundColor: const Color(0xFFF5F7FB),
+            body: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: ColorConstant.white,
+                    border: Border(
+                      bottom: BorderSide(color: Color(0xFFE2E8F0)),
                     ),
-                  ],
-                ),
-                child: TabBar(
-                  isScrollable: true,
-                  labelColor: ColorConstant.primary,
-                  tabAlignment: TabAlignment.start,
-                  unselectedLabelColor: ColorConstant.grey,
-                  indicatorColor: ColorConstant.primary,
-                  indicatorWeight: 3,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelStyle: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
                   ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: TabBar(
+                    isScrollable: true,
+                    dividerColor: Colors.transparent,
+                    labelColor: ColorConstant.primary,
+                    tabAlignment: TabAlignment.start,
+                    unselectedLabelColor: const Color(0xFF64748B),
+                    indicator: BoxDecoration(
+                      color: ColorConstant.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: ColorConstant.primary.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                    ),
+                    tabs: tabNames
+                        .map((name) => Tab(
+                              height: 36,
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
+                                child: TText(name),
+                              ),
+                            ))
+                        .toList(),
                   ),
-                  tabs: tabNames.map((name) => Tab(child: TText(name),)).toList(),
                 ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    // Roomless user-generated checklists tab (if exists)
-                    if (hasUserGenerated)
-                      _buildRoomTab('My Checklists', unassignedUserChecklists),
-                    // Room-based tabs
-                    ...filteredRoomTypes.map((roomType) {
-                      final roomChecklists =
-                          roomChecklistsMap[roomType.id] ?? [];
-                      return _buildRoomTab(
-                          roomType.rooms ?? 'Unknown', roomChecklists);
-                    }),
-                    ...unknownRoomIds.map((roomId) {
-                      final roomChecklists = roomChecklistsMap[roomId] ?? [];
-                      return _buildRoomTab('Room $roomId', roomChecklists);
-                    }),
-                  ],
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      // Roomless user-generated checklists tab (if exists)
+                      if (hasUserGenerated)
+                        _buildRoomTab('My Checklists', unassignedUserChecklists),
+                      // Room-based tabs
+                      ...filteredRoomTypes.map((roomType) {
+                        final roomChecklists =
+                            roomChecklistsMap[roomType.id] ?? [];
+                        return _buildRoomTab(
+                            roomType.rooms ?? 'Unknown', roomChecklists);
+                      }),
+                      ...unknownRoomIds.map((roomId) {
+                        final roomChecklists = roomChecklistsMap[roomId] ?? [];
+                        return _buildRoomTab('Room $roomId', roomChecklists);
+                      }),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     });
   }
+}
+
+class _AvailableRoomTabTracker extends StatefulWidget {
+  const _AvailableRoomTabTracker({
+    required this.tabDescriptors,
+    required this.onActiveRoomChanged,
+    required this.child,
+  });
+
+  final List<({int? id, String name})> tabDescriptors;
+  final void Function(int? id, String? name) onActiveRoomChanged;
+  final Widget child;
+
+  @override
+  State<_AvailableRoomTabTracker> createState() =>
+      _AvailableRoomTabTrackerState();
+}
+
+class _AvailableRoomTabTrackerState extends State<_AvailableRoomTabTracker> {
+  TabController? _tabController;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ctrl = DefaultTabController.maybeOf(context);
+    if (ctrl != _tabController) {
+      _tabController?.removeListener(_syncActiveTab);
+      _tabController = ctrl;
+      _tabController?.addListener(_syncActiveTab);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncActiveTab();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _AvailableRoomTabTracker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncActiveTab();
+    });
+  }
+
+  void _syncActiveTab() {
+    final ctrl = _tabController;
+    if (ctrl == null || widget.tabDescriptors.isEmpty) return;
+    final idx = ctrl.index.clamp(0, widget.tabDescriptors.length - 1);
+    final selected = widget.tabDescriptors[idx];
+    widget.onActiveRoomChanged(
+      selected.id,
+      selected.id == null ? null : selected.name,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabController?.removeListener(_syncActiveTab);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

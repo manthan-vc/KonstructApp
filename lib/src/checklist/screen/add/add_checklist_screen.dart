@@ -27,6 +27,8 @@ class AddChecklistScreen extends StatefulWidget {
     this.file,
     this.initialPhaseId,
     this.initialPhaseName,
+    this.initialRoomId,
+    this.initialRoomName,
   });
 
   final String projectID;
@@ -37,6 +39,8 @@ class AddChecklistScreen extends StatefulWidget {
   final File? file;
   final String? initialPhaseId;
   final String? initialPhaseName;
+  final int? initialRoomId;
+  final String? initialRoomName;
 
   @override
   State<AddChecklistScreen> createState() => _AddChecklistScreenState();
@@ -66,7 +70,11 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
 
     // Only fetch rooms if type is 'unit'
     if (isUnitType) {
-      controller.fetchRoom(widget.projectID);
+      controller.fetchRoom(
+        widget.projectID,
+        initialRoomId: widget.initialRoomId,
+        initialRoomName: widget.initialRoomName,
+      );
     }
     if (widget.flatID.isEmpty && widget.towerID.isEmpty && widget.levelID.isEmpty) {
       controller.fetchTower();

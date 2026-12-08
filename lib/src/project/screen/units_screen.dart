@@ -22,10 +22,12 @@ class UnitsScreen extends StatefulWidget {
     required this.phaseID,
     required this.towerID,
     required this.floor,
+    this.phaseName,
   });
 
   final String projectID;
   final String phaseID;
+  final String? phaseName;
   final String towerName;
   final String towerID;
   final FlatLevelModel floor;
@@ -174,6 +176,8 @@ class _UnitsScreenState extends State<UnitsScreen> {
               towerID: widget.towerID,
               levelID: widget.floor.id.toString(),
               type: "floor",
+              initialPhaseId: widget.phaseID,
+              initialPhaseName: widget.phaseName,
             ),
           ),
         ),
@@ -253,6 +257,7 @@ class _UnitsScreenState extends State<UnitsScreen> {
         projectId: widget.projectID,
         flatID: flat?.id?.toString() ?? "",
         phaseID: widget.phaseID,
+        phaseName: widget.phaseName,
         levelID: widget.floor.id.toString(),
         towerID: widget.towerID,
       )),
@@ -330,6 +335,8 @@ class _UnitsScreenState extends State<UnitsScreen> {
                         towerID: widget.towerID,
                         levelID: widget.floor.id.toString(),
                         type: "unit",
+                        initialPhaseId: widget.phaseID,
+                        initialPhaseName: widget.phaseName,
                       ),
                     ),
                   ),

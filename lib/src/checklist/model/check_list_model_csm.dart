@@ -7,6 +7,7 @@ class CheckListModelCSM {
   List<Results>? results;
   List<StageHistory>? stageHistory;
   List<dynamic>? userGeneratedChecklists;
+  List<dynamic>? trackedChecklists;
 
   CheckListModelCSM(
       {this.count,
@@ -14,7 +15,8 @@ class CheckListModelCSM {
       this.previous,
       this.results,
       this.stageHistory,
-      this.userGeneratedChecklists});
+      this.userGeneratedChecklists,
+      this.trackedChecklists});
 
   CheckListModelCSM.fromJson(Map<String, dynamic> json) {
     count = json['count'];
@@ -35,6 +37,9 @@ class CheckListModelCSM {
     if (json['user_generated_checklists'] != null) {
       userGeneratedChecklists = json['user_generated_checklists'];
     }
+    if (json['tracked_checklists'] != null) {
+      trackedChecklists = json['tracked_checklists'];
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -51,6 +56,9 @@ class CheckListModelCSM {
     }
     if (userGeneratedChecklists != null) {
       data['user_generated_checklists'] = userGeneratedChecklists;
+    }
+    if (trackedChecklists != null) {
+      data['tracked_checklists'] = trackedChecklists;
     }
     return data;
   }

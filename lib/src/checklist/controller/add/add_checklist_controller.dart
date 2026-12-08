@@ -291,7 +291,11 @@ class AddChecklistController extends GetxController {
     } catch (e) {}
   }
 
-  Future<void> fetchRoom(String projectID) async {
+  Future<void> fetchRoom(
+    String projectID, {
+    int? initialRoomId,
+    String? initialRoomName,
+  }) async {
     try {
       String url = "${ApplicationUrl.checkListRooms}$projectID";
       final response = await getHttp(url);
@@ -300,6 +304,27 @@ class AddChecklistController extends GetxController {
         rooms.value = (parsed as List)
             .map((v) => ChecklistRoomModel.fromJson(v))
             .toList();
+
+        if (rooms.isNotEmpty &&
+            (initialRoomId != null ||
+                (initialRoomName != null && initialRoomName.isNotEmpty))) {
+          ChecklistRoomModel? matchedRoom;
+          if (initialRoomId != null) {
+            matchedRoom = rooms.firstWhereOrNull((r) => r.id == initialRoomId);
+          }
+          if (matchedRoom == null &&
+              initialRoomName != null &&
+              initialRoomName.isNotEmpty) {
+            matchedRoom = rooms.firstWhereOrNull(
+              (r) =>
+                  r.rooms?.trim().toLowerCase() ==
+                  initialRoomName.trim().toLowerCase(),
+            );
+          }
+          if (matchedRoom != null && !selectedRooms.contains(matchedRoom)) {
+            selectedRooms.add(matchedRoom);
+          }
+        }
       } else {}
     } catch (e) {}
   }

@@ -1115,6 +1115,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
                     onTap: () {
                       HapticFeedback.selectionClick();
                       if (!_ensurePhaseSelected(towerID)) return;
+                      final selectedPhaseId =
+                          projectController.selectedTowerPhase[towerID];
+                      final phaseModel = projectController.towerChecklistPhase
+                          .firstWhereOrNull((p) => p.id == selectedPhaseId);
                       Get.to(
                         () => UnitsScreen(
                           towerName: floor.name ?? "",
@@ -1122,8 +1126,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                           projectID: projectController.selectedProjectID.value
                               .toString(),
                           towerID: towerID,
-                          phaseID: (projectController.selectedTowerPhase[towerID] ?? "")
-                              .toString(),
+                          phaseID: (selectedPhaseId ?? "").toString(),
+                          phaseName: phaseModel?.name,
                         ),
                         transition: Transition.cupertino,
                       );

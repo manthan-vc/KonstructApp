@@ -72,9 +72,46 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     } catch (_) {}
   }
 
+  bool _isQuestionCompleted(Items question) =>
+      (question.status ?? '').toLowerCase().trim() == 'completed';
+
+  bool _isQuestionActionable(Items question) {
+    final role = (userRole ?? '').trim().toUpperCase();
+    if (role.isEmpty || role == 'INITIALIZER' || role == 'INTIALIZER') {
+      return false;
+    }
+
+    final status = (question.status ?? '').trim().toLowerCase();
+    if (status.isEmpty) {
+      return role == 'CHECKER' || role == 'MAKER' || role == 'SUPERVISOR';
+    }
+
+    switch (role) {
+      case 'CHECKER':
+        return status == 'pending_for_inspector';
+      case 'MAKER':
+        return const {
+          'pending_for_maker',
+          'tetmpory_maker',
+          'temporary_maker',
+          'rejected_by_checker',
+        }.contains(status);
+      case 'SUPERVISOR':
+        return const {
+          'pending_for_supervisor',
+          'tetmpory_inspctor',
+        }.contains(status);
+      default:
+        return false;
+    }
+  }
+
   Future<void> _bulkSubmitMaker() async {
     final items = widget.items
-        .where((q) => q.id != null && !submittedQuestionIds.contains(q.id))
+        .where((q) =>
+            q.id != null &&
+            !submittedQuestionIds.contains(q.id) &&
+            _isQuestionActionable(q))
         .toList();
     if (items.isEmpty) return;
 
@@ -217,20 +254,23 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
   }
 
   Color _getStatusColor(String? status) {
-    switch (status?.toLowerCase()) {
+    switch (status?.toLowerCase().trim()) {
       case 'completed':
         return Colors.green;
       case 'not_started':
+      case 'created':
+      case 'tetmpory_maker':
+      case 'temporary_maker':
         return Colors.orange;
       case 'pending_for_inspector':
       case 'pending_checker':
       case 'pending_for_maker':
+      case 'pending_for_supervisor':
+      case 'tetmpory_inspctor':
         return Colors.blue;
       case 'rejected_by_checker':
       case 'rejected_by_supervisor':
         return Colors.red;
-      case 'created':
-        return Colors.orange;
       default:
         return ColorConstant.primary;
     }
@@ -244,8 +284,10 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     // Color coding based on option choice
     switch (option.choice?.toLowerCase()) {
       case 'p': // Positive/Good
+      case 'y':
         return Colors.green;
       case 'n': // Negative/Bad
+      case 'f': // Fail
         return Colors.red;
       case 'a': // Average
         return Colors.orange;
@@ -259,15 +301,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
       return ColorConstant.grey;
     }
 
-    // Text color based on option choice
-    switch (option.choice?.toLowerCase()) {
-      case 'p': // Positive/Good
-      case 'n': // Negative/Bad
-      case 'a': // Average
-        return Colors.white;
-      default:
-        return ColorConstant.primary;
-    }
+    // Selected option always uses white text/icon for contrast
+    return Colors.white;
   }
 
   Color _getOptionBorderColor(Options option, bool isSelected) {
@@ -278,8 +313,10 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     // Border color based on option choice
     switch (option.choice?.toLowerCase()) {
       case 'p': // Positive/Good
+      case 'y':
         return Colors.green;
       case 'n': // Negative/Bad
+      case 'f': // Fail
         return Colors.red;
       case 'a': // Average
         return Colors.orange;
@@ -606,7 +643,10 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
 
   Future<void> _bulkSubmit({required bool passAll}) async {
     final items = widget.items
-        .where((q) => q.id != null && !submittedQuestionIds.contains(q.id))
+        .where((q) =>
+            q.id != null &&
+            !submittedQuestionIds.contains(q.id) &&
+            _isQuestionActionable(q))
         .toList();
     if (items.isEmpty) return;
 
@@ -701,20 +741,30 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
   }
 
   Widget _buildQuestionCard(Items question, int index) {
-    final isOptionSelected = selectedOptions.containsKey(question.id);
+    final isCompleted = _isQuestionCompleted(question);
+    final isActionable = _isQuestionActionable(question);
+    final isPendingOffline = pendingQuestionIds.contains(question.id!);
+    final canEdit = isActionable && !isPendingOffline;
+    final isOptionSelected = canEdit && selectedOptions.containsKey(question.id);
     final selectedOption = selectedOptions[question.id];
+    final rawStatus = (question.status ?? '').trim();
+    final statusColor = _getStatusColor(rawStatus);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: EdgeInsets.symmetric(horizontal: 20.0,vertical: 10.0),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: ColorConstant.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(
+          color: isOptionSelected
+              ? ColorConstant.primary.withValues(alpha: 0.38)
+              : const Color(0xFFE6EAF2),
+        ),
         boxShadow: [
           BoxShadow(
-            color: ColorConstant.grey.withValues(alpha:0.1),
-            blurRadius: 10,
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
@@ -723,66 +773,145 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 25,
-                height: 25,
+                width: 28,
+                height: 28,
                 decoration: BoxDecoration(
-                  color: ColorConstant.primary.withValues(alpha:0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: ColorConstant.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 child: Center(
                   child: TText(
                     '${index + 1}',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: ColorConstant.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: TText(
-                  question.title ?? 'N/A',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: TText(
+                    question.title ?? 'N/A',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15.5,
+                      color: Color(0xFF0F172A),
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ),
+              if (isCompleted) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFF16A34A).withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.check_circle_rounded,
+                          size: 13, color: Color(0xFF16A34A)),
+                      SizedBox(width: 4),
+                      TText(
+                        'COMPLETED',
+                        style: TextStyle(
+                          color: Color(0xFF16A34A),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else if (!isActionable &&
+                  userRole != null &&
+                  rawStatus.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      TText(
+                        rawStatus.replaceAll('_', ' ').toUpperCase(),
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
-          // Only show options if userRole is not 'MAKER'
-          if (!pendingQuestionIds.contains(question.id!) && userRole != 'MAKER' &&
+          // Only show options if actionable for current role, not pending offline, and userRole is not 'MAKER'
+          if (canEdit &&
+              userRole != 'MAKER' &&
               question.options?.isNotEmpty == true) ...[
-            const SizedBox(height: 10),
-            TText(
-              'Options:',
+            const SizedBox(height: 12),
+            const TText(
+              'Select Option',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: ColorConstant.grey,
+                fontSize: 12,
+                color: Color(0xFF64748B),
               ),
             ),
             const SizedBox(height: 8),
             Wrap(
-              spacing: 8.0,
+              spacing: 10.0,
               runSpacing: 8.0,
               children: question.options!.map((option) {
                 final isSelected = selectedOption?.id == option.id;
                 return GestureDetector(
                   onTap: () => _selectOption(question.id!, option),
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                        horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
-                      color: _getOptionColor(option, isSelected),
-                      borderRadius: BorderRadius.circular(20),
+                      color: isSelected
+                          ? _getOptionColor(option, true)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: _getOptionBorderColor(option, isSelected),
-                        width: 1,
+                        color: isSelected
+                            ? _getOptionBorderColor(option, true)
+                            : const Color(0xFFE2E8F0),
+                        width: 1.2,
                       ),
                     ),
                     child: Row(
@@ -790,18 +919,23 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                       children: [
                         Icon(
                           isSelected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
                           size: 16,
-                          color: _getOptionTextColor(option, isSelected),
+                          color: isSelected
+                              ? _getOptionTextColor(option, true)
+                              : const Color(0xFF64748B),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 7),
                         TText(
                           option.name ?? 'Unknown',
                           style: TextStyle(
-                            color: _getOptionTextColor(option, isSelected),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                            color: isSelected
+                                ? _getOptionTextColor(option, true)
+                                : const Color(0xFF334155),
+                            fontSize: 13.5,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
                       ],
@@ -811,74 +945,123 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
               }).toList(),
             ),
           ],
-          if (!pendingQuestionIds.contains(question.id!) && questionsWithComments.contains(question.id!)) ...[
+          if (canEdit && questionsWithComments.contains(question.id!)) ...[
             const SizedBox(height: 12),
             TextField(
               controller: commentControllers[question.id!],
-              maxLines: 1,
+              maxLines: 2,
+              minLines: 1,
               decoration: InputDecoration(
                 hintText: 'Enter your comment here...',
+                hintStyle: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF94A3B8),
+                ),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                      color: ColorConstant.primary.withValues(alpha:0.3)),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: ColorConstant.primary),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                      color: ColorConstant.primary, width: 1.5),
                 ),
-                contentPadding: const EdgeInsets.all(12),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               ),
-              style: const TextStyle(fontSize: 14),
+              style: const TextStyle(fontSize: 13.5, color: Color(0xFF0F172A)),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Row(
             children: [
               // Comment icon
-              if (!pendingQuestionIds.contains(question.id!))
-              GestureDetector(
-                onTap: () => _toggleComment(question.id!),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: questionsWithComments.contains(question.id!)
-                        ? ColorConstant.primary.withValues(alpha:0.2)
-                        : Colors.grey.withValues(alpha:0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    questionsWithComments.contains(question.id!)
-                        ? Icons.comment
-                        : Icons.comment_outlined,
-                    size: 20,
-                    color: questionsWithComments.contains(question.id!)
-                        ? ColorConstant.primary
-                        : Colors.grey[600],
+              if (canEdit)
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => _toggleComment(question.id!),
+                  child: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: questionsWithComments.contains(question.id!)
+                          ? ColorConstant.primary.withValues(alpha: 0.12)
+                          : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: questionsWithComments.contains(question.id!)
+                            ? ColorConstant.primary.withValues(alpha: 0.35)
+                            : const Color(0xFFE2E8F0),
+                      ),
+                    ),
+                    child: Icon(
+                      questionsWithComments.contains(question.id!)
+                          ? Icons.comment_rounded
+                          : Icons.comment_outlined,
+                      size: 18,
+                      color: questionsWithComments.contains(question.id!)
+                          ? ColorConstant.primary
+                          : const Color(0xFF475569),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
+              if (canEdit)
+                const SizedBox(width: 10),
               // Camera icon
-              if (!pendingQuestionIds.contains(question.id!))
-              GestureDetector(
-                onTap: () => _openCamera(question.id!),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha:0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.camera_alt,
-                    size: 20,
-                    color: Colors.grey[600],
+              if (canEdit)
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => _openCamera(question.id!),
+                  child: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: (annotatedImages[question.id]?.isNotEmpty ?? false)
+                          ? ColorConstant.primary.withValues(alpha: 0.12)
+                          : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: (annotatedImages[question.id]?.isNotEmpty ??
+                                false)
+                            ? ColorConstant.primary.withValues(alpha: 0.35)
+                            : const Color(0xFFE2E8F0),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.camera_alt_outlined,
+                          size: 18,
+                          color: (annotatedImages[question.id]?.isNotEmpty ??
+                                  false)
+                              ? ColorConstant.primary
+                              : const Color(0xFF475569),
+                        ),
+                        if ((annotatedImages[question.id]?.isNotEmpty ??
+                            false)) ...[
+                          const SizedBox(width: 4),
+                          TText(
+                            '${annotatedImages[question.id]!.length}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: ColorConstant.primary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
               const Spacer(),
               // View more link
-              GestureDetector(
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
                 onTap: () {
                   setState(() {
                     if (expandedQuestions.contains(question.id)) {
@@ -888,13 +1071,35 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                     }
                   });
                 },
-                child: TText(
-                  expandedQuestions.contains(question.id) ? 'View Less' : 'View More',
-                  style: TextStyle(
-                    color: ColorConstant.primary,
-                    fontSize: 12,
-                    decoration: TextDecoration.underline,
-                    fontWeight: FontWeight.w500,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: ColorConstant.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TText(
+                        expandedQuestions.contains(question.id)
+                            ? 'View Less'
+                            : 'View More',
+                        style: const TextStyle(
+                          color: ColorConstant.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        expandedQuestions.contains(question.id)
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: ColorConstant.primary,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -919,7 +1124,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
               ),
             ),
           ],
-          if (question.photoRequired == true) ...[
+          if (canEdit && question.photoRequired == true) ...[
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -997,10 +1202,11 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
               children: question.submissions!.map((submission) {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1061,7 +1267,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
           ],
 
           // Show submit button: always for MAKER, for others only if an option is selected
-          if ((userRole == 'MAKER') || isOptionSelected) ...[
+          if (canEdit && ((userRole == 'MAKER') || isOptionSelected)) ...[
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
@@ -1117,16 +1323,17 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorConstant.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: const TText(
                   'Submit Answer',
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
                   ),
                 ),
               ),
@@ -1181,6 +1388,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         return false; // prevent default pop since we handled it
       },
       child: Scaffold(
+      backgroundColor: const Color(0xFFF5F7FB),
       appBar: CustomAppBar(title: "Questions"),
       body: visibleItems.isEmpty
           ? SafeArea(
@@ -1224,60 +1432,117 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
           : SafeArea(
             child: Column(
                 children: [
-                  if (userRole != 'MAKER')
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () => _bulkSubmit(passAll: true),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green,
-                                foregroundColor: Colors.white,
+                  Container(
+                    color: ColorConstant.white,
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 3.5,
+                              height: 15,
+                              decoration: BoxDecoration(
+                                color: ColorConstant.primary,
+                                borderRadius: BorderRadius.circular(2),
                               ),
-                              icon: const Icon(Icons.check_circle),
-                              label: const TText('Pass All'),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () => _bulkSubmit(passAll: false),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                foregroundColor: Colors.white,
+                            const SizedBox(width: 8),
+                            TText(
+                              '${visibleItems.length} Questions',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F172A),
                               ),
-                              icon: const Icon(Icons.cancel),
-                              label: const TText('Fail All'),
                             ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: _bulkSubmitMaker,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: ColorConstant.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const Icon(Icons.publish),
-                          label: const TText(
-                            'Done All',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
+                          ],
                         ),
-                      ),
+                        if (visibleItems.any(_isQuestionActionable)) ...[
+                          const SizedBox(height: 10),
+                          if (userRole != 'MAKER')
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () => _bulkSubmit(passAll: true),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF16A34A),
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 11),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.check_circle_rounded,
+                                        size: 18),
+                                    label: const TText(
+                                      'Pass All',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () =>
+                                        _bulkSubmit(passAll: false),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFFDC2626),
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 11),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.cancel_rounded,
+                                        size: 18),
+                                    label: const TText(
+                                      'Fail All',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: _bulkSubmitMaker,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: ColorConstant.primary,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                icon:
+                                    const Icon(Icons.publish_rounded, size: 18),
+                                label: const TText(
+                                  'Done All',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ],
                     ),
+                  ),
+                  const Divider(height: 1, color: Color(0xFFE2E8F0)),
                   Expanded(
                     child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       itemCount: visibleItems.length,
                       itemBuilder: (context, index) =>
                           _buildQuestionCard(visibleItems[index], index),

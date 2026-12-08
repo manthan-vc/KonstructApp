@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
+import 'package:konstruct/src/checklist/screen/add/add_checklist_screen.dart';
 import 'package:konstruct/src/checklist/screen/tabs/assign_to_me_screen.dart';
 import 'package:konstruct/src/checklist/screen/tabs/available_to_me_screen.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
@@ -15,6 +16,7 @@ class CheckListScreen extends StatefulWidget {
     required this.projectId,
     required this.flatID,
     this.phaseID,
+    this.phaseName,
     this.towerID,
     this.levelID,
   });
@@ -22,6 +24,7 @@ class CheckListScreen extends StatefulWidget {
   final String projectId;
   final String flatID;
   final String? phaseID;
+  final String? phaseName;
   final String? towerID;
   final String? levelID;
 
@@ -73,6 +76,7 @@ class _CheckListScreenState extends State<CheckListScreen>
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: const Color(0xFFF5F7FB),
         appBar: CustomAppBar(title: "CheckList", action:
                 // _isLoadingUserRole
                 //     ? null
@@ -92,38 +96,49 @@ class _CheckListScreenState extends State<CheckListScreen>
         body: Column(
           children: [
             Container(
-              decoration: BoxDecoration(
-                color: ColorConstant.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorConstant.grey.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+              color: ColorConstant.white,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  dividerColor: Colors.transparent,
+                  labelColor: ColorConstant.primary,
+                  unselectedLabelColor: const Color(0xFF64748B),
+                  indicator: BoxDecoration(
+                    color: ColorConstant.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: TabBar(
-                controller: _tabController,
-                labelColor: ColorConstant.primary,
-                unselectedLabelColor: ColorConstant.grey,
-                indicatorColor: ColorConstant.primary,
-                indicatorWeight: 3,
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelStyle: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelStyle: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13.5,
+                  ),
+                  tabs: const [
+                    Tab(child: TText("Available To Me")),
+                    Tab(child: TText("Assign To Me")),
+                  ],
                 ),
-                unselectedLabelStyle: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-                tabs: const [
-                  Tab(child: TText("Available To Me")),
-                  Tab(child: TText("Assign To Me")),
-                ],
               ),
             ),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
@@ -146,6 +161,45 @@ class _CheckListScreenState extends State<CheckListScreen>
               ),
             ),
           ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () async {
+            final isAvailableTab = _tabController.index == 0;
+            final selectedRoomId = isAvailableTab
+                ? checkListController.activeAvailableRoomId.value
+                : checkListController.activeAssignedRoomId.value;
+            final selectedRoomName = isAvailableTab
+                ? checkListController.activeAvailableRoomName.value
+                : checkListController.activeAssignedRoomName.value;
+            await Get.to(
+              () => AddChecklistScreen(
+                projectID: widget.projectId,
+                flatID: widget.flatID,
+                towerID: widget.towerID ?? "",
+                levelID: widget.levelID ?? "",
+                type: "unit",
+                initialPhaseId: widget.phaseID,
+                initialPhaseName: widget.phaseName,
+                initialRoomId: selectedRoomId,
+                initialRoomName: selectedRoomName,
+              ),
+            );
+            checkListController.isInitialized.value = false;
+            await checkListController.init(
+              projectId: widget.projectId,
+              flatID: widget.flatID,
+              towerID: widget.towerID ?? "",
+              levelID: widget.levelID ?? "",
+              phaseID: widget.phaseID ?? "",
+            );
+          },
+          backgroundColor: ColorConstant.primary,
+          foregroundColor: Colors.white,
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const Icon(Icons.add_rounded, size: 26),
         ),
       ),
     );
