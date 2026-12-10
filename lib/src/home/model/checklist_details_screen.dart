@@ -13,57 +13,77 @@ class ChecklistDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(ChecklistDetailsController());
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: const Color(0xFFF5F7FB),
       appBar: AppBar(
-        backgroundColor: ColorConstant.primary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        titleSpacing: 0,
         title: const TText(
           "Checklist Details",
           style: TextStyle(
-            color: ColorConstant.white,
+            color: Color(0xFF0F172A),
             fontFamily: "Inter",
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: ColorConstant.white),
+          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
           onPressed: () => Get.back(),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
         ),
       ),
       body: Column(
         children: [
-          // Top Filters Section
+          // Top Filters & Summary Section
           Container(
             width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [ColorConstant.primary, Colors.white],
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE2E8F0)),
               ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                children: [
-                  // Project and Role Dropdowns Row
-                  Row(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                  child: Row(
                     children: [
                       // Project Dropdown
                       Expanded(
+                        flex: 3,
                         child: _buildDropdown(
                           label: "Project",
                           child: Obx(() => DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
                               isExpanded: true,
-                              value: controller.selectedProject.value?.projectId.toString(),
+                              isDense: true,
+                              value: controller.selectedProject.value?.projectId
+                                  .toString(),
                               hint: const TText(
                                 "Select Project",
-                                style: TextStyle(color: Colors.white70),
+                                style: TextStyle(
+                                  color: Color(0xFF94A3B8),
+                                  fontSize: 13.5,
+                                ),
                               ),
-                              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                              dropdownColor: ColorConstant.primary,
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: Color(0xFF475569),
+                                size: 20,
+                              ),
+                              dropdownColor: Colors.white,
                               style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
+                                color: Color(0xFF0F172A),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
                                 fontFamily: "Inter",
                               ),
                               items: controller.accessList.map((project) {
@@ -71,14 +91,20 @@ class ChecklistDetailsScreen extends StatelessWidget {
                                   value: project.projectId.toString(),
                                   child: TText(
                                     project.projectName ?? "",
-                                    style: const TextStyle(color: Colors.white),
+                                    style: const TextStyle(
+                                      color: Color(0xFF0F172A),
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 );
                               }).toList(),
                               onChanged: (value) {
                                 if (value != null) {
-                                  final project = controller.accessList.firstWhere(
-                                        (p) => p.projectId.toString() == value,
+                                  final project =
+                                      controller.accessList.firstWhere(
+                                    (p) => p.projectId.toString() == value,
                                   );
                                   controller.updateSelectedProject(project);
                                 }
@@ -90,51 +116,56 @@ class ChecklistDetailsScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       // Role Display
                       Expanded(
+                        flex: 2,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12.0,
-                            horizontal: 15.0,
-                          ),
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(32.0),
-                            border: Border.all(color: Colors.white),
+                            color: ColorConstant.primary.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: ColorConstant.primary.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+                              const Icon(
+                                Icons.badge_outlined,
+                                color: ColorConstant.primary,
+                                size: 17,
+                              ),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: Obx(() => TText(
                                   controller.role.value.isNotEmpty
                                       ? controller.role.value.toUpperCase()
                                       : "Role",
                                   style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
+                                    color: ColorConstant.primary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
                                     fontFamily: "Inter",
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 )),
                               ),
-                              const Icon(Icons.person, color: Colors.white),
                             ],
                           ),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                // Summary Boxes Section
+                Obx(() {
+                  if (controller.checklistDetails.value?.summary == null) {
+                    return const SizedBox(height: 6);
+                  }
+                  return _buildSummaryBoxes(controller);
+                }),
+              ],
             ),
           ),
-
-          // Summary Boxes Section
-          Obx(() {
-            if (controller.checklistDetails.value?.summary == null) {
-              return const SizedBox.shrink();
-            }
-            return _buildSummaryBoxes(controller);
-          }),
 
           // Main Content - Split View
           Expanded(
@@ -149,24 +180,51 @@ class ChecklistDetailsScreen extends StatelessWidget {
 
               if (controller.errorMessage.value.isNotEmpty) {
                 return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                      const SizedBox(height: 16),
-                      TText(
-                        controller.errorMessage.value,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: controller.refreshData,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: ColorConstant.primary,
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.error_outline_rounded,
+                            size: 44,
+                            color: Colors.red,
+                          ),
                         ),
-                        child: const TText('Retry'),
-                      ),
-                    ],
+                        const SizedBox(height: 14),
+                        TText(
+                          controller.errorMessage.value,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            color: Color(0xFF334155),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: controller.refreshData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ColorConstant.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const TText('Retry'),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               }
@@ -174,8 +232,33 @@ class ChecklistDetailsScreen extends StatelessWidget {
               if (controller.checklistDetails.value == null ||
                   controller.checklistDetails.value!.tree == null ||
                   controller.checklistDetails.value!.tree!.isEmpty) {
-                return const Center(
-                  child: TText('No data available'),
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.inbox_outlined,
+                          size: 40,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const TText(
+                        'No data available',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               }
 
@@ -192,54 +275,54 @@ class ChecklistDetailsScreen extends StatelessWidget {
     final summary = controller.checklistDetails.value!.summary!;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      margin: const EdgeInsets.fromLTRB(14, 4, 14, 12),
       child: Row(
         children: [
           Expanded(
             child: _buildSummaryBox(
               label: "Total",
               count: summary.totalUnits ?? 0,
-              color: const Color(0xFF607D8B),
+              color: const Color(0xFF475569),
               statusCode: "",
               controller: controller,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 7),
           Expanded(
             child: _buildSummaryBox(
               label: "Pending",
               count: summary.pendingUnits ?? 0,
-              color: const Color(0xFF2196F3),
+              color: const Color(0xFF2563EB),
               statusCode: "P",
               controller: controller,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 7),
           Expanded(
             child: _buildSummaryBox(
               label: "WIP",
               count: summary.wipUnits ?? 0,
-              color: const Color(0xFFFFA726),
+              color: const Color(0xFFEA580C),
               statusCode: "WIP",
               controller: controller,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 7),
           Expanded(
             child: _buildSummaryBox(
               label: "Done",
               count: summary.doneUnits ?? 0,
-              color: const Color(0xFF66BB6A),
+              color: const Color(0xFF16A34A),
               statusCode: "WD",
               controller: controller,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 7),
           Expanded(
             child: _buildSummaryBox(
               label: "N/A",
               count: summary.naUnits ?? 0,
-              color: const Color(0xFF9E9E9E),
+              color: const Color(0xFF64748B),
               statusCode: "NA",
               controller: controller,
             ),
@@ -264,30 +347,25 @@ class ChecklistDetailsScreen extends StatelessWidget {
         onTap: () {
           controller.updateStatus(statusCode);
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(
-            color: isSelected ? color : Colors.white,
+            color: isSelected ? color : color.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: color,
-              width: isSelected ? 2.5 : 1.5,
+              color: isSelected ? color : color.withValues(alpha: 0.25),
+              width: isSelected ? 1.5 : 1,
             ),
             boxShadow: isSelected
                 ? [
-              BoxShadow(
-                color: color.withValues(alpha: 0.4),
-                blurRadius: 8,
-                spreadRadius: 2,
-              ),
-            ]
-                : [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.26),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -295,19 +373,21 @@ class ChecklistDetailsScreen extends StatelessWidget {
               TText(
                 count.toString(),
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
                   color: isSelected ? Colors.white : color,
                   fontFamily: "Inter",
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               TText(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : Colors.black87,
+                  color: isSelected
+                      ? Colors.white.withValues(alpha: 0.95)
+                      : const Color(0xFF334155),
                   fontFamily: "Inter",
                 ),
                 textAlign: TextAlign.center,
@@ -324,14 +404,25 @@ class ChecklistDetailsScreen extends StatelessWidget {
   // Dropdown wrapper widget
   Widget _buildDropdown({required String label, required Widget child}) {
     return Container(
+      height: 44,
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 15.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(32.0),
-        border: Border.all(color: Colors.white),
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: child,
+      child: Row(
+        children: [
+          const Icon(
+            Icons.apartment_rounded,
+            color: ColorConstant.primary,
+            size: 17,
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: child),
+        ],
+      ),
     );
   }
 
@@ -343,40 +434,41 @@ class ChecklistDetailsScreen extends StatelessWidget {
         children: [
           // Left Side - Towers and Floors
           Container(
-            width: 130,
-            decoration: BoxDecoration(
+            width: 138,
+            decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                right: BorderSide(color: Colors.grey[300]!, width: 1),
+                right: BorderSide(color: Color(0xFFE2E8F0), width: 1),
               ),
             ),
             child: filteredTowers.isEmpty
                 ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: TText(
-                  'No towers available for selected status',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                    fontFamily: "Inter",
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: TText(
+                        'No towers available for selected status',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                          fontFamily: "Inter",
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
                 : ListView.builder(
-              itemCount: filteredTowers.length,
-              itemBuilder: (context, towerIndex) {
-                final tower = filteredTowers[towerIndex];
-                return _buildTowerSection(tower, controller);
-              },
-            ),
+                    padding: const EdgeInsets.only(bottom: 20),
+                    itemCount: filteredTowers.length,
+                    itemBuilder: (context, towerIndex) {
+                      final tower = filteredTowers[towerIndex];
+                      return _buildTowerSection(tower, controller);
+                    },
+                  ),
           ),
           // Right Side - Units Display
           Expanded(
             child: Container(
-              color: Colors.grey[50],
+              color: const Color(0xFFF5F7FB),
               child: _buildUnitsContent(controller),
             ),
           ),
@@ -391,24 +483,36 @@ class ChecklistDetailsScreen extends StatelessWidget {
       final selectedFloor = controller.selectedFloor.value;
       if (selectedFloor == null) {
         return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.apartment,
-                size: 80,
-                color: Colors.grey[300],
-              ),
-              const SizedBox(height: 16),
-              TText(
-                'Select a floor to view units',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                  fontFamily: "Inter",
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: ColorConstant.primary.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.apartment_rounded,
+                    size: 46,
+                    color: ColorConstant.primary.withValues(alpha: 0.7),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                const TText(
+                  'Select a floor to view units',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF475569),
+                    fontFamily: "Inter",
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       }
@@ -416,24 +520,35 @@ class ChecklistDetailsScreen extends StatelessWidget {
       final units = controller.getFilteredUnits(selectedFloor);
       if (units.isEmpty) {
         return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.home_work_outlined,
-                size: 80,
-                color: Colors.grey[300],
-              ),
-              const SizedBox(height: 16),
-              TText(
-                'No units found',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[600],
-                  fontFamily: "Inter",
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.home_work_outlined,
+                    size: 42,
+                    color: Color(0xFF64748B),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                const TText(
+                  'No units found',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF475569),
+                    fontFamily: "Inter",
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       }
@@ -445,12 +560,12 @@ class ChecklistDetailsScreen extends StatelessWidget {
   // Units grid - 3 columns
   Widget _buildUnitsGrid(List<Unit> units, ChecklistDetailsController controller) {
     return GridView.builder(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: 8,
         mainAxisSpacing: 8,
-        childAspectRatio: 0.65,
+        childAspectRatio: 0.68,
       ),
       itemCount: units.length,
       itemBuilder: (context, index) {
@@ -472,22 +587,34 @@ class ChecklistDetailsScreen extends StatelessWidget {
               controller.toggleTower(tower.towerId);
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               decoration: BoxDecoration(
-                color: ColorConstant.primary.withOpacity(0.1),
-                border: Border(
-                  bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+                color: isExpanded
+                    ? ColorConstant.primary.withValues(alpha: 0.1)
+                    : const Color(0xFFF8FAFC),
+                border: const Border(
+                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
                 ),
               ),
               child: Row(
                 children: [
+                  Icon(
+                    Icons.domain_rounded,
+                    size: 15,
+                    color: isExpanded
+                        ? ColorConstant.primary
+                        : const Color(0xFF64748B),
+                  ),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: TText(
                       tower.tower ?? 'Tower',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: ColorConstant.primary,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: isExpanded
+                            ? ColorConstant.primary
+                            : const Color(0xFF1E293B),
                         fontFamily: "Inter",
                       ),
                       maxLines: 1,
@@ -495,9 +622,13 @@ class ChecklistDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
-                    color: ColorConstant.primary,
-                    size: 22,
+                    isExpanded
+                        ? Icons.keyboard_arrow_down_rounded
+                        : Icons.keyboard_arrow_right_rounded,
+                    color: isExpanded
+                        ? ColorConstant.primary
+                        : const Color(0xFF64748B),
+                    size: 20,
                   ),
                 ],
               ),
@@ -520,15 +651,18 @@ class ChecklistDetailsScreen extends StatelessWidget {
         onTap: () {
           controller.selectFloor(floor, tower);
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           decoration: BoxDecoration(
-            color: isSelected ? ColorConstant.primary.withOpacity(0.15) : Colors.white,
+            color: isSelected
+                ? ColorConstant.primary.withValues(alpha: 0.09)
+                : Colors.white,
             border: Border(
-              bottom: BorderSide(color: Colors.grey[200]!, width: 1),
+              bottom: const BorderSide(color: Color(0xFFF1F5F9), width: 1),
               left: BorderSide(
                 color: isSelected ? ColorConstant.primary : Colors.transparent,
-                width: 3,
+                width: 3.5,
               ),
             ),
           ),
@@ -538,28 +672,32 @@ class ChecklistDetailsScreen extends StatelessWidget {
                 child: TText(
                   floor.floor ?? 'Floor',
                   style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                    color: isSelected ? ColorConstant.primary : Colors.black87,
+                    fontSize: 12.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected
+                        ? ColorConstant.primary
+                        : const Color(0xFF334155),
                     fontFamily: "Inter",
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: ColorConstant.primary.withOpacity(0.15),
+                  color: isSelected
+                      ? ColorConstant.primary
+                      : ColorConstant.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: TText(
                   '$unitCount',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: ColorConstant.primary,
-                    fontWeight: FontWeight.bold,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: isSelected ? Colors.white : ColorConstant.primary,
+                    fontWeight: FontWeight.w700,
                     fontFamily: "Inter",
                   ),
                 ),
@@ -576,91 +714,101 @@ class ChecklistDetailsScreen extends StatelessWidget {
     final statusColor = controller.getStatusColor(unit.status);
     final statusText = _getStatusShortForm(unit.status);
 
-    return GestureDetector(
-      onTap: () {
-        // Navigate to unit details
-        Get.to(() => CheckListScreen(
-          projectId: controller.projectId.value,
-          flatID: unit.unitId.toString(),
-        ));
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: statusColor.withValues(alpha: 0.5),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.12),
-              spreadRadius: 0.5,
-              blurRadius: 3,
-              offset: const Offset(0, 2),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          // Navigate to unit details
+          Get.to(() => CheckListScreen(
+            projectId: controller.projectId.value,
+            flatID: unit.unitId.toString(),
+          ));
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: statusColor.withValues(alpha: 0.35),
+              width: 1.2,
             ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Status Badge at top
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: statusColor,
-                  borderRadius: BorderRadius.circular(5),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Status Badge at top
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: TText(
+                    statusText,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      fontFamily: "Inter",
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                child: TText(
-                  statusText,
+                // Unit Number - Main focus
+                TText(
+                  unit.unitNo ?? 'N/A',
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
                     fontFamily: "Inter",
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              // Unit Number - Main focus
-              TText(
-                unit.unitNo ?? 'N/A',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                  fontFamily: "Inter",
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (unit.stageName != null && unit.stageName!.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: TText(
-                    unit.stageName!,
-                    style: TextStyle(
-                      fontSize: 6,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.grey[700],
-                      fontFamily: "Inter",
+                if (unit.stageName != null && unit.stageName!.isNotEmpty)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
+                    child: TText(
+                      unit.stageName!,
+                      style: const TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
+                        fontFamily: "Inter",
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  )
+                else
+                  const SizedBox(height: 14),
+              ],
+            ),
           ),
         ),
       ),

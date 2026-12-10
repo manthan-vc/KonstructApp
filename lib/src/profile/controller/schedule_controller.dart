@@ -28,9 +28,12 @@ class ScheduleController extends GetxController{
     final savedProject = await LocalPreference.getSelectedProject();
     projectList.value = await LocalPreference.getAccessList() ?? [];
     if (savedProject != null) {
-      selectedProject.value = savedProject;
-      if (savedProject.projectId != null) {
-        await fetchNotifications(savedProject.projectId.toString());
+      final matched = projectList.firstWhereOrNull(
+        (p) => p.projectId == savedProject.projectId,
+      );
+      selectedProject.value = matched ?? savedProject;
+      if (selectedProject.value?.projectId != null) {
+        await fetchNotifications(selectedProject.value!.projectId.toString());
       }
     } else if (projectList.isNotEmpty) {
       selectedProject.value = projectList.first;
