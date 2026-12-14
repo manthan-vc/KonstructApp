@@ -1,9 +1,14 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:konstruct/widget/custom_image_widget.dart';
 import 'package:signature/signature.dart';
+
+// Project imports:
+import 'package:konstruct/widget/custom_image_widget.dart';
 import '../../../../../widget/custom_text_t.dart';
 import 'create_safety_controller.dart';
 import 'safety_answer_model.dart';

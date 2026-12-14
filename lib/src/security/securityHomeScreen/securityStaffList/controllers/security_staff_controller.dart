@@ -1,20 +1,27 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
-import 'package:get/get.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
+// Package imports:
 import 'package:camera/camera.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
-import 'package:konstruct/constant/application_url.dart';
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
+import 'package:konstruct/constant/application_url.dart';
+import 'package:konstruct/widget/camera/custom_camera.dart';
 import '../../../../../sessions/local_preference.dart';
 import '../../../../../widget/custom_text_t.dart';
 import '../models/security_staff_model.dart';
 import '../models/staff_attendance_model.dart';
-import 'package:konstruct/widget/camera/custom_camera.dart';
-import 'package:geolocator/geolocator.dart';
 
 class SecurityStaffController extends GetxController {
   final RxList<SecurityStaff> staffList = <SecurityStaff>[].obs;

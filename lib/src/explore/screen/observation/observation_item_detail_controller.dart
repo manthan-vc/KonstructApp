@@ -1,16 +1,23 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
-import 'package:konstruct/widget/pdfView/pdf_viewer_screen.dart';
 import 'package:konstruct/widget/mark_image_screen.dart';
+import 'package:konstruct/widget/pdfView/pdf_viewer_screen.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'observation_item_model.dart';
 import 'observation_items_controller.dart';
 

@@ -1,6 +1,12 @@
 // File: tbt_trainees_screen.dart
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import '../../../../../../../../widget/custom_text_t.dart';
 import 'tbt_trainees_controller.dart';

@@ -1,12 +1,18 @@
 // ignore_for_file: file_names
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
-import 'package:konstruct/src/explore/screen/NewHoto/newHotoController.dart';
 import 'package:konstruct/src/explore/screen/NewHoto/hotoModuleModel.dart';
+import 'package:konstruct/src/explore/screen/NewHoto/newHotoController.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
 import 'package:konstruct/widget/custom_text_t.dart';
-import 'package:shimmer/shimmer.dart';
 
 class NewHoto extends StatefulWidget {
   final String? url;

@@ -1,7 +1,12 @@
 // File: tbt_trainees_controller.dart
-import 'package:get/get.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
+import 'package:get/get.dart';
+
+// Project imports:
 import '../../../../../../../../widget/custom_text_t.dart';
 
 class TbtTraineesController extends GetxController {

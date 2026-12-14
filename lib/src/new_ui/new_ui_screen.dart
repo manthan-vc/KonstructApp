@@ -1,5 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Project imports:
 import 'dashboard_tab.dart';
 import 'explore_tab.dart';
 import 'profile_tab.dart';

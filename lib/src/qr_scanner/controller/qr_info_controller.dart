@@ -1,4 +1,7 @@
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/qr_scanner/model/qr_data_model.dart';
 
 class QRInfoController extends GetxController {

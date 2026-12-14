@@ -1,12 +1,19 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:signature/signature.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:konstruct/widget/toast_dialog.dart';
+
+// Project imports:
 import 'package:konstruct/widget/mark_image_screen.dart';
+import 'package:konstruct/widget/toast_dialog.dart';
 import 'ncrDetailsController.dart';
 
 class NcrDetails extends StatefulWidget {

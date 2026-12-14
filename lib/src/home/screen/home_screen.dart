@@ -1,11 +1,18 @@
+// Dart imports:
 import 'dart:async';
-import 'package:connectivity_plus/connectivity_plus.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+
+// Package imports:
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/constant/image_constant.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -16,9 +23,9 @@ import 'package:konstruct/src/project/screen/floor_level_checklist_screen.dart';
 import 'package:konstruct/src/project/screen/tower_schedule_question_screen.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
 import '../../../widget/custom_text_t.dart';
+import '../../notification/screen/notification_screen.dart';
 import '../../profile/controller/schedule_controller.dart';
 import '../../profile/model/profile_model.dart';
-import '../../notification/screen/notification_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

@@ -1,9 +1,14 @@
+// Dart imports:
 import 'dart:developer';
 
-import 'package:camera/camera.dart';
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 
+// Project imports:
 import '../custom_text_t.dart';
 
 class CameraScreen extends StatefulWidget {

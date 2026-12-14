@@ -1,14 +1,20 @@
+// Dart imports:
 import 'dart:io';
 import 'dart:ui';
-import 'package:camera/camera.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
+
+// Project imports:
 import 'package:konstruct/sessions/local_preference.dart';
-import 'package:konstruct/src/login/screen/login_screen.dart';
 import 'package:konstruct/src/attendance/screen/attendance_screen.dart';
 import 'package:konstruct/src/attendance/screen/my_attendance_screen.dart';
-
+import 'package:konstruct/src/login/screen/login_screen.dart';
 import '../../../../constant/application_url.dart';
 import '../../../../constant/color_constant.dart';
 import '../../../../widget/camera/custom_camera.dart';

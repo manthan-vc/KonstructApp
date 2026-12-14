@@ -1,7 +1,13 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:image_painter/image_painter.dart';
 
+// Project imports:
 import 'custom_text_t.dart';
 
 class PhotoAnnotationScreen extends StatelessWidget {

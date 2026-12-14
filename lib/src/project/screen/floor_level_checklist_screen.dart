@@ -1,8 +1,14 @@
+// Dart imports:
 import 'dart:io';
 
-import 'package:camerawesome/camerawesome_plugin.dart';
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/project/controller/floor_level_checklist_controller.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
 import 'package:konstruct/widget/custom_material_button.dart';

@@ -1,15 +1,20 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+
+// Package imports:
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/security/securityHomeScreen/securityStaffList/screens/staff_attendance_screen.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../../../widget/custom_text_t.dart';
+import '../../../notification/screen/notification_screen.dart';
 import '../controllers/security_home_controller.dart';
 import '../securityStaffList/screens/add_staff_screen.dart';
 import '../securityStaffList/screens/security_staff_screen.dart';
-import '../../../notification/screen/notification_screen.dart';
 
 class SecurityHomeScreen extends StatefulWidget {
   const SecurityHomeScreen({super.key});

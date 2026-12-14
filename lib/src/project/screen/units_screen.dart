@@ -1,13 +1,18 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+
+// Package imports:
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
+
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/sessions/local_preference.dart';
+import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
+import 'package:konstruct/src/checklist/screen/add/add_checklist_screen.dart';
+import 'package:konstruct/src/checklist/screen/check_list_screen.dart';
 import 'package:konstruct/src/checklist/screen/sync_pending_checklist_screen.dart';
 import 'package:konstruct/src/project/model/flat_level_model.dart';
-import 'package:konstruct/src/checklist/screen/check_list_screen.dart';
-import 'package:konstruct/src/checklist/screen/add/add_checklist_screen.dart';
-import 'package:konstruct/constant/color_constant.dart';
-import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
 import 'package:konstruct/src/project/screen/floor_level_checklist_screen.dart';
 import 'package:konstruct/src/project/screen/floor_level_report_screen.dart';
 import 'package:konstruct/widget/toast_dialog.dart';

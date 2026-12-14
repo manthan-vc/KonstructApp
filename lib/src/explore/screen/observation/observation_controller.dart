@@ -1,8 +1,13 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
-import 'observation_screen.dart';
+
+// Project imports:
 import 'observation_details_screen.dart';
 import 'observation_model.dart';
+import 'observation_screen.dart';
 
 class ObservationController extends GetxController {
   final RxList<ObservationModel> allObservations = <ObservationModel>[].obs;

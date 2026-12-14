@@ -1,10 +1,17 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
-import 'package:konstruct/constant/application_url.dart';
 import 'package:path_provider/path_provider.dart';
+
+// Project imports:
+import 'package:konstruct/constant/application_url.dart';
 import '../../../apiservices/core_http.dart';
 import '../../../widget/custom_text_t.dart';
 import '../../../widget/pdfView/pdf_viewer_screen.dart';

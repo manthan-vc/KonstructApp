@@ -1,21 +1,28 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/sessions/local_preference.dart';
-import 'package:konstruct/src/home/model/project_by_user_model.dart';
-import 'package:konstruct/src/project/model/tower_model.dart';
-import 'package:konstruct/widget/toast_dialog.dart';
 import 'package:konstruct/src/explore/screen/Ncr/ncr.dart';
 import 'package:konstruct/src/explore/screen/Ncr/ncrController.dart';
-import 'package:http_parser/http_parser.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:konstruct/src/home/model/project_by_user_model.dart';
+import 'package:konstruct/src/project/model/tower_model.dart';
 import 'package:konstruct/widget/mark_image_screen.dart';
+import 'package:konstruct/widget/toast_dialog.dart';
 
 class NewNcrController extends GetxController {
   final formKey = GlobalKey<FormState>();

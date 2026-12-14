@@ -1,7 +1,12 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
+
+// Project imports:
 import '../SafetyObservation/MakerViewObservation/makerViewObservation.dart';
 import '../SafetyObservation/RaiseSafetyObservation/raise_safety_observation.dart';
 import 'NewSafetyObservationController.dart';

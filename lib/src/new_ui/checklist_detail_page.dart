@@ -1,4 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Project imports:
 import 'package:konstruct/widget/custom_app_bar.dart';
 
 class ChecklistDetailPage extends StatelessWidget {

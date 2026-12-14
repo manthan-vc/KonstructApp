@@ -1,8 +1,14 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+// Project imports:
 import '../../../../../../../../widget/custom_text_t.dart';
 
 class PermitPrecautionsController extends GetxController {

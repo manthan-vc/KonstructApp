@@ -1,4 +1,6 @@
 // more_flat_details_model.dart
+
+// Dart imports:
 import 'dart:convert';
 
 MoreFlatDetails moreFlatDetailsFromJson(String str) =>

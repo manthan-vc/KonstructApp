@@ -1,18 +1,25 @@
+// Dart imports:
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/constant/webview_helper.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../../../widget/custom_text_t.dart';
-import 'safety_observation_controller.dart';
-import 'RaiseSafetyObservation/raise_safety_observation.dart';
 import 'MakerViewObservation/makerViewObservation.dart';
+import 'RaiseSafetyObservation/raise_safety_observation.dart';
+import 'safety_observation_controller.dart';
 
 class SafetyObservation extends StatefulWidget {
   const SafetyObservation({super.key});

@@ -1,6 +1,11 @@
+// Dart imports:
 import 'dart:io';
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:image_painter/image_painter.dart';
 import 'package:path_provider/path_provider.dart';
 

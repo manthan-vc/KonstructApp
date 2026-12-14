@@ -1,9 +1,20 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:device_info_plus/device_info_plus.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:get/get.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -11,11 +22,6 @@ import 'package:konstruct/src/explore/screen/safety/model/safety_question_histor
 import 'package:konstruct/src/explore/screen/safety/safety_model.dart';
 import 'package:konstruct/src/explore/screen/safety/safety_question_model.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:signature/signature.dart';
-
 import '../../../../widget/pdfView/pdf_viewer_screen.dart';
 
 class SafetyController extends GetxController {

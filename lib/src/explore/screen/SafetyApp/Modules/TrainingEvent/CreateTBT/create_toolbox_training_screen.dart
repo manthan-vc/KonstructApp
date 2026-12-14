@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/AddLabour/Undertaking/undertaking_screen.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/TrainingEvent/CreateTBT/TBTDetails/tbt_details_screen.dart';

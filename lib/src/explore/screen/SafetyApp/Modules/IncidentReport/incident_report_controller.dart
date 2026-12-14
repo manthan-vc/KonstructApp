@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/IncidentReport/incident_report_details_screen.dart';
 import 'incident_report_model.dart';
 

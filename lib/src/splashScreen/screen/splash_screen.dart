@@ -1,6 +1,11 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/image_constant.dart';
 import 'package:konstruct/src/splashScreen/controller/splash_controller.dart';
 

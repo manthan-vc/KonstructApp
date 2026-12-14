@@ -1,9 +1,13 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
 import 'package:konstruct/src/checklist/controller/sync_pending_checklist_controller.dart';
-
 import '../../../widget/custom_text_t.dart';
 
 class SyncPendingChecklistScreen extends StatefulWidget {

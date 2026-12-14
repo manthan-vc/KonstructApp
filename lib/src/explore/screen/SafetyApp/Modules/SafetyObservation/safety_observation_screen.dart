@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/SafetyObservation/CreateSafetyObservation/create_safety_observation_screen.dart';
 import '../../../../../../widget/custom_text_t.dart';

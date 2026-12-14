@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/explore/screen/explore_screen.dart';
 import 'package:konstruct/src/home/screen/home_screen.dart';
 import 'package:konstruct/src/profile/screen/profile_screen.dart';

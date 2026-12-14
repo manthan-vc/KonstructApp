@@ -1,11 +1,21 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:camera/camera.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -15,12 +25,9 @@ import 'package:konstruct/src/explore/screen/safety/create/safety_category_model
 import 'package:konstruct/src/explore/screen/safety/create/safety_question_model.dart';
 import 'package:konstruct/src/explore/screen/safety/create/safety_template_model.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:signature/signature.dart';
 import '../../../../../widget/camera/custom_camera.dart';
 import '../../../../../widget/photo_annotation_screen.dart';
 import '../../../MIRForm/projects_model.dart';
-import 'package:intl/intl.dart';
 import '../safety_controller.dart';
 
 class CreateSafetyController extends GetxController {

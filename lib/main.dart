@@ -1,11 +1,16 @@
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/pushNotification/firebase_api.dart';
 import 'package:konstruct/route/routes.dart';
-import 'package:path_provider/path_provider.dart';
 import 'constant/color_constant.dart';
 import 'firebase_options.dart';
 import 'language/language_controller.dart';

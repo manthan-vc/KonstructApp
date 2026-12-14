@@ -1,9 +1,14 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+
+// Package imports:
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:konstruct/constant/color_constant.dart';
 import 'package:permission_handler/permission_handler.dart';
+
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 import '../../../../widget/custom_text_t.dart';
 import '../../../attendance/screen/attendance_screen.dart';
 import '../../../attendance/screen/my_attendance_screen.dart';

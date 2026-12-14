@@ -1,10 +1,16 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
-import 'package:konstruct/constant/color_constant.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:share_plus/share_plus.dart';
 
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 import '../custom_text_t.dart';
 
 class PdfViewerScreen extends StatefulWidget {

@@ -1,15 +1,22 @@
+// Dart imports:
 import 'dart:io';
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
+import 'package:konstruct/src/explore/screen/safety/create/contractor_model.dart';
 import 'package:konstruct/src/explore/screen/safety/create/safety_question_model.dart';
 import 'package:konstruct/src/explore/screen/safety/create/safety_template_model.dart';
-import 'package:konstruct/src/explore/screen/safety/create/contractor_model.dart';
-import 'package:signature/signature.dart';
-import 'raiseSafePermitController.dart';
 import '../safePermitController.dart';
+import 'raiseSafePermitController.dart';
 
 class _SectionGroup {
   final dynamic sectionKey;

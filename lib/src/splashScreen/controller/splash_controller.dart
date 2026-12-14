@@ -1,16 +1,23 @@
+// Dart imports:
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
-import 'package:firebase_messaging/firebase_messaging.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:upgrader/upgrader.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+// Project imports:
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/biometric/local_biometric.dart';
 import 'package:konstruct/src/bottomNav/screen/bottom_navigation_screen.dart';
 import 'package:konstruct/src/login/screen/login_screen.dart';
-import 'package:upgrader/upgrader.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../pushNotification/firebase_api.dart';
 import '../../../widget/custom_text_t.dart';
 import '../../profile/model/profile_model.dart';

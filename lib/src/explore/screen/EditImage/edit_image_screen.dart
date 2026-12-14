@@ -1,15 +1,20 @@
+// Dart imports:
 import 'dart:io';
 import 'dart:typed_data';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_painter/image_painter.dart';
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/checklist/screen/add/add_checklist_screen.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
-import 'package:path_provider/path_provider.dart';
-
 import '../../../../widget/custom_text_t.dart';
 
 class EditImageScreen extends StatefulWidget {

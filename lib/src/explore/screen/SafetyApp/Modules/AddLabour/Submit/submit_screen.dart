@@ -1,7 +1,15 @@
 // submit_screen.dart
+
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import '../../../../../../../widget/custom_text_t.dart';
 import 'submit_controller.dart';

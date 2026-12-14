@@ -1,8 +1,14 @@
+// Dart imports:
 import 'dart:async';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
-import 'package:konstruct/constant/color_constant.dart';
 
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:connectivity_plus/connectivity_plus.dart';
+
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 import 'custom_text_t.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {

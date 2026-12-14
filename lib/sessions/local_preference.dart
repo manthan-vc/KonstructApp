@@ -1,7 +1,12 @@
+// Dart imports:
 import 'dart:convert';
+
+// Package imports:
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:konstruct/src/profile/model/profile_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+// Project imports:
+import 'package:konstruct/src/profile/model/profile_model.dart';
 
 class LocalPreference {
   static String? _refresh;

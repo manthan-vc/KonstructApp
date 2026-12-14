@@ -1,11 +1,21 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:camera/camera.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/constant/color_constant.dart';
@@ -17,10 +27,6 @@ import 'package:konstruct/src/explore/screen/new_forms/model/manual_question_mod
 import 'package:konstruct/widget/custom_image_widget.dart';
 import 'package:konstruct/widget/pdfView/pdf_viewer_screen.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-
 import '../../../../../widget/camera/custom_camera.dart';
 import '../../../../../widget/photoView/photo_view.dart';
 import '../../../../../widget/photo_annotation_screen.dart';

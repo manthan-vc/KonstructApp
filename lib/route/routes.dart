@@ -1,8 +1,12 @@
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/project/screen/units_screen.dart';
-import 'package:konstruct/src/splashScreen/screen/splash_screen.dart';
-import 'package:konstruct/src/qr_scanner/screen/qr_scanner_screen.dart';
 import 'package:konstruct/src/qr_scanner/screen/qr_info_screen.dart';
+import 'package:konstruct/src/qr_scanner/screen/qr_scanner_screen.dart';
+import 'package:konstruct/src/splashScreen/screen/splash_screen.dart';
+
 // import 'package:konstruct/src/attendance/screen/attendance_screen.dart';
 // import 'package:konstruct/src/attendance/screen/my_attendance_screen.dart';
 // import 'package:konstruct/src/checklist/screen/add_checklist_screen.dart';

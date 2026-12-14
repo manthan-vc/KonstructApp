@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/WorkPermit/CreatePermit/PermitDetails/permit_details_screen.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/WorkPermit/CreatePermit/PermitSubmit/permit_submit_screen.dart';

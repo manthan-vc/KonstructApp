@@ -1,21 +1,28 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
+import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/explore/screen/Ncr/NcrDetails/ncrDetails.dart';
 import 'package:konstruct/src/explore/screen/SafePermit/RaiseSafePermitDetails/raiseSafePermitDetails.dart';
-import 'package:konstruct/src/explore/screen/observation/observation_item_detail_screen.dart';
 import 'package:konstruct/src/explore/screen/new_forms/controller/manual_checklist_controller.dart';
 import 'package:konstruct/src/explore/screen/new_forms/screen/new_form_question_screen.dart';
 import 'package:konstruct/src/explore/screen/new_forms/screen/new_form_screen.dart';
+import 'package:konstruct/src/explore/screen/observation/observation_item_detail_screen.dart';
 import 'package:konstruct/src/home/model/checklist_details_screen.dart';
-import 'package:konstruct/sessions/local_preference.dart';
 import '../firebase_options.dart';
 
 @pragma('vm:entry-point')

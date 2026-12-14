@@ -1,9 +1,13 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:konstruct/constant/color_constant.dart';
-import 'package:intl/intl.dart';
-import 'package:konstruct/src/explore/screen/HOTO/HOTOQuestions/hoto_questions_screen.dart';
 
+// Package imports:
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
+import 'package:konstruct/src/explore/screen/HOTO/HOTOQuestions/hoto_questions_screen.dart';
 import '../../../../../widget/custom_text_t.dart';
 
 class HotoScreen extends StatefulWidget {

@@ -1,7 +1,15 @@
 // submit_controller.dart
+
+// Dart imports:
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import '../PersonalDetails/personal_details_controller.dart';
 import '../Precautions/precaustions_controller.dart';
 import '../Undertaking/undertaking_controller.dart';

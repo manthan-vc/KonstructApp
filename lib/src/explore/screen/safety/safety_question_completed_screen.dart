@@ -1,6 +1,11 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
+// Project imports:
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
 import 'package:konstruct/widget/photoView/photo_view.dart';

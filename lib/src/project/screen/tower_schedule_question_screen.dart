@@ -1,10 +1,17 @@
+// Dart imports:
 import 'dart:io';
-import 'package:camerawesome/camerawesome_plugin.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camerawesome/camerawesome_plugin.dart';
+import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/checklist/model/check_list_model_csm.dart';
 import 'package:konstruct/src/project/controller/project_controller.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
-import 'package:get/get.dart';
 import 'package:konstruct/widget/custom_image_widget.dart';
 import '../../../constant/function_constant.dart';
 import '../../../sessions/local_preference.dart';

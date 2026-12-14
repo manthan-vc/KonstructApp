@@ -1,27 +1,35 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
-import 'package:konstruct/src/checklist/model/init_context_model.dart';
+import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
+import 'package:konstruct/sessions/local_preference.dart';
+import 'package:konstruct/src/checklist/model/checklist_status_model.dart';
+import 'package:konstruct/src/checklist/model/init_context_model.dart';
+import 'package:konstruct/src/checklist/model/rooms_model.dart';
+import 'package:konstruct/src/checklist/screen/checklist_question_screen.dart';
+import 'package:konstruct/widget/toast_dialog.dart';
+import '../../../apiservices/api_services.dart';
+import '../model/checklist_model_intializer.dart';
+
 import 'package:konstruct/src/checklist/model/check_list_model_csm.dart'
     as regular;
 import 'package:konstruct/src/checklist/model/checklist_model_intializer.dart'
     as intializer;
-import 'package:konstruct/src/checklist/model/checklist_status_model.dart';
-import 'package:konstruct/src/checklist/model/rooms_model.dart';
-import 'package:konstruct/sessions/local_preference.dart';
-import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:konstruct/src/checklist/screen/checklist_question_screen.dart';
-import '../../../apiservices/api_services.dart';
-import 'package:http/http.dart' as http;
 
-import '../model/checklist_model_intializer.dart';
 
 class CheckListController extends GetxController {
   var checkListData = <regular.Results>[].obs;

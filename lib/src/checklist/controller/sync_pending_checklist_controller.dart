@@ -1,5 +1,8 @@
-import 'package:get/get.dart';
+// Package imports:
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
 
 class SyncPendingChecklistController extends GetxController {

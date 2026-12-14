@@ -1,11 +1,18 @@
+// Dart imports:
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 
-// Import the controller classes
+// Project imports:
+import '../../../AddLabour/Undertaking/undertaking_controller.dart';
 import '../PermitDetails/permit_details_controller.dart';
 import '../PermitPrecautions/permit_precautions_controller.dart';
-import '../../../AddLabour/Undertaking/undertaking_controller.dart';
+
+// Import the controller classes
 
 class PermitSubmitController extends GetxController {
   // Form data from permit details screen

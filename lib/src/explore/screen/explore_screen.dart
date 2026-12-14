@@ -1,7 +1,14 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/explore/myMIRs/my_mirs_screen.dart';
 import 'package:konstruct/src/explore/screen/EditImage/edit_image_screen.dart';

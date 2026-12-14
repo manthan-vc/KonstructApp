@@ -1,6 +1,11 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:signature/signature.dart';
+
+// Project imports:
 import 'RaiseSafePermit/raiseSafePermit.dart';
 import 'RaiseSafePermitDetails/raiseSafePermitDetails.dart';
 import 'safePermitController.dart';

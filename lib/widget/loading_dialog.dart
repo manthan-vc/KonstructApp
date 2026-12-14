@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:ndialog/ndialog.dart';
+
+// Project imports:
 import 'custom_text_t.dart';
 
 CustomProgressDialog loadingDialog({

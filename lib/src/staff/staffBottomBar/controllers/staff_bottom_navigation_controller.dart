@@ -1,5 +1,7 @@
+// Package imports:
 import 'package:get/get.dart';
 
+// Project imports:
 import '../../staffHomeScreen/screens/staff_home_screen.dart';
 import '../../staffProfile/screens/staff_profile_screen.dart';
 

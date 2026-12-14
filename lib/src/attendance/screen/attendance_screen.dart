@@ -1,13 +1,17 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/attendance/controller/attendance_controller.dart';
 import 'package:konstruct/src/attendance/controller/my_attendance_controller.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
 import '../../../widget/camera/custom_camera.dart';
-import 'package:camera/camera.dart';
-
 import '../../../widget/custom_text_t.dart';
 
 class AttendanceScreen extends StatefulWidget {
