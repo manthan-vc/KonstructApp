@@ -52,7 +52,8 @@ class TbtTraineesScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
             ),
           ),
@@ -119,7 +120,7 @@ class TbtTraineesScreen extends StatelessWidget {
           color: Colors.grey[600],
         ),
         filled: true,
-        fillColor: ColorConstant.primary.withValues(alpha:0.1),
+        fillColor: ColorConstant.primary.withValues(alpha: 0.1),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -155,58 +156,58 @@ class TbtTraineesScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         ...controller.selectedTrainees.map((trainee) => Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey[300]!),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: ColorConstant.primary,
-                child: TText(
-                  trainee['name']![0].toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey[300]!),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TText(
-                      trainee['name']!,
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: ColorConstant.primary,
+                    child: TText(
+                      trainee['name']![0].toUpperCase(),
                       style: const TextStyle(
-                        fontFamily: "Inter",
-                        fontSize: 14,
+                        color: Colors.white,
                         fontWeight: FontWeight.w600,
+                        fontSize: 14,
                       ),
                     ),
-                    TText(
-                      trainee['designation']!,
-                      style: TextStyle(
-                        fontFamily: "Inter",
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TText(
+                          trainee['name']!,
+                          style: const TextStyle(
+                            fontFamily: "Inter",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        TText(
+                          trainee['designation']!,
+                          style: TextStyle(
+                            fontFamily: "Inter",
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  IconButton(
+                    onPressed: () => controller.removeTrainee(trainee),
+                    icon: const Icon(Icons.close, size: 20, color: Colors.red),
+                  ),
+                ],
               ),
-              IconButton(
-                onPressed: () => controller.removeTrainee(trainee),
-                icon: const Icon(Icons.close, size: 20, color: Colors.red),
-              ),
-            ],
-          ),
-        )),
+            )),
       ],
     );
   }
@@ -266,10 +267,10 @@ class TbtTraineesScreen extends StatelessWidget {
         height: 120,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: ColorConstant.primary.withValues(alpha:0.1),
+          color: ColorConstant.primary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: ColorConstant.primary.withValues(alpha:0.3),
+            color: ColorConstant.primary.withValues(alpha: 0.3),
             style: BorderStyle.solid,
           ),
         ),
@@ -279,7 +280,7 @@ class TbtTraineesScreen extends StatelessWidget {
             Icon(
               Icons.camera_alt,
               size: 48,
-              color: ColorConstant.primary.withValues(alpha:0.7),
+              color: ColorConstant.primary.withValues(alpha: 0.7),
             ),
             const SizedBox(height: 8),
             TText(
@@ -309,17 +310,19 @@ class TbtTraineesScreen extends StatelessWidget {
             mainAxisSpacing: 8,
             childAspectRatio: 1,
           ),
-          itemCount: controller.groupPhotos.length + (controller.groupPhotos.length < 10 ? 1 : 0),
+          itemCount: controller.groupPhotos.length +
+              (controller.groupPhotos.length < 10 ? 1 : 0),
           itemBuilder: (context, index) {
-            if (index == controller.groupPhotos.length && controller.groupPhotos.length < 10) {
+            if (index == controller.groupPhotos.length &&
+                controller.groupPhotos.length < 10) {
               return GestureDetector(
                 onTap: () => controller.takeGroupPhoto(),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: ColorConstant.primary.withValues(alpha:0.1),
+                    color: ColorConstant.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: ColorConstant.primary.withValues(alpha:0.3),
+                      color: ColorConstant.primary.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Icon(

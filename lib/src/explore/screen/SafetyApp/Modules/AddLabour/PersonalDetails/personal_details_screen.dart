@@ -11,7 +11,8 @@ class PersonalDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PersonalDetailsController controller = Get.find<PersonalDetailsController>();
+    final PersonalDetailsController controller =
+        Get.find<PersonalDetailsController>();
     final padding = MediaQuery.of(context).size.width * 0.04;
 
     return Scaffold(
@@ -33,8 +34,12 @@ class PersonalDetailsPage extends StatelessWidget {
               const SizedBox(height: 12),
               _buildSkillLevelSection(controller),
               const SizedBox(height: 12),
-              _buildTextField('Contractor Firm Name*', controller.firmNameController,
-                  Icons.business_outlined, 'Firm Name', 'Firm name is required'),
+              _buildTextField(
+                  'Contractor Firm Name*',
+                  controller.firmNameController,
+                  Icons.business_outlined,
+                  'Firm Name',
+                  'Firm name is required'),
               const SizedBox(height: 12),
               _buildIdProofSection(controller),
               const SizedBox(height: 12),
@@ -56,31 +61,39 @@ class PersonalDetailsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TText('Profile Photo*', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        const TText('Profile Photo*',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 8),
         Row(
           children: [
             Obx(() => Container(
-              width: 70,
-              height: 70,
-              decoration: BoxDecoration(
-                color: ColorConstant.primary.withValues(alpha:0.1),
-                borderRadius: BorderRadius.circular(35),
-                border: Border.all(color: ColorConstant.primary.withValues(alpha:0.3)),
-              ),
-              child: controller.profileImage.value != null
-                  ? ClipRRect(
-                borderRadius: BorderRadius.circular(35),
-                child: Image.file(controller.profileImage.value!, fit: BoxFit.cover),
-              )
-                  : Icon(Icons.person, size: 30, color: ColorConstant.primary.withValues(alpha:0.5)),
-            )),
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: ColorConstant.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(35),
+                    border: Border.all(
+                        color: ColorConstant.primary.withValues(alpha: 0.3)),
+                  ),
+                  child: controller.profileImage.value != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(35),
+                          child: Image.file(controller.profileImage.value!,
+                              fit: BoxFit.cover),
+                        )
+                      : Icon(Icons.person,
+                          size: 30,
+                          color: ColorConstant.primary.withValues(alpha: 0.5)),
+                )),
             const SizedBox(width: 12),
             Column(
               children: [
-                _buildImageButton('Upload', Icons.upload_file, () => controller.pickProfileImage(fromCamera: false)),
+                _buildImageButton('Upload', Icons.upload_file,
+                    () => controller.pickProfileImage(fromCamera: false)),
                 const SizedBox(height: 6),
-                _buildImageButton('Capture', Icons.camera_alt, () => controller.pickProfileImage(fromCamera: true)),
+                _buildImageButton('Capture', Icons.camera_alt,
+                    () => controller.pickProfileImage(fromCamera: true)),
               ],
             ),
           ],
@@ -95,16 +108,21 @@ class PersonalDetailsPage extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: ColorConstant.primary.withValues(alpha:0.1),
+          color: ColorConstant.primary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: ColorConstant.primary.withValues(alpha:0.3)),
+          border:
+              Border.all(color: ColorConstant.primary.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 14, color: ColorConstant.primary),
             const SizedBox(width: 4),
-            TText(text, style: TextStyle(color: ColorConstant.primary, fontSize: 10, fontWeight: FontWeight.w500)),
+            TText(text,
+                style: TextStyle(
+                    color: ColorConstant.primary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500)),
           ],
         ),
       ),
@@ -114,11 +132,17 @@ class PersonalDetailsPage extends StatelessWidget {
   Widget _buildNameRow(PersonalDetailsController controller) {
     return Row(
       children: [
-        Expanded(child: _buildTextField('First Name*', controller.firstNameController,
-            Icons.person_outline, 'First Name', 'First name is required')),
+        Expanded(
+            child: _buildTextField(
+                'First Name*',
+                controller.firstNameController,
+                Icons.person_outline,
+                'First Name',
+                'First name is required')),
         const SizedBox(width: 10),
-        Expanded(child: _buildTextField('Last Name*', controller.lastNameController,
-            Icons.person_outline, 'Last Name', 'Last name is required')),
+        Expanded(
+            child: _buildTextField('Last Name*', controller.lastNameController,
+                Icons.person_outline, 'Last Name', 'Last name is required')),
       ],
     );
   }
@@ -143,17 +167,20 @@ class PersonalDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController textController, IconData icon,
-      String hint, String errorMessage, {TextInputType? keyboardType, List<TextInputFormatter>? formatters}) {
+  Widget _buildTextField(String label, TextEditingController textController,
+      IconData icon, String hint, String errorMessage,
+      {TextInputType? keyboardType, List<TextInputFormatter>? formatters}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TText(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        TText(label,
+            style: const TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
+            color: ColorConstant.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6),
           ),
           child: TextFormField(
@@ -168,8 +195,10 @@ class PersonalDetailsPage extends StatelessWidget {
               prefixIcon: Icon(icon, size: 18),
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
-            validator: (value) => (value == null || value.trim().isEmpty) ? errorMessage : null,
-            onChanged: (value) => Get.find<PersonalDetailsController>().updateValidation(),
+            validator: (value) =>
+                (value == null || value.trim().isEmpty) ? errorMessage : null,
+            onChanged: (value) =>
+                Get.find<PersonalDetailsController>().updateValidation(),
           ),
         ),
       ],
@@ -180,35 +209,42 @@ class PersonalDetailsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TText('Gender*', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        const TText('Gender*',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 6),
         Obx(() => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: DropdownButtonFormField<String>(
-            value: controller.selectedGender.value.isEmpty ? null : controller.selectedGender.value,
-            style: const TextStyle(fontSize: 13, color: Colors.black),
-            decoration: const InputDecoration(
-              hintText: 'Select',
-              hintStyle: TextStyle(fontSize: 12),
-              border: InputBorder.none,
-              prefixIcon: Icon(Icons.people_outline, size: 18),
-              contentPadding: EdgeInsets.symmetric(vertical: 12),
-            ),
-            items: controller.genderOptions.map((gender) =>
-                DropdownMenuItem(value: gender, child: TText(gender))).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                controller.selectedGender.value = value;
-                controller.updateValidation();
-              }
-            },
-            validator: (value) => (value == null || value.isEmpty) ? 'Select gender' : null,
-          ),
-        )),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: ColorConstant.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: DropdownButtonFormField<String>(
+                value: controller.selectedGender.value.isEmpty
+                    ? null
+                    : controller.selectedGender.value,
+                style: const TextStyle(fontSize: 13, color: Colors.black),
+                decoration: const InputDecoration(
+                  hintText: 'Select',
+                  hintStyle: TextStyle(fontSize: 12),
+                  border: InputBorder.none,
+                  prefixIcon: Icon(Icons.people_outline, size: 18),
+                  contentPadding: EdgeInsets.symmetric(vertical: 12),
+                ),
+                items: controller.genderOptions
+                    .map((gender) =>
+                        DropdownMenuItem(value: gender, child: TText(gender)))
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    controller.selectedGender.value = value;
+                    controller.updateValidation();
+                  }
+                },
+                validator: (value) =>
+                    (value == null || value.isEmpty) ? 'Select gender' : null,
+              ),
+            )),
       ],
     );
   }
@@ -217,34 +253,38 @@ class PersonalDetailsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TText('Date of Birth*', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        const TText('Date of Birth*',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 6),
         Obx(() => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: InkWell(
-            onTap: () => _selectDate(controller),
-            child: InputDecorator(
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                prefixIcon: Icon(Icons.calendar_month, size: 18),
-                contentPadding: EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: ColorConstant.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
               ),
-              child: TText(
-                controller.selectedDateOfBirth.value != null
-                    ? "${controller.selectedDateOfBirth.value!.day.toString().padLeft(2, '0')}/${controller.selectedDateOfBirth.value!.month.toString().padLeft(2, '0')}/${controller.selectedDateOfBirth.value!.year}"
-                    : 'DD/MM/YYYY',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: controller.selectedDateOfBirth.value != null ? Colors.black : Colors.grey,
+              child: InkWell(
+                onTap: () => _selectDate(controller),
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    prefixIcon: Icon(Icons.calendar_month, size: 18),
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: TText(
+                    controller.selectedDateOfBirth.value != null
+                        ? "${controller.selectedDateOfBirth.value!.day.toString().padLeft(2, '0')}/${controller.selectedDateOfBirth.value!.month.toString().padLeft(2, '0')}/${controller.selectedDateOfBirth.value!.year}"
+                        : 'DD/MM/YYYY',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: controller.selectedDateOfBirth.value != null
+                          ? Colors.black
+                          : Colors.grey,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        )),
+            )),
       ],
     );
   }
@@ -257,7 +297,10 @@ class PersonalDetailsPage extends StatelessWidget {
       '10-digit number',
       'Enter valid 10-digit number',
       keyboardType: TextInputType.phone,
-      formatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+      formatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(10)
+      ],
     );
   }
 
@@ -265,35 +308,42 @@ class PersonalDetailsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TText('Trade*', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        const TText('Trade*',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 6),
         Obx(() => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: DropdownButtonFormField<String>(
-            value: controller.selectedTrade.value.isEmpty ? null : controller.selectedTrade.value,
-            style: const TextStyle(fontSize: 11, color: Colors.black),
-            decoration: const InputDecoration(
-              hintText: 'Select Trade',
-              hintStyle: TextStyle(fontSize: 12),
-              border: InputBorder.none,
-              prefixIcon: Icon(Icons.work_outline, size: 18),
-              contentPadding: EdgeInsets.symmetric(vertical: 12),
-            ),
-            items: controller.tradeOptions.map((trade) =>
-                DropdownMenuItem(value: trade, child: TText(trade))).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                controller.selectedTrade.value = value;
-                controller.updateValidation();
-              }
-            },
-            validator: (value) => (value == null || value.isEmpty) ? 'Select trade' : null,
-          ),
-        )),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: ColorConstant.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: DropdownButtonFormField<String>(
+                value: controller.selectedTrade.value.isEmpty
+                    ? null
+                    : controller.selectedTrade.value,
+                style: const TextStyle(fontSize: 11, color: Colors.black),
+                decoration: const InputDecoration(
+                  hintText: 'Select Trade',
+                  hintStyle: TextStyle(fontSize: 12),
+                  border: InputBorder.none,
+                  prefixIcon: Icon(Icons.work_outline, size: 18),
+                  contentPadding: EdgeInsets.symmetric(vertical: 12),
+                ),
+                items: controller.tradeOptions
+                    .map((trade) =>
+                        DropdownMenuItem(value: trade, child: TText(trade)))
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    controller.selectedTrade.value = value;
+                    controller.updateValidation();
+                  }
+                },
+                validator: (value) =>
+                    (value == null || value.isEmpty) ? 'Select trade' : null,
+              ),
+            )),
       ],
     );
   }
@@ -302,26 +352,31 @@ class PersonalDetailsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TText('Skill Level*', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        const TText('Skill Level*',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 6),
         Obx(() => Row(
-          children: controller.skillLevelOptions.map((level) => Expanded(
-            child: RadioListTile<String>(
-              title: TText(level, style: const TextStyle(fontSize: 12)),
-              value: level,
-              groupValue: controller.selectedSkillLevel.value,
-              onChanged: (value) {
-                if (value != null) {
-                  controller.selectedSkillLevel.value = value;
-                  controller.updateValidation();
-                }
-              },
-              activeColor: ColorConstant.primary,
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-            ),
-          )).toList(),
-        )),
+              children: controller.skillLevelOptions
+                  .map((level) => Expanded(
+                        child: RadioListTile<String>(
+                          title: TText(level,
+                              style: const TextStyle(fontSize: 12)),
+                          value: level,
+                          groupValue: controller.selectedSkillLevel.value,
+                          onChanged: (value) {
+                            if (value != null) {
+                              controller.selectedSkillLevel.value = value;
+                              controller.updateValidation();
+                            }
+                          },
+                          activeColor: ColorConstant.primary,
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                        ),
+                      ))
+                  .toList(),
+            )),
       ],
     );
   }
@@ -330,35 +385,42 @@ class PersonalDetailsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TText('ID Proof*', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+        const TText('ID Proof*',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
         const SizedBox(height: 6),
         Obx(() => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: DropdownButtonFormField<String>(
-            value: controller.selectedIdType.value.isEmpty ? null : controller.selectedIdType.value,
-            style: const TextStyle(fontSize: 13, color: Colors.black),
-            decoration: const InputDecoration(
-              hintText: 'Select ID type',
-              hintStyle: TextStyle(fontSize: 12),
-              border: InputBorder.none,
-              prefixIcon: Icon(Icons.badge_outlined, size: 18),
-              contentPadding: EdgeInsets.symmetric(vertical: 12),
-            ),
-            items: controller.idTypeOptions.map((idType) =>
-                DropdownMenuItem(value: idType, child: TText(idType))).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                controller.selectedIdType.value = value;
-                controller.updateValidation();
-              }
-            },
-            validator: (value) => (value == null || value.isEmpty) ? 'Select ID type' : null,
-          ),
-        )),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: ColorConstant.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: DropdownButtonFormField<String>(
+                value: controller.selectedIdType.value.isEmpty
+                    ? null
+                    : controller.selectedIdType.value,
+                style: const TextStyle(fontSize: 13, color: Colors.black),
+                decoration: const InputDecoration(
+                  hintText: 'Select ID type',
+                  hintStyle: TextStyle(fontSize: 12),
+                  border: InputBorder.none,
+                  prefixIcon: Icon(Icons.badge_outlined, size: 18),
+                  contentPadding: EdgeInsets.symmetric(vertical: 12),
+                ),
+                items: controller.idTypeOptions
+                    .map((idType) =>
+                        DropdownMenuItem(value: idType, child: TText(idType)))
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    controller.selectedIdType.value = value;
+                    controller.updateValidation();
+                  }
+                },
+                validator: (value) =>
+                    (value == null || value.isEmpty) ? 'Select ID type' : null,
+              ),
+            )),
       ],
     );
   }
@@ -367,20 +429,24 @@ class PersonalDetailsPage extends StatelessWidget {
     return Row(
       children: [
         Obx(() => Container(
-          width: 60,
-          height: 50,
-          decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: ColorConstant.primary.withValues(alpha:0.3)),
-          ),
-          child: controller.idDocument.value != null
-              ? ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: Image.file(controller.idDocument.value!, fit: BoxFit.cover),
-          )
-              : Icon(Icons.image_outlined, size: 25, color: ColorConstant.primary.withValues(alpha:0.5)),
-        )),
+              width: 60,
+              height: 50,
+              decoration: BoxDecoration(
+                color: ColorConstant.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                    color: ColorConstant.primary.withValues(alpha: 0.3)),
+              ),
+              child: controller.idDocument.value != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.file(controller.idDocument.value!,
+                          fit: BoxFit.cover),
+                    )
+                  : Icon(Icons.image_outlined,
+                      size: 25,
+                      color: ColorConstant.primary.withValues(alpha: 0.5)),
+            )),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -391,9 +457,11 @@ class PersonalDetailsPage extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  _buildImageButton('Upload', Icons.upload_file, () => controller.pickIdDocument(fromCamera: false)),
+                  _buildImageButton('Upload', Icons.upload_file,
+                      () => controller.pickIdDocument(fromCamera: false)),
                   const SizedBox(width: 8),
-                  _buildImageButton('Capture', Icons.camera_alt, () => controller.pickIdDocument(fromCamera: true)),
+                  _buildImageButton('Capture', Icons.camera_alt,
+                      () => controller.pickIdDocument(fromCamera: true)),
                 ],
               ),
             ],
@@ -407,13 +475,14 @@ class PersonalDetailsPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.1),
+        color: ColorConstant.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.3)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.3)),
       ),
       child: const TText(
         'Same as mentioned in the Aadhaar card Number above',
-        style: TextStyle(fontSize: 10, color: Colors.grey, fontStyle: FontStyle.italic),
+        style: TextStyle(
+            fontSize: 10, color: Colors.grey, fontStyle: FontStyle.italic),
       ),
     );
   }

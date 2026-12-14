@@ -11,14 +11,14 @@ class ChecklistQuestionModel {
 
   ChecklistQuestionModel(
       {this.id,
-        this.options,
-        this.roomId,
-        this.title,
-        this.description,
-        this.status,
-        this.ignoreNow,
-        this.photoRequired,
-        this.checklist});
+      this.options,
+      this.roomId,
+      this.title,
+      this.description,
+      this.status,
+      this.ignoreNow,
+      this.photoRequired,
+      this.checklist});
 
   ChecklistQuestionModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -9,7 +9,8 @@ class CreateTrainingEventScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CreateTrainingEventController controller = Get.put(CreateTrainingEventController());
+    final CreateTrainingEventController controller =
+        Get.put(CreateTrainingEventController());
     final padding = MediaQuery.of(context).size.width * 0.04;
 
     return Scaffold(
@@ -51,7 +52,7 @@ class CreateTrainingEventScreen extends StatelessWidget {
                   TText(
                     "Fill out the required details below to schedule a new training event",
                     style: TextStyle(
-                      color: ColorConstant.white.withValues(alpha:0.8),
+                      color: ColorConstant.white.withValues(alpha: 0.8),
                       fontFamily: "Inter",
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -61,7 +62,7 @@ class CreateTrainingEventScreen extends StatelessWidget {
                   TText(
                     "",
                     style: TextStyle(
-                      color: ColorConstant.white.withValues(alpha:0.8),
+                      color: ColorConstant.white.withValues(alpha: 0.8),
                       fontFamily: "Inter",
                       fontSize: 14,
                     ),
@@ -82,62 +83,67 @@ class CreateTrainingEventScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Event/Training Type Dropdown
-                        _buildSectionTitle("Event / Training type", isRequired: true),
+                        _buildSectionTitle("Event / Training type",
+                            isRequired: true),
                         SizedBox(height: 8),
                         Obx(() => _buildDropdownField(
-                          hint: "Select Event/Training type",
-                          value: controller.selectedEventType.value.isEmpty
-                              ? null
-                              : controller.selectedEventType.value,
-                          items: controller.eventTypes,
-                          onTap: () => _showEventTypeBottomSheet(context, controller),
-                        )),
+                              hint: "Select Event/Training type",
+                              value: controller.selectedEventType.value.isEmpty
+                                  ? null
+                                  : controller.selectedEventType.value,
+                              items: controller.eventTypes,
+                              onTap: () => _showEventTypeBottomSheet(
+                                  context, controller),
+                            )),
                         SizedBox(height: 20),
 
                         // Event/Training Name
-                        _buildSectionTitle("Event / Training Name", isRequired: true),
+                        _buildSectionTitle("Event / Training Name",
+                            isRequired: true),
                         SizedBox(height: 8),
                         Obx(() => _buildTextFormField(
-                          controller: controller.eventNameController,
-                          hint: "Enter Event/Training Name",
-                          maxLength: 1000,
-                          currentLength: controller.eventNameCharCount.value,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Event/Training name is required';
-                            }
-                            return null;
-                          },
-                        )),
+                              controller: controller.eventNameController,
+                              hint: "Enter Event/Training Name",
+                              maxLength: 1000,
+                              currentLength:
+                                  controller.eventNameCharCount.value,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Event/Training name is required';
+                                }
+                                return null;
+                              },
+                            )),
                         SizedBox(height: 20),
 
                         // Description
                         _buildSectionTitle("Enter Description"),
                         SizedBox(height: 8),
                         Obx(() => _buildTextFormField(
-                          controller: controller.descriptionController,
-                          hint: "Event/Training Description",
-                          maxLength: 1000,
-                          currentLength: controller.descriptionCharCount.value,
-                          maxLines: 4,
-                        )),
+                              controller: controller.descriptionController,
+                              hint: "Event/Training Description",
+                              maxLength: 1000,
+                              currentLength:
+                                  controller.descriptionCharCount.value,
+                              maxLines: 4,
+                            )),
                         SizedBox(height: 20),
 
                         // Venue
                         _buildSectionTitle("Venue", isRequired: true),
                         SizedBox(height: 8),
                         Obx(() => _buildTextFormField(
-                          controller: controller.venueController,
-                          hint: "Enter Venue",
-                          maxLength: 1000,
-                          currentLength: controller.venueCharCount.value,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Venue is required';
-                            }
-                            return null;
-                          },
-                        )),
+                              controller: controller.venueController,
+                              hint: "Enter Venue",
+                              maxLength: 1000,
+                              currentLength: controller.venueCharCount.value,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Venue is required';
+                                }
+                                return null;
+                              },
+                            )),
                         SizedBox(height: 20),
 
                         // Date and Time Row
@@ -199,39 +205,39 @@ class CreateTrainingEventScreen extends StatelessWidget {
 
                         // Create Event Button
                         Obx(() => Container(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: controller.isLoading.value
-                                ? null
-                                : controller.createEvent,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: ColorConstant.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                              width: double.infinity,
+                              height: 50,
+                              child: ElevatedButton(
+                                onPressed: controller.isLoading.value
+                                    ? null
+                                    : controller.createEvent,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: ColorConstant.primary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  elevation: 2,
+                                ),
+                                child: controller.isLoading.value
+                                    ? SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : TText(
+                                        "Create Event",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontFamily: "Inter",
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                               ),
-                              elevation: 2,
-                            ),
-                            child: controller.isLoading.value
-                                ? SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                                : TText(
-                              "Create Event",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontFamily: "Inter",
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        )),
+                            )),
                       ],
                     ),
                   ),
@@ -386,7 +392,9 @@ class CreateTrainingEventScreen extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: "Inter",
                   fontSize: 14,
-                  color: controller.text.isEmpty ? Colors.grey[600] : ColorConstant.black,
+                  color: controller.text.isEmpty
+                      ? Colors.grey[600]
+                      : ColorConstant.black,
                 ),
               ),
             ),
@@ -396,7 +404,8 @@ class CreateTrainingEventScreen extends StatelessWidget {
     );
   }
 
-  void _showEventTypeBottomSheet(BuildContext context, CreateTrainingEventController controller) {
+  void _showEventTypeBottomSheet(
+      BuildContext context, CreateTrainingEventController controller) {
     showModalBottomSheet(
       context: context,
       backgroundColor: ColorConstant.white,
@@ -432,17 +441,17 @@ class CreateTrainingEventScreen extends StatelessWidget {
               ),
               SizedBox(height: 16),
               ...controller.eventTypes.map((type) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: TText(
-                  "> $type",
-                  style: TextStyle(
-                    fontFamily: "Inter",
-                    fontSize: 14,
-                    color: ColorConstant.black,
-                  ),
-                ),
-                onTap: () => controller.selectEventType(type),
-              )),
+                    contentPadding: EdgeInsets.zero,
+                    title: TText(
+                      "> $type",
+                      style: TextStyle(
+                        fontFamily: "Inter",
+                        fontSize: 14,
+                        color: ColorConstant.black,
+                      ),
+                    ),
+                    onTap: () => controller.selectEventType(type),
+                  )),
               SizedBox(height: 20),
             ],
           ),

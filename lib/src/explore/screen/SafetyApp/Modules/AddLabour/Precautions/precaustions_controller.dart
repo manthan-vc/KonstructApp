@@ -103,8 +103,8 @@ class PrecautionController extends GetxController {
   // Validate form
   void validateForm() {
     // At least some safety equipment and induction items should be selected
-    isFormValid.value = safetyEquipmentSelected.isNotEmpty &&
-        inductionGivenSelected.isNotEmpty;
+    isFormValid.value =
+        safetyEquipmentSelected.isNotEmpty && inductionGivenSelected.isNotEmpty;
   }
 
   // Clear form

@@ -50,14 +50,13 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
 
   Future<void> _previewReport() async {
     final success = await controller.previewFloorReportPdf(
-      levelId: widget.levelId,
-      projectId: widget.projectId,
-      towerId: widget.towerId,
-      buildingId: widget.buildingId,
-      roleId: widget.roleId,
-      phaseId: widget.phaseId,
-      checklistId: controller.selectedChecklistId.value
-    );
+        levelId: widget.levelId,
+        projectId: widget.projectId,
+        towerId: widget.towerId,
+        buildingId: widget.buildingId,
+        roleId: widget.roleId,
+        phaseId: widget.phaseId,
+        checklistId: controller.selectedChecklistId.value);
 
     if (!success) return;
 
@@ -65,7 +64,8 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
     if (bytes == null) return;
     if (!mounted) return;
 
-    await Get.to(() => FloorReportPdfPreviewScreen(
+    await Get.to(
+      () => FloorReportPdfPreviewScreen(
         pdfBytes: bytes,
         levelId: widget.levelId,
         controller: controller,
@@ -126,7 +126,7 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                 height: 48,
                 child: ElevatedButton.icon(
                   onPressed:
-                  controller.isPreviewLoading.value ? null : _previewReport,
+                      controller.isPreviewLoading.value ? null : _previewReport,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
                     backgroundColor: ColorConstant.primary,
@@ -137,13 +137,13 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                   ),
                   icon: controller.isPreviewLoading.value
                       ? const SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Icon(Icons.remove_red_eye_outlined, size: 20),
                   label: const TText(
                     'Preview Report',
@@ -244,7 +244,6 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-
                     DropdownButtonHideUnderline(
                       child: DropdownButtonFormField<int?>(
                         value: controller.selectedChecklistId.value,
@@ -269,31 +268,32 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xffE8E8E8)),
+                            borderSide:
+                                const BorderSide(color: Color(0xffE8E8E8)),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xffE8E8E8)),
+                            borderSide:
+                                const BorderSide(color: Color(0xffE8E8E8)),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: ColorConstant.primary),
+                            borderSide:
+                                const BorderSide(color: ColorConstant.primary),
                           ),
                         ),
-
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: Colors.black87,
                         ),
-
                         selectedItemBuilder: (context) {
                           final items = [
                             {'id': null, 'name': 'All Checklists'},
                             ...allChecklists.map((checklist) => {
-                              'id': ((checklist['id'] ?? 0) as num).toInt(),
-                              'name': checklist['name']?.toString() ?? '-',
-                            }),
+                                  'id': ((checklist['id'] ?? 0) as num).toInt(),
+                                  'name': checklist['name']?.toString() ?? '-',
+                                }),
                           ];
 
                           return items.map((item) {
@@ -312,7 +312,6 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                             );
                           }).toList();
                         },
-
                         items: [
                           const DropdownMenuItem<int?>(
                             value: null,
@@ -326,8 +325,10 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                             ),
                           ),
                           ...allChecklists.map((checklist) {
-                            final checklistId = ((checklist['id'] ?? 0) as num).toInt();
-                            final checklistName = checklist['name']?.toString() ?? '-';
+                            final checklistId =
+                                ((checklist['id'] ?? 0) as num).toInt();
+                            final checklistName =
+                                checklist['name']?.toString() ?? '-';
 
                             return DropdownMenuItem<int?>(
                               value: checklistId,
@@ -344,7 +345,6 @@ class _FloorLevelReportScreenState extends State<FloorLevelReportScreen> {
                             );
                           }).toList(),
                         ],
-
                         onChanged: controller.selectChecklist,
                         dropdownColor: Colors.white,
                         borderRadius: BorderRadius.circular(12),
@@ -446,19 +446,19 @@ class FloorReportPdfPreviewScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Obx(
-                () => SizedBox(
+            () => SizedBox(
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: controller.isDownloading.value
                     ? null
                     : () async {
-                  final path = await controller.downloadFloorReportPdf(
-                    levelId: levelId,
-                  );
-                  if (path != null) {
-                    await controller.openDownloadedFile(path);
-                  }
-                },
+                        final path = await controller.downloadFloorReportPdf(
+                          levelId: levelId,
+                        );
+                        if (path != null) {
+                          await controller.openDownloadedFile(path);
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
                   backgroundColor: ColorConstant.primary,
@@ -469,13 +469,13 @@ class FloorReportPdfPreviewScreen extends StatelessWidget {
                 ),
                 icon: controller.isDownloading.value
                     ? const SizedBox(
-                  height: 18,
-                  width: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                     : const Icon(Icons.download_rounded),
                 label: const TText(
                   'Download Report',
@@ -582,13 +582,13 @@ class _ChecklistTile extends StatelessWidget {
                 _InfoRow(
                   label: 'Current Role',
                   value:
-                  checklist['current_accountable_role']?.toString() ?? '-',
+                      checklist['current_accountable_role']?.toString() ?? '-',
                 ),
                 const SizedBox(height: 4),
                 _InfoRow(
                   label: 'Questions',
                   value:
-                  '${questionCounts['total'] ?? 0}  •  Completed ${questionCounts['completed'] ?? 0}',
+                      '${questionCounts['total'] ?? 0}  •  Completed ${questionCounts['completed'] ?? 0}',
                 ),
               ],
             ),
@@ -631,7 +631,7 @@ class _ChecklistTile extends StatelessWidget {
                     _InfoRow(
                       label: 'Latest Submission',
                       value:
-                      item['latest_submission_status']?.toString() ?? '-',
+                          item['latest_submission_status']?.toString() ?? '-',
                     ),
                   ],
                 ),

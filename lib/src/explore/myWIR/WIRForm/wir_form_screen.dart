@@ -29,7 +29,9 @@ class WIRScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: ColorConstant.white),
         backgroundColor: ColorConstant.primary,
         title: TText(
-          isEdit ? 'Edit Work Inspection Request (WIR)' : 'Work Inspection Request (WIR)',
+          isEdit
+              ? 'Edit Work Inspection Request (WIR)'
+              : 'Work Inspection Request (WIR)',
           style: const TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -98,183 +100,193 @@ class WIRScreen extends StatelessWidget {
   // PROJECT SELECTION SECTION
   Widget _buildProjectSelectionSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Project & User Selection',
         controller.isProjectSelectionExpanded.value,
-            () => controller.isProjectSelectionExpanded.value = !controller.isProjectSelectionExpanded.value,
+        () => controller.isProjectSelectionExpanded.value =
+            !controller.isProjectSelectionExpanded.value,
         Column(
           children: [
             Obx(
-                  () => controller.isLoadingProjects.value
+              () => controller.isLoadingProjects.value
                   ? const Center(child: CircularProgressIndicator())
                   : DropdownButtonFormField<int>(
-                value: controller.selectedProject.value?.id,
-                decoration: const InputDecoration(
-                  labelText: 'Select Project',
-                  border: OutlineInputBorder(),
-                ),
-                hint: const TText('Select Project'),
-                isExpanded: true,
-                items: controller.projects
-                    .map(
-                      (project) => DropdownMenuItem<int>(
-                    value: project.id,
-                    child: TText(
-                      project.name,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
+                      value: controller.selectedProject.value?.id,
+                      decoration: const InputDecoration(
+                        labelText: 'Select Project',
+                        border: OutlineInputBorder(),
+                      ),
+                      hint: const TText('Select Project'),
+                      isExpanded: true,
+                      items: controller.projects
+                          .map(
+                            (project) => DropdownMenuItem<int>(
+                              value: project.id,
+                              child: TText(
+                                project.name,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          final project = controller.projects
+                              .firstWhere((p) => p.id == val);
+                          controller.onProjectSelected(project);
+                        }
+                      },
                     ),
-                  ),
-                )
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) {
-                    final project = controller.projects.firstWhere((p) => p.id == val);
-                    controller.onProjectSelected(project);
-                  }
-                },
-              ),
             ),
             const SizedBox(height: 12),
 // User Dropdown with Search
             Obx(
-                  () => controller.isLoadingUsers.value
+              () => controller.isLoadingUsers.value
                   ? const Center(child: CircularProgressIndicator())
                   : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const TText(
-                    'Select User (Forward To)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownSearch<dynamic>(
-                    items: (filter, infiniteScrollProps) => controller.users,
-                    selectedItem: controller.selectedUser.value,
-                    itemAsString: (user) =>
-                    "${user.displayName ?? user.username} (${user.username})",
-                    onChanged: (user) {
-                      controller.selectedUser.value = user;
-                    },
-                    popupProps: PopupProps.menu(
-                      showSearchBox: true,
-                      searchFieldProps: TextFieldProps(
-                        decoration: InputDecoration(
-                          hintText: 'Search user...',
-                          hintStyle: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.black54,
-                          ),
-                          prefixIcon: const Icon(Icons.search, size: 20),
-                          filled: true,
-                          fillColor: Colors.grey[100],
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(6),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(6),
-                            borderSide: BorderSide(color: Colors.grey[300]!),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(6),
-                            borderSide: const BorderSide(color: Colors.blue),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                        ),
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                      itemBuilder: (context, item, isDisabled, isSelected) {
-                        return ListTile(
-                          title: TText(
-                            item.displayName ?? item.username,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          subtitle: TText(
-                            item.username,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          selected: isSelected,
-                        );
-                      },
-                      emptyBuilder: (context, searchEntry) => const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: TText(
-                            'No user found',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    decoratorProps: DropDownDecoratorProps(
-                      decoration: InputDecoration(
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.black54,
-                        ),
-                        filled: true,
-                        fillColor: Colors.grey[100],
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(6),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(6),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(6),
-                          borderSide: const BorderSide(color: Colors.blue),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(6),
-                          borderSide: const BorderSide(color: Colors.red),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        errorStyle: const TextStyle(fontSize: 10),
-                      ),
-                    ),
-                    compareFn: (item1, item2) => item1.id == item2.id,
-                    dropdownBuilder: (context, selectedItem) {
-                      if (selectedItem == null) {
-                        return const TText(
-                          'Select User',
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const TText(
+                          'Select User (Forward To)',
                           style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.black54,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
                           ),
-                        );
-                      }
-                      return TText(
-                        "${selectedItem.displayName ?? selectedItem.username} (${selectedItem.username})",
-                        style: const TextStyle(fontSize: 13),
-                        overflow: TextOverflow.ellipsis,
-                      );
-                    },
-                    validator: (v) => v == null ? 'Please select user' : null,
-                  ),
-                ],
-              ),
+                        ),
+                        const SizedBox(height: 6),
+                        DropdownSearch<dynamic>(
+                          items: (filter, infiniteScrollProps) =>
+                              controller.users,
+                          selectedItem: controller.selectedUser.value,
+                          itemAsString: (user) =>
+                              "${user.displayName ?? user.username} (${user.username})",
+                          onChanged: (user) {
+                            controller.selectedUser.value = user;
+                          },
+                          popupProps: PopupProps.menu(
+                            showSearchBox: true,
+                            searchFieldProps: TextFieldProps(
+                              decoration: InputDecoration(
+                                hintText: 'Search user...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.black54,
+                                ),
+                                prefixIcon: const Icon(Icons.search, size: 20),
+                                filled: true,
+                                fillColor: Colors.grey[100],
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                  borderSide: BorderSide.none,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                  borderSide:
+                                      BorderSide(color: Colors.grey[300]!),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                  borderSide:
+                                      const BorderSide(color: Colors.blue),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                              ),
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            itemBuilder:
+                                (context, item, isDisabled, isSelected) {
+                              return ListTile(
+                                title: TText(
+                                  item.displayName ?? item.username,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                subtitle: TText(
+                                  item.username,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                                selected: isSelected,
+                              );
+                            },
+                            emptyBuilder: (context, searchEntry) =>
+                                const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: TText(
+                                  'No user found',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          decoratorProps: DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              hintStyle: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                              ),
+                              filled: true,
+                              fillColor: Colors.grey[100],
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(6),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(6),
+                                borderSide:
+                                    BorderSide(color: Colors.grey[300]!),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(6),
+                                borderSide:
+                                    const BorderSide(color: Colors.blue),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(6),
+                                borderSide: const BorderSide(color: Colors.red),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              errorStyle: const TextStyle(fontSize: 10),
+                            ),
+                          ),
+                          compareFn: (item1, item2) => item1.id == item2.id,
+                          dropdownBuilder: (context, selectedItem) {
+                            if (selectedItem == null) {
+                              return const TText(
+                                'Select User',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.black54,
+                                ),
+                              );
+                            }
+                            return TText(
+                              "${selectedItem.displayName ?? selectedItem.username} (${selectedItem.username})",
+                              style: const TextStyle(fontSize: 13),
+                              overflow: TextOverflow.ellipsis,
+                            );
+                          },
+                          validator: (v) =>
+                              v == null ? 'Please select user' : null,
+                        ),
+                      ],
+                    ),
             ),
             const SizedBox(height: 12),
             _buildTextField(
@@ -292,10 +304,11 @@ class WIRScreen extends StatelessWidget {
   // BASIC DETAILS SECTION
   Widget _buildBasicDetailsSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Basic Details',
         controller.isBasicDetailsExpanded.value,
-            () => controller.isBasicDetailsExpanded.value = !controller.isBasicDetailsExpanded.value,
+        () => controller.isBasicDetailsExpanded.value =
+            !controller.isBasicDetailsExpanded.value,
         Column(
           children: [
             _buildTextField(
@@ -311,61 +324,70 @@ class WIRScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Obx(() => InkWell(
-              onTap: () => controller.pickDateRx(Get.context!, controller.dateOfSubmission),
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Date of Submission (Auto-set to Today)',
-                  border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
-                child: TText(
-                  controller.dateOfSubmission.value.isEmpty
-                      ? 'Select Date'
-                      : controller.dateOfSubmission.value,
-                  style: TextStyle(
-                    color: controller.dateOfSubmission.value.isEmpty ? Colors.grey : Colors.black,
+                  onTap: () => controller.pickDateRx(
+                      Get.context!, controller.dateOfSubmission),
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Date of Submission (Auto-set to Today)',
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.calendar_today),
+                    ),
+                    child: TText(
+                      controller.dateOfSubmission.value.isEmpty
+                          ? 'Select Date'
+                          : controller.dateOfSubmission.value,
+                      style: TextStyle(
+                        color: controller.dateOfSubmission.value.isEmpty
+                            ? Colors.grey
+                            : Colors.black,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            )),
+                )),
             const SizedBox(height: 12),
             Obx(() => InkWell(
-              onTap: () => controller.pickDateRx(Get.context!, controller.dateOfInspection),
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Date of Inspection',
-                  border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
-                child: TText(
-                  controller.dateOfInspection.value.isEmpty
-                      ? 'Select Date'
-                      : controller.dateOfInspection.value,
-                  style: TextStyle(
-                    color: controller.dateOfInspection.value.isEmpty ? Colors.grey : Colors.black,
+                  onTap: () => controller.pickDateRx(
+                      Get.context!, controller.dateOfInspection),
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Date of Inspection',
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.calendar_today),
+                    ),
+                    child: TText(
+                      controller.dateOfInspection.value.isEmpty
+                          ? 'Select Date'
+                          : controller.dateOfInspection.value,
+                      style: TextStyle(
+                        color: controller.dateOfInspection.value.isEmpty
+                            ? Colors.grey
+                            : Colors.black,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            )),
+                )),
             const SizedBox(height: 12),
             Obx(() => InkWell(
-              onTap: () => controller.pickTimeRx(Get.context!, controller.timeOfInspection),
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Time of Inspection',
-                  border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.access_time),
-                ),
-                child: TText(
-                  controller.timeOfInspection.value.isEmpty
-                      ? 'Select Time'
-                      : controller.timeOfInspection.value,
-                  style: TextStyle(
-                    color: controller.timeOfInspection.value.isEmpty ? Colors.grey : Colors.black,
+                  onTap: () => controller.pickTimeRx(
+                      Get.context!, controller.timeOfInspection),
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Time of Inspection',
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.access_time),
+                    ),
+                    child: TText(
+                      controller.timeOfInspection.value.isEmpty
+                          ? 'Select Time'
+                          : controller.timeOfInspection.value,
+                      style: TextStyle(
+                        color: controller.timeOfInspection.value.isEmpty
+                            ? Colors.grey
+                            : Colors.black,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            )),
+                )),
           ],
         ),
       ),
@@ -375,17 +397,19 @@ class WIRScreen extends StatelessWidget {
   // LOGOS SECTION
   Widget _buildLogosSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Logos',
         controller.isLogosExpanded.value,
-            () => controller.isLogosExpanded.value = !controller.isLogosExpanded.value,
+        () => controller.isLogosExpanded.value =
+            !controller.isLogosExpanded.value,
         Column(
           children: [
             _buildLogoPickerBox('Client Logo', controller.clientLogo, 'client'),
             const SizedBox(height: 12),
             _buildLogoPickerBox('PMC Logo', controller.pmcLogo, 'pmc'),
             const SizedBox(height: 12),
-            _buildLogoPickerBox('Contractor Logo', controller.contractorLogo, 'contractor'),
+            _buildLogoPickerBox(
+                'Contractor Logo', controller.contractorLogo, 'contractor'),
           ],
         ),
       ),
@@ -394,7 +418,7 @@ class WIRScreen extends StatelessWidget {
 
   Widget _buildLogoPickerBox(String title, Rx<dynamic> logoRx, String type) {
     return Obx(
-          () => InkWell(
+      () => InkWell(
         onTap: () => controller.pickLogo(type),
         child: Container(
           height: 120,
@@ -405,42 +429,43 @@ class WIRScreen extends StatelessWidget {
           ),
           child: logoRx.value != null
               ? Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  File(logoRx.value!.path),
-                  fit: BoxFit.contain,
-                  width: double.infinity,
-                ),
-              ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.green,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Icon(Icons.check, size: 16, color: Colors.white),
-                ),
-              ),
-            ],
-          )
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        File(logoRx.value!.path),
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Icon(Icons.check,
+                            size: 16, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                )
               : Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.image, size: 40, color: ColorConstant.primary),
-                const SizedBox(height: 8),
-                TText(
-                  'Click to select $title',
-                  style: TextStyle(color: Colors.grey[600]),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.image, size: 40, color: ColorConstant.primary),
+                      const SizedBox(height: 8),
+                      TText(
+                        'Click to select $title',
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
         ),
       ),
     );
@@ -449,10 +474,11 @@ class WIRScreen extends StatelessWidget {
   // WORK CATEGORY SECTION
   Widget _buildWorkCategorySection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Work Category',
         controller.isWorkCategoryExpanded.value,
-            () => controller.isWorkCategoryExpanded.value = !controller.isWorkCategoryExpanded.value,
+        () => controller.isWorkCategoryExpanded.value =
+            !controller.isWorkCategoryExpanded.value,
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -474,9 +500,10 @@ class WIRScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Obx(
-                  () => Column(
+              () => Column(
                 children: controller.workCategories.map((category) {
-                  final isSelected = controller.workCategorySelected.contains(category);
+                  final isSelected =
+                      controller.workCategorySelected.contains(category);
                   return InkWell(
                     onTap: () => controller.toggleWorkCategory(category),
                     child: Padding(
@@ -487,22 +514,28 @@ class WIRScreen extends StatelessWidget {
                             width: 20,
                             height: 20,
                             decoration: BoxDecoration(
-                              color: isSelected ? ColorConstant.primary : Colors.transparent,
+                              color: isSelected
+                                  ? ColorConstant.primary
+                                  : Colors.transparent,
                               border: Border.all(
-                                color: isSelected ? ColorConstant.primary : Colors.grey[400]!,
+                                color: isSelected
+                                    ? ColorConstant.primary
+                                    : Colors.grey[400]!,
                                 width: 2,
                               ),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: isSelected
-                                ? const Icon(Icons.check, size: 14, color: Colors.white)
+                                ? const Icon(Icons.check,
+                                    size: 14, color: Colors.white)
                                 : null,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: TText(
                               category,
-                              style: TextStyle(fontSize: 14, color: Colors.grey[800]),
+                              style: TextStyle(
+                                  fontSize: 14, color: Colors.grey[800]),
                             ),
                           ),
                         ],
@@ -521,11 +554,11 @@ class WIRScreen extends StatelessWidget {
   // LOCATION DETAILS SECTION
   Widget _buildLocationDetailsSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Location Details',
         controller.isDescriptionLocationExpanded.value,
-            () => controller.isDescriptionLocationExpanded.value =
-        !controller.isDescriptionLocationExpanded.value,
+        () => controller.isDescriptionLocationExpanded.value =
+            !controller.isDescriptionLocationExpanded.value,
         Column(
           children: [
             // Updated location field with suffix icon
@@ -568,20 +601,24 @@ class WIRScreen extends StatelessWidget {
   // ATTACHMENTS SECTION
   Widget _buildAttachmentsSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Attachments (Checklist Files)',
         controller.isAttachmentsExpanded.value,
-            () => controller.isAttachmentsExpanded.value = !controller.isAttachmentsExpanded.value,
+        () => controller.isAttachmentsExpanded.value =
+            !controller.isAttachmentsExpanded.value,
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TText(
               'Supported formats: PDF, Word (doc/docx), Excel (xls/xlsx), Images (jpg/jpeg/png)',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600], fontStyle: FontStyle.italic),
+              style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                  fontStyle: FontStyle.italic),
             ),
             const SizedBox(height: 12),
             Obx(
-                  () => Column(
+              () => Column(
                 children: List.generate(controller.attachments.length, (index) {
                   final attachment = controller.attachments[index];
                   final isUploaded = attachment['uploaded'] ?? false;
@@ -630,8 +667,10 @@ class WIRScreen extends StatelessWidget {
                               ),
                               if (isUploaded)
                                 IconButton(
-                                  icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                                  onPressed: () => controller.removeAttachment(index),
+                                  icon: const Icon(Icons.delete,
+                                      color: Colors.red, size: 20),
+                                  onPressed: () =>
+                                      controller.removeAttachment(index),
                                 )
                               else
                                 IconButton(
@@ -640,7 +679,8 @@ class WIRScreen extends StatelessWidget {
                                     color: ColorConstant.primary,
                                     size: 24,
                                   ),
-                                  onPressed: () => controller.uploadAttachment(index),
+                                  onPressed: () =>
+                                      controller.uploadAttachment(index),
                                 ),
                             ],
                           ),
@@ -652,7 +692,8 @@ class WIRScreen extends StatelessWidget {
               ),
             ),
             Obx(() {
-              final otherUploaded = controller.attachments[4]['uploaded'] ?? false;
+              final otherUploaded =
+                  controller.attachments[4]['uploaded'] ?? false;
               if (otherUploaded) {
                 return Column(
                   children: [
@@ -677,10 +718,11 @@ class WIRScreen extends StatelessWidget {
   // CONTRACTOR SECTION
   Widget _buildContractorSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'Contractor',
         controller.isContractorExpanded.value,
-            () => controller.isContractorExpanded.value = !controller.isContractorExpanded.value,
+        () => controller.isContractorExpanded.value =
+            !controller.isContractorExpanded.value,
         Column(
           children: [
             _buildTextField(
@@ -690,7 +732,7 @@ class WIRScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Obx(
-                  () => Container(
+              () => Container(
                 height: 250,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey[300]!),
@@ -698,18 +740,18 @@ class WIRScreen extends StatelessWidget {
                   color: Colors.white,
                 ),
                 child: controller.contractorSignatureSaved.value &&
-                    controller.contractorSignatureBytes.value != null
+                        controller.contractorSignatureBytes.value != null
                     ? ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.memory(
-                    controller.contractorSignatureBytes.value!,
-                    fit: BoxFit.contain,
-                  ),
-                )
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(
+                          controller.contractorSignatureBytes.value!,
+                          fit: BoxFit.contain,
+                        ),
+                      )
                     : Signature(
-                  controller: controller.contractorSignatureController,
-                  backgroundColor: Colors.white,
-                ),
+                        controller: controller.contractorSignatureController,
+                        backgroundColor: Colors.white,
+                      ),
               ),
             ),
             const SizedBox(height: 12),
@@ -728,18 +770,21 @@ class WIRScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Obx(
-                        () => ElevatedButton(
+                    () => ElevatedButton(
                       onPressed: controller.contractorSignatureSaved.value
                           ? null
                           : () => controller.saveSignature('contractor'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: controller.contractorSignatureSaved.value
-                            ? Colors.green
-                            : ColorConstant.primary,
+                        backgroundColor:
+                            controller.contractorSignatureSaved.value
+                                ? Colors.green
+                                : ColorConstant.primary,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                       child: TText(
-                        controller.contractorSignatureSaved.value ? 'Saved' : 'Save',
+                        controller.contractorSignatureSaved.value
+                            ? 'Saved'
+                            : 'Save',
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
@@ -759,7 +804,9 @@ class WIRScreen extends StatelessWidget {
                     ? 'Will be set automatically'
                     : controller.contractorDateController.text,
                 style: TextStyle(
-                  color: controller.contractorDateController.text.isEmpty ? Colors.grey : Colors.black,
+                  color: controller.contractorDateController.text.isEmpty
+                      ? Colors.grey
+                      : Colors.black,
                 ),
               ),
             ),
@@ -772,10 +819,11 @@ class WIRScreen extends StatelessWidget {
   // CONSULTANT SECTION
   Widget _buildConsultantSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         "Consultant's Comments",
         controller.isConsultantExpanded.value,
-            () => controller.isConsultantExpanded.value = !controller.isConsultantExpanded.value,
+        () => controller.isConsultantExpanded.value =
+            !controller.isConsultantExpanded.value,
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -800,7 +848,7 @@ class WIRScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Obx(
-                  () => Column(
+              () => Column(
                 children: controller.actions.map((action) {
                   final isSelected = controller.selectedAction.value == action;
                   return InkWell(
@@ -815,21 +863,23 @@ class WIRScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: isSelected ? ColorConstant.primary : Colors.grey[400]!,
+                                color: isSelected
+                                    ? ColorConstant.primary
+                                    : Colors.grey[400]!,
                                 width: 2,
                               ),
                             ),
                             child: isSelected
                                 ? Center(
-                              child: Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: ColorConstant.primary,
-                                ),
-                              ),
-                            )
+                                    child: Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: ColorConstant.primary,
+                                      ),
+                                    ),
+                                  )
                                 : null,
                           ),
                           const SizedBox(width: 12),
@@ -859,10 +909,11 @@ class WIRScreen extends StatelessWidget {
   // INSPECTOR SECTION
   Widget _buildInspectorSection() {
     return Obx(
-          () => _buildCard(
+      () => _buildCard(
         'PMC Details',
         controller.isInspectorExpanded.value,
-            () => controller.isInspectorExpanded.value = !controller.isInspectorExpanded.value,
+        () => controller.isInspectorExpanded.value =
+            !controller.isInspectorExpanded.value,
         Column(
           children: [
             _buildTextField(
@@ -872,7 +923,7 @@ class WIRScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Obx(
-                  () => Container(
+              () => Container(
                 height: 250,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey[300]!),
@@ -880,18 +931,18 @@ class WIRScreen extends StatelessWidget {
                   color: Colors.white,
                 ),
                 child: controller.inspectorSignatureSaved.value &&
-                    controller.inspectorSignatureBytes.value != null
+                        controller.inspectorSignatureBytes.value != null
                     ? ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.memory(
-                    controller.inspectorSignatureBytes.value!,
-                    fit: BoxFit.contain,
-                  ),
-                )
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(
+                          controller.inspectorSignatureBytes.value!,
+                          fit: BoxFit.contain,
+                        ),
+                      )
                     : Signature(
-                  controller: controller.inspectorSignatureController,
-                  backgroundColor: Colors.white,
-                ),
+                        controller: controller.inspectorSignatureController,
+                        backgroundColor: Colors.white,
+                      ),
               ),
             ),
             const SizedBox(height: 12),
@@ -910,18 +961,21 @@ class WIRScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Obx(
-                        () => ElevatedButton(
+                    () => ElevatedButton(
                       onPressed: controller.inspectorSignatureSaved.value
                           ? null
                           : () => controller.saveSignature('inspector'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: controller.inspectorSignatureSaved.value
-                            ? Colors.green
-                            : ColorConstant.primary,
+                        backgroundColor:
+                            controller.inspectorSignatureSaved.value
+                                ? Colors.green
+                                : ColorConstant.primary,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                       child: TText(
-                        controller.inspectorSignatureSaved.value ? 'Saved' : 'Save',
+                        controller.inspectorSignatureSaved.value
+                            ? 'Saved'
+                            : 'Save',
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
@@ -941,7 +995,9 @@ class WIRScreen extends StatelessWidget {
                     ? 'Will be set automatically'
                     : controller.inspectorDateController.text,
                 style: TextStyle(
-                  color: controller.inspectorDateController.text.isEmpty ? Colors.grey : Colors.black,
+                  color: controller.inspectorDateController.text.isEmpty
+                      ? Colors.grey
+                      : Colors.black,
                 ),
               ),
             ),
@@ -954,11 +1010,13 @@ class WIRScreen extends StatelessWidget {
   // EXTRA DATA SECTION
   // EXTRA DATA SECTION
   Widget _buildExtraDataSection() {
-    return Obx(  // Wrap with Obx
-          () => _buildCard(
+    return Obx(
+      // Wrap with Obx
+      () => _buildCard(
         'Additional Information',
-        controller.isExtraDataExpanded.value,  // Use the reactive variable
-            () => controller.isExtraDataExpanded.value = !controller.isExtraDataExpanded.value,  // Toggle function
+        controller.isExtraDataExpanded.value, // Use the reactive variable
+        () => controller.isExtraDataExpanded.value =
+            !controller.isExtraDataExpanded.value, // Toggle function
         Column(
           children: [
             _buildTextField(
@@ -1018,6 +1076,7 @@ class WIRScreen extends StatelessWidget {
       ),
     );
   }
+
   // BOTTOM BAR
   Widget _buildBottomBar() {
     return Container(
@@ -1037,12 +1096,12 @@ class WIRScreen extends StatelessWidget {
           Expanded(
             child: SafeArea(
               child: Obx(
-                    () => ElevatedButton(
+                () => ElevatedButton(
                   onPressed: controller.isSubmitting.value
                       ? null
                       : (controller.isEditMode.value
-                      ? controller.updateWIR
-                      : controller.submitForm),
+                          ? controller.updateWIR
+                          : controller.submitForm),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     backgroundColor: ColorConstant.primary,
@@ -1053,13 +1112,15 @@ class WIRScreen extends StatelessWidget {
                   child: controller.isSubmitting.value
                       ? const CircularProgressIndicator(color: Colors.white)
                       : TText(
-                    controller.isEditMode.value ? 'Update WIR' : 'Submit WIR',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                          controller.isEditMode.value
+                              ? 'Update WIR'
+                              : 'Submit WIR',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -1071,11 +1132,11 @@ class WIRScreen extends StatelessWidget {
 
   // CARD WIDGET
   Widget _buildCard(
-      String title,
-      bool isExpanded,
-      VoidCallback onTap,
-      Widget child,
-      ) {
+    String title,
+    bool isExpanded,
+    VoidCallback onTap,
+    Widget child,
+  ) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -1099,7 +1160,9 @@ class WIRScreen extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
                     color: ColorConstant.primary,
                   ),
                 ],
@@ -1118,13 +1181,13 @@ class WIRScreen extends StatelessWidget {
 
   // TEXT FIELD WIDGET
   Widget _buildTextField(
-      String label,
-      TextEditingController controller, {
-        String? hintText,
-        int maxLines = 1,
-        bool readOnly = false,
-        Widget? suffixIcon,  // Add this parameter
-      }) {
+    String label,
+    TextEditingController controller, {
+    String? hintText,
+    int maxLines = 1,
+    bool readOnly = false,
+    Widget? suffixIcon, // Add this parameter
+  }) {
     return TextFormField(
       controller: controller,
       maxLines: maxLines,
@@ -1135,7 +1198,7 @@ class WIRScreen extends StatelessWidget {
         border: const OutlineInputBorder(),
         filled: true,
         fillColor: readOnly ? Colors.grey[100] : Colors.white,
-        suffixIcon: suffixIcon,  // Add this line
+        suffixIcon: suffixIcon, // Add this line
       ),
     );
   }

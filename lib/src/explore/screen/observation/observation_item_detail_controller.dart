@@ -307,8 +307,7 @@ class ObservationItemDetailController extends GetxController {
           errorMessage.value = "Invalid observation detail data format.";
         }
       } else if (response.statusCode == 401 || response.statusCode == 403) {
-        errorMessage.value =
-            "Your session has expired. Please log in again.";
+        errorMessage.value = "Your session has expired. Please log in again.";
       } else if (response.statusCode >= 500) {
         errorMessage.value =
             "Server is temporarily unavailable. Please try again later.";
@@ -329,7 +328,8 @@ class ObservationItemDetailController extends GetxController {
           str.contains('handshakeexception')) {
         errorMessage.value =
             "No Internet Connection. Please check your network and try again.";
-      } else if (str.contains('timeoutexception') || str.contains('timed out')) {
+      } else if (str.contains('timeoutexception') ||
+          str.contains('timed out')) {
         errorMessage.value =
             "Request timed out. Please check your connection and try again.";
       } else {
@@ -439,7 +439,8 @@ class ObservationItemDetailController extends GetxController {
       final bodyData = jsonEncode({
         "performed_by_id": userId,
         "performed_by_name": userName.isNotEmpty ? userName : "KTMaker",
-        "performed_by_role_name": role.isNotEmpty ? role.toLowerCase() : "maker",
+        "performed_by_role_name":
+            role.isNotEmpty ? role.toLowerCase() : "maker",
         "remark": remarkController.text.trim(),
       });
 
@@ -509,7 +510,8 @@ class ObservationItemDetailController extends GetxController {
         final uploadUrl =
             "${ApplicationUrl.baseUrlCheckList}observation-items/$targetItemObsId/upload_attachment/";
 
-        debugPrint("Uploading ${actionFiles.length} action attachment(s) to: $uploadUrl");
+        debugPrint(
+            "Uploading ${actionFiles.length} action attachment(s) to: $uploadUrl");
 
         for (final file in actionFiles) {
           final uploadResponse = await postHttpTokenAttchement(
@@ -517,14 +519,18 @@ class ObservationItemDetailController extends GetxController {
             {
               "type": "action",
               "uploaded_by_id": userId.toString(),
-              "uploaded_by_name": userName.isNotEmpty ? userName : (isMaker.value ? "KTMaker" : "KTChecker"),
-              "uploaded_by_role_name":
-                  role.isNotEmpty ? role.toLowerCase() : (isMaker.value ? "maker" : "checker"),
+              "uploaded_by_name": userName.isNotEmpty
+                  ? userName
+                  : (isMaker.value ? "KTMaker" : "KTChecker"),
+              "uploaded_by_role_name": role.isNotEmpty
+                  ? role.toLowerCase()
+                  : (isMaker.value ? "maker" : "checker"),
             },
             [file],
             ["file"],
           );
-          debugPrint("Upload status code for ${file.path}: ${uploadResponse.statusCode}");
+          debugPrint(
+              "Upload status code for ${file.path}: ${uploadResponse.statusCode}");
         }
       }
 
@@ -535,9 +541,12 @@ class ObservationItemDetailController extends GetxController {
       final bodyData = jsonEncode({
         "action_taken": actionText,
         "performed_by_id": userId,
-        "performed_by_name": userName.isNotEmpty ? userName : (isMaker.value ? "KTMaker" : "KTChecker"),
-        "performed_by_role_name":
-            role.isNotEmpty ? role.toLowerCase() : (isMaker.value ? "maker" : "checker"),
+        "performed_by_name": userName.isNotEmpty
+            ? userName
+            : (isMaker.value ? "KTMaker" : "KTChecker"),
+        "performed_by_role_name": role.isNotEmpty
+            ? role.toLowerCase()
+            : (isMaker.value ? "maker" : "checker"),
         "remark": "",
       });
 
@@ -604,7 +613,8 @@ class ObservationItemDetailController extends GetxController {
         final uploadUrl =
             "${ApplicationUrl.baseUrlCheckList}observation-items/$targetItemObsId/upload_attachment/";
 
-        debugPrint("Uploading ${complianceFiles.length} compliance attachment(s) to: $uploadUrl");
+        debugPrint(
+            "Uploading ${complianceFiles.length} compliance attachment(s) to: $uploadUrl");
 
         for (final file in complianceFiles) {
           final uploadResponse = await postHttpTokenAttchement(
@@ -619,7 +629,8 @@ class ObservationItemDetailController extends GetxController {
             [file],
             ["file"],
           );
-          debugPrint("Compliance upload status for ${file.path}: ${uploadResponse.statusCode}");
+          debugPrint(
+              "Compliance upload status for ${file.path}: ${uploadResponse.statusCode}");
         }
       }
 
@@ -685,7 +696,20 @@ class ObservationItemDetailController extends GetxController {
     if (dateStr == null || dateStr.isEmpty) return '-';
     try {
       final dt = DateTime.parse(dateStr).toLocal();
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec'
+      ];
       return "${months[dt.month - 1]} ${dt.day.toString().padLeft(2, '0')}, ${dt.year}";
     } catch (_) {
       return dateStr;
@@ -696,7 +720,20 @@ class ObservationItemDetailController extends GetxController {
     if (dateStr == null || dateStr.isEmpty) return '-';
     try {
       final dt = DateTime.parse(dateStr).toLocal();
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec'
+      ];
       final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
       final amPm = dt.hour >= 12 ? 'PM' : 'AM';
       final minute = dt.minute.toString().padLeft(2, '0');

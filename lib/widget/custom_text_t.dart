@@ -11,13 +11,13 @@ class TText extends StatelessWidget {
   final TextOverflow? overflow;
 
   const TText(
-      this.text, {
-        super.key,
-        this.style,
-        this.textAlign,
-        this.maxLines,
-        this.overflow,
-      });
+    this.text, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  });
 
   @override
   Widget build(BuildContext context) {

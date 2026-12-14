@@ -53,60 +53,64 @@ class StaffAttendanceScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.3)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha:0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
           ),
         ],
       ),
       child: Obx(() => DropdownButtonHideUnderline(
-        child: DropdownButton<SecurityStaff>(
-          isExpanded: true,
-          hint: const TText('Select Staff Member'),
-          value: controller.selectedStaff.value,
-          icon: const Icon(Icons.arrow_drop_down, color: ColorConstant.primary),
-          items: controller.staffList.map((staff) {
-            return DropdownMenuItem<SecurityStaff>(
-              value: staff,
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: ColorConstant.primary.withValues(alpha:0.1),
-                    backgroundImage: controller.getPhotoUrl(staff.photo).isNotEmpty
-                        ? NetworkImage(controller.getPhotoUrl(staff.photo))
-                        : null,
-                    child: controller.getPhotoUrl(staff.photo).isEmpty
-                        ? TText(
-                      staff.firstName.isNotEmpty
-                          ? staff.firstName[0].toUpperCase()
-                          : 'S',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: ColorConstant.primary,
+            child: DropdownButton<SecurityStaff>(
+              isExpanded: true,
+              hint: const TText('Select Staff Member'),
+              value: controller.selectedStaff.value,
+              icon: const Icon(Icons.arrow_drop_down,
+                  color: ColorConstant.primary),
+              items: controller.staffList.map((staff) {
+                return DropdownMenuItem<SecurityStaff>(
+                  value: staff,
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor:
+                            ColorConstant.primary.withValues(alpha: 0.1),
+                        backgroundImage: controller
+                                .getPhotoUrl(staff.photo)
+                                .isNotEmpty
+                            ? NetworkImage(controller.getPhotoUrl(staff.photo))
+                            : null,
+                        child: controller.getPhotoUrl(staff.photo).isEmpty
+                            ? TText(
+                                staff.firstName.isNotEmpty
+                                    ? staff.firstName[0].toUpperCase()
+                                    : 'S',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: ColorConstant.primary,
+                                ),
+                              )
+                            : null,
                       ),
-                    )
-                        : null,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TText(
+                          staff.fullName,
+                          style: const TextStyle(fontSize: 14),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TText(
-                      staff.fullName,
-                      style: const TextStyle(fontSize: 14),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-          onChanged: controller.onStaffSelected,
-        ),
-      )),
+                );
+              }).toList(),
+              onChanged: controller.onStaffSelected,
+            ),
+          )),
     );
   }
 
@@ -138,132 +142,140 @@ class StaffAttendanceScreen extends StatelessWidget {
       child: Column(
         children: [
           Obx(() => TableCalendar(
-            firstDay: DateTime.utc(2020, 1, 1),
-            lastDay: DateTime.utc(2030, 12, 31),
-            focusedDay: controller.focusedDay.value,
-            calendarFormat: CalendarFormat.month,
-            startingDayOfWeek: StartingDayOfWeek.monday,
-            headerStyle: HeaderStyle(
-              formatButtonVisible: false,
-              titleCentered: true,
-              titleTextStyle: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-              leftChevronIcon: const Icon(
-                Icons.chevron_left,
-                color: ColorConstant.primary,
-              ),
-              rightChevronIcon: const Icon(
-                Icons.chevron_right,
-                color: ColorConstant.primary,
-              ),
-            ),
-            calendarStyle: CalendarStyle(
-              todayDecoration: BoxDecoration(
-                color: ColorConstant.primary.withValues(alpha:0.3),
-                shape: BoxShape.circle,
-              ),
-              selectedDecoration: const BoxDecoration(
-                color: ColorConstant.primary,
-                shape: BoxShape.circle,
-              ),
-              markerDecoration: const BoxDecoration(
-                color: Colors.green,
-                shape: BoxShape.circle,
-              ),
-              outsideDaysVisible: false,
-            ),
-            calendarBuilders: CalendarBuilders(
-              defaultBuilder: (context, day, focusedDay) {
-                final hasAttendance = controller.hasAttendanceOnDate(day);
-                return Container(
-                  margin: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
+                firstDay: DateTime.utc(2020, 1, 1),
+                lastDay: DateTime.utc(2030, 12, 31),
+                focusedDay: controller.focusedDay.value,
+                calendarFormat: CalendarFormat.month,
+                startingDayOfWeek: StartingDayOfWeek.monday,
+                headerStyle: HeaderStyle(
+                  formatButtonVisible: false,
+                  titleCentered: true,
+                  titleTextStyle: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  leftChevronIcon: const Icon(
+                    Icons.chevron_left,
+                    color: ColorConstant.primary,
+                  ),
+                  rightChevronIcon: const Icon(
+                    Icons.chevron_right,
+                    color: ColorConstant.primary,
+                  ),
+                ),
+                calendarStyle: CalendarStyle(
+                  todayDecoration: BoxDecoration(
+                    color: ColorConstant.primary.withValues(alpha: 0.3),
                     shape: BoxShape.circle,
-                    color: hasAttendance
-                        ? Colors.green.withValues(alpha:0.2)
-                        : null,
-                    border: hasAttendance
-                        ? Border.all(color: Colors.green, width: 2)
-                        : null,
                   ),
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TText(
-                          '${day.day}',
-                          style: TextStyle(
-                            color: hasAttendance ? Colors.green[700] : Colors.black,
-                            fontWeight: hasAttendance ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                        if (hasAttendance)
-                          Container(
-                            margin: const EdgeInsets.only(top: 2),
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-              todayBuilder: (context, day, focusedDay) {
-                final hasAttendance = controller.hasAttendanceOnDate(day);
-                return Container(
-                  margin: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
+                  selectedDecoration: const BoxDecoration(
+                    color: ColorConstant.primary,
                     shape: BoxShape.circle,
-                    color: hasAttendance
-                        ? Colors.green.withValues(alpha:0.3)
-                        : ColorConstant.primary.withValues(alpha:0.2),
-                    border: Border.all(
-                      color: hasAttendance ? Colors.green : ColorConstant.primary,
-                      width: 2,
-                    ),
                   ),
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TText(
-                          '${day.day}',
-                          style: TextStyle(
-                            color: hasAttendance ? Colors.green[700] : ColorConstant.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (hasAttendance)
-                          Container(
-                            margin: const EdgeInsets.only(top: 2),
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
+                  markerDecoration: const BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                  ),
+                  outsideDaysVisible: false,
+                ),
+                calendarBuilders: CalendarBuilders(
+                  defaultBuilder: (context, day, focusedDay) {
+                    final hasAttendance = controller.hasAttendanceOnDate(day);
+                    return Container(
+                      margin: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: hasAttendance
+                            ? Colors.green.withValues(alpha: 0.2)
+                            : null,
+                        border: hasAttendance
+                            ? Border.all(color: Colors.green, width: 2)
+                            : null,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            TText(
+                              '${day.day}',
+                              style: TextStyle(
+                                color: hasAttendance
+                                    ? Colors.green[700]
+                                    : Colors.black,
+                                fontWeight: hasAttendance
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            onDaySelected: (selectedDay, focusedDay) {
-              controller.focusedDay.value = focusedDay;
-              controller.onDaySelected(selectedDay);
-            },
-            onPageChanged: (focusedDay) {
-              controller.focusedDay.value = focusedDay;
-              controller.onMonthChanged(focusedDay);
-            },
-          )),
+                            if (hasAttendance)
+                              Container(
+                                margin: const EdgeInsets.only(top: 2),
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  todayBuilder: (context, day, focusedDay) {
+                    final hasAttendance = controller.hasAttendanceOnDate(day);
+                    return Container(
+                      margin: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: hasAttendance
+                            ? Colors.green.withValues(alpha: 0.3)
+                            : ColorConstant.primary.withValues(alpha: 0.2),
+                        border: Border.all(
+                          color: hasAttendance
+                              ? Colors.green
+                              : ColorConstant.primary,
+                          width: 2,
+                        ),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            TText(
+                              '${day.day}',
+                              style: TextStyle(
+                                color: hasAttendance
+                                    ? Colors.green[700]
+                                    : ColorConstant.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            if (hasAttendance)
+                              Container(
+                                margin: const EdgeInsets.only(top: 2),
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                onDaySelected: (selectedDay, focusedDay) {
+                  controller.focusedDay.value = focusedDay;
+                  controller.onDaySelected(selectedDay);
+                },
+                onPageChanged: (focusedDay) {
+                  controller.focusedDay.value = focusedDay;
+                  controller.onMonthChanged(focusedDay);
+                },
+              )),
         ],
       ),
     );

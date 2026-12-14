@@ -45,7 +45,7 @@ class QRInfoScreen extends StatelessWidget {
                     width: 120,
                     height: 120,
                     decoration: BoxDecoration(
-                      color: ColorConstant.primary.withValues(alpha:0.1),
+                      color: ColorConstant.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Icon(
@@ -85,10 +85,10 @@ class QRInfoScreen extends StatelessWidget {
                     color: ColorConstant.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                        color: ColorConstant.primary.withValues(alpha:0.3)),
+                        color: ColorConstant.primary.withValues(alpha: 0.3)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withValues(alpha:0.1),
+                        color: Colors.grey.withValues(alpha: 0.1),
                         spreadRadius: 1,
                         blurRadius: 5,
                         offset: const Offset(0, 2),
@@ -111,7 +111,7 @@ class QRInfoScreen extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.grey.withValues(alpha:0.1),
+                          color: Colors.grey.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: SelectableText(

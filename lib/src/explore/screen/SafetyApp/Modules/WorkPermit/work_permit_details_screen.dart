@@ -69,7 +69,8 @@ class WorkPermitDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: ColorConstant.white,
                           borderRadius: BorderRadius.circular(20),
@@ -95,7 +96,8 @@ class WorkPermitDetailsScreen extends StatelessWidget {
                         child: _buildInfoCard(
                           icon: Icons.calendar_today,
                           title: "Date",
-                          value: "${permit.date.day}/${permit.date.month}/${permit.date.year}",
+                          value:
+                              "${permit.date.day}/${permit.date.month}/${permit.date.year}",
                         ),
                       ),
                       SizedBox(width: 12),
@@ -142,9 +144,10 @@ class WorkPermitDetailsScreen extends StatelessWidget {
                             width: double.infinity,
                             padding: EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.red.withValues(alpha:0.05),
+                              color: Colors.red.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.red.withValues(alpha:0.2)),
+                              border: Border.all(
+                                  color: Colors.red.withValues(alpha: 0.2)),
                             ),
                             child: TText(
                               permit.hazards,
@@ -164,36 +167,39 @@ class WorkPermitDetailsScreen extends StatelessWidget {
                       _buildSectionCard(
                         title: "Safety Measures",
                         children: [
-                          ...permit.safetyMeasures.map((measure) =>
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 8),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      margin: EdgeInsets.only(top: 6),
-                                      width: 6,
-                                      height: 6,
-                                      decoration: BoxDecoration(
-                                        color: Colors.green,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    SizedBox(width: 12),
-                                    Expanded(
-                                      child: TText(
-                                        measure,
-                                        style: TextStyle(
-                                          fontFamily: "Inter",
-                                          fontSize: 14,
-                                          color: ColorConstant.black,
+                          ...permit.safetyMeasures
+                              .map(
+                                (measure) => Padding(
+                                  padding: EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        margin: EdgeInsets.only(top: 6),
+                                        width: 6,
+                                        height: 6,
+                                        decoration: BoxDecoration(
+                                          color: Colors.green,
+                                          shape: BoxShape.circle,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      SizedBox(width: 12),
+                                      Expanded(
+                                        child: TText(
+                                          measure,
+                                          style: TextStyle(
+                                            fontFamily: "Inter",
+                                            fontSize: 14,
+                                            color: ColorConstant.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                          ).toList(),
+                              )
+                              .toList(),
                         ],
                       ),
 
@@ -206,7 +212,8 @@ class WorkPermitDetailsScreen extends StatelessWidget {
                           _buildDetailRow("Created By", permit.createdBy),
                           _buildDetailRow("Created Date",
                               "${permit.createdDate.day}/${permit.createdDate.month}/${permit.createdDate.year}"),
-                          _buildDetailRow("Approved By", permit.approvedBy ?? "Pending"),
+                          _buildDetailRow(
+                              "Approved By", permit.approvedBy ?? "Pending"),
                           if (permit.approvalDate != null)
                             _buildDetailRow("Approval Date",
                                 "${permit.approvalDate!.day}/${permit.approvalDate!.month}/${permit.approvalDate!.year}"),
@@ -227,84 +234,85 @@ class WorkPermitDetailsScreen extends StatelessWidget {
       // Action Buttons - Updated bottomNavigationBar section
       bottomNavigationBar: permit.status == WorkPermitStatus.pending
           ? Container(
-        padding: EdgeInsets.all(padding),
-        decoration: BoxDecoration(
-          color: ColorConstant.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha:0.2),
-              spreadRadius: 1,
-              blurRadius: 5,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => controller.rejectWorkPermit(permit.id),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+              padding: EdgeInsets.all(padding),
+              decoration: BoxDecoration(
+                color: ColorConstant.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withValues(alpha: 0.2),
+                    spreadRadius: 1,
+                    blurRadius: 5,
+                    offset: const Offset(0, -2),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.close, size: 18),
-                      SizedBox(width: 8),
-                      TText(
-                        "Reject",
-                        style: TextStyle(
-                          fontFamily: "Inter",
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                ],
+              ),
+              child: SafeArea(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => controller.rejectWorkPermit(permit.id),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 14),
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.close, size: 18),
+                            SizedBox(width: 8),
+                            TText(
+                              "Reject",
+                              style: TextStyle(
+                                fontFamily: "Inter",
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => controller.approveWorkPermit(permit.id),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.check, size: 18),
-                      SizedBox(width: 8),
-                      TText(
-                        "Approve",
-                        style: TextStyle(
-                          fontFamily: "Inter",
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () =>
+                            controller.approveWorkPermit(permit.id),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 14),
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.check, size: 18),
+                            SizedBox(width: 8),
+                            TText(
+                              "Approve",
+                              style: TextStyle(
+                                fontFamily: "Inter",
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-      )
+            )
           : null,
     );
   }
@@ -321,7 +329,7 @@ class WorkPermitDetailsScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -366,10 +374,10 @@ class WorkPermitDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstant.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha:0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),

@@ -115,7 +115,8 @@ class MyMirsController extends GetxController {
             ? (decoded['results'] as List? ?? [])
             : (decoded is List ? decoded : []);
         if (decoded is Map<String, dynamic>) {
-          totalCount.value = (decoded['count'] as num?)?.toInt() ?? totalCount.value;
+          totalCount.value =
+              (decoded['count'] as num?)?.toInt() ?? totalCount.value;
           hasMore.value = decoded['next'] != null;
         } else {
           hasMore.value = false;
@@ -147,7 +148,7 @@ class MyMirsController extends GetxController {
         mirDetail.value = MirModel.fromJson(data);
       } else {
         detailErrorMessage.value =
-        'Failed to load MIR details. (Code: ${response.statusCode})';
+            'Failed to load MIR details. (Code: ${response.statusCode})';
       }
     } catch (e) {
       detailErrorMessage.value = _getFriendlyErrorMessage(e);
@@ -174,9 +175,10 @@ class MyMirsController extends GetxController {
 
       final response = await getHttp(url);
 
-      if(response.statusCode==200){
+      if (response.statusCode == 200) {
         final output = await getTemporaryDirectory();
-        final fileName = "MIR_${mir.mirNumber.replaceAll('/', '_')}_${DateTime.now().millisecondsSinceEpoch}.pdf";
+        final fileName =
+            "MIR_${mir.mirNumber.replaceAll('/', '_')}_${DateTime.now().millisecondsSinceEpoch}.pdf";
         final file = File("${output.path}/$fileName");
         await file.writeAsBytes(response.bodyBytes);
         isGeneratingPdf.value = false;
@@ -186,7 +188,7 @@ class MyMirsController extends GetxController {
             colorText: Colors.white);
 
         return file.path;
-      }else{
+      } else {
         Get.snackbar(
           "Error",
           "Failed to download PDF (${response.statusCode})",
@@ -207,13 +209,15 @@ class MyMirsController extends GetxController {
     }
   }
 
-
 // Add forwardMir method
-  Future<void> forwardMir(int mirId, int toUserId, {String comment = ""}) async {
+  Future<void> forwardMir(int mirId, int toUserId,
+      {String comment = ""}) async {
     try {
       final url = "${ApplicationUrl.baseUrl}users/mir/$mirId/forward/";
       final body = jsonEncode({
-        "comment": comment.isNotEmpty ? comment : "Forwarded via app",  // Dynamic comment or default
+        "comment": comment.isNotEmpty
+            ? comment
+            : "Forwarded via app", // Dynamic comment or default
         "to_user_id": toUserId
       });
       final response = await postHttpToken(url, body);
@@ -245,7 +249,8 @@ class MyMirsController extends GetxController {
       users.clear();
       selectedUser.value = null;
 
-      String url = '${ApplicationUrl.baseUrl}users/by-project/?project_id=$projectId';
+      String url =
+          '${ApplicationUrl.baseUrl}users/by-project/?project_id=$projectId';
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
@@ -261,7 +266,6 @@ class MyMirsController extends GetxController {
       isLoadingUsers.value = false;
     }
   }
-
 
   Future<void> acceptMir(int mirId) async {
     try {
@@ -308,7 +312,8 @@ class MyMirsController extends GetxController {
             colorText: Colors.white);
         await refreshMirDetail(mirId);
       } else {
-        Get.snackbar("Error", "Failed to reject MIR: ${response.statusCode}\n${response.body}",
+        Get.snackbar("Error",
+            "Failed to reject MIR: ${response.statusCode}\n${response.body}",
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.red,
             colorText: Colors.white);
@@ -320,7 +325,6 @@ class MyMirsController extends GetxController {
           colorText: Colors.white);
     }
   }
-
 
   Future<void> refreshMirs() async {
     await fetchMirs();

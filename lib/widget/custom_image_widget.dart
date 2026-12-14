@@ -90,7 +90,8 @@ class _CustomImageWidgetState extends State<CustomImageWidget> {
       }
 
       if (alternateUrl != _currentUrl) {
-        debugPrint("CustomImageWidget falling back from '$_currentUrl' to '$alternateUrl'");
+        debugPrint(
+            "CustomImageWidget falling back from '$_currentUrl' to '$alternateUrl'");
         setState(() {
           _currentUrl = alternateUrl;
           _useHeaders = true;

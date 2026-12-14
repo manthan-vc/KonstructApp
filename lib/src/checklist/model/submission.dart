@@ -46,26 +46,26 @@ class Submissions {
 
   Submissions(
       {this.id,
-        this.checklistItem,
-        this.makerMedia,
-        this.reviewerPhoto,
-        this.inspectorPhoto,
-        this.sendMakerMediaMulti,
-        this.sendSupervisorMediaMulti,
-        this.sendCheckerMediaMulti,
-        this.attempts,
-        this.status,
-        this.makerId,
-        this.makerRemarks,
-        this.makerAt,
-        this.supervisorId,
-        this.supervisorRemarks,
-        this.supervisedAt,
-        this.checkerId,
-        this.checkedAt,
-        this.checkerRemarks,
-        this.remarks,
-        this.createdAt});
+      this.checklistItem,
+      this.makerMedia,
+      this.reviewerPhoto,
+      this.inspectorPhoto,
+      this.sendMakerMediaMulti,
+      this.sendSupervisorMediaMulti,
+      this.sendCheckerMediaMulti,
+      this.attempts,
+      this.status,
+      this.makerId,
+      this.makerRemarks,
+      this.makerAt,
+      this.supervisorId,
+      this.supervisorRemarks,
+      this.supervisedAt,
+      this.checkerId,
+      this.checkedAt,
+      this.checkerRemarks,
+      this.remarks,
+      this.createdAt});
 
   Submissions.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -77,8 +77,10 @@ class Submissions {
     inspectorPhoto = _normalizeMediaUrl(json['inspector_photo']);
     // Normalize media-multi lists (keys based on API response)
     sendMakerMediaMulti = _normalizeMediaList(json['send_maker_media_multi']);
-    sendSupervisorMediaMulti = _normalizeMediaList(json['send_supervisor_media_multi']);
-    sendCheckerMediaMulti = _normalizeMediaList(json['send_checker_media_multi']);
+    sendSupervisorMediaMulti =
+        _normalizeMediaList(json['send_supervisor_media_multi']);
+    sendCheckerMediaMulti =
+        _normalizeMediaList(json['send_checker_media_multi']);
 
     attempts = json['attempts'];
     status = json['status'];
@@ -104,9 +106,12 @@ class Submissions {
     data['maker_media'] = makerMedia;
     data['reviewer_photo'] = reviewerPhoto;
     data['inspector_photo'] = inspectorPhoto;
-    if (sendMakerMediaMulti != null) data['send_maker_media_multi'] = sendMakerMediaMulti;
-    if (sendSupervisorMediaMulti != null) data['send_supervisor_media_multi'] = sendSupervisorMediaMulti;
-    if (sendCheckerMediaMulti != null) data['send_checker_media_multi'] = sendCheckerMediaMulti;
+    if (sendMakerMediaMulti != null)
+      data['send_maker_media_multi'] = sendMakerMediaMulti;
+    if (sendSupervisorMediaMulti != null)
+      data['send_supervisor_media_multi'] = sendSupervisorMediaMulti;
+    if (sendCheckerMediaMulti != null)
+      data['send_checker_media_multi'] = sendCheckerMediaMulti;
 
     data['attempts'] = attempts;
     data['status'] = status;
@@ -138,14 +143,14 @@ class ChecklistItem {
 
   ChecklistItem(
       {this.id,
-        this.options,
-        this.roomId,
-        this.title,
-        this.description,
-        this.status,
-        this.ignoreNow,
-        this.photoRequired,
-        this.checklist});
+      this.options,
+      this.roomId,
+      this.title,
+      this.description,
+      this.status,
+      this.ignoreNow,
+      this.photoRequired,
+      this.checklist});
 
   ChecklistItem.fromJson(Map<String, dynamic> json) {
     id = json['id'];

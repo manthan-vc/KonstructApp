@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
-import 'package:konstruct/src/checklist/model/check_list_model_csm.dart' as regular;
+import 'package:konstruct/src/checklist/model/check_list_model_csm.dart'
+    as regular;
 import 'package:konstruct/widget/custom_material_button.dart';
 
 import '../../../../widget/custom_text_t.dart';
@@ -37,12 +38,11 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       checkListController.init(
-        projectId: widget.projectId,
-        flatID: widget.flatID,
-        towerID: widget.towerID,
-        phaseID: widget.phaseID,
-        levelID: widget.levelID
-      );
+          projectId: widget.projectId,
+          flatID: widget.flatID,
+          towerID: widget.towerID,
+          phaseID: widget.phaseID,
+          levelID: widget.levelID);
     });
     super.initState();
   }
@@ -73,7 +73,9 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
         final lists = res.assignedToMe ?? [];
         for (final cl in lists) {
           final status = (cl.status ?? '').toString().toLowerCase();
-          if (status.isEmpty || status == 'not_started' || status == 'created') {
+          if (status.isEmpty ||
+              status == 'not_started' ||
+              status == 'created') {
             toInitialize.add(cl);
           }
         }
@@ -84,7 +86,9 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
         try {
           final map = Map<String, dynamic>.from(item as Map);
           final status = (map['status'] ?? '').toString().toLowerCase();
-          if (status.isEmpty || status == 'not_started' || status == 'created') {
+          if (status.isEmpty ||
+              status == 'not_started' ||
+              status == 'created') {
             toInitialize.add(map);
           }
         } catch (_) {}
@@ -106,7 +110,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
       Get.dialog(
         AlertDialog(
           title: const TText('Initialize All'),
-          content: TText('Initialize ${toInitialize.length} checklist(s) from all pages?'),
+          content: TText(
+              'Initialize ${toInitialize.length} checklist(s) from all pages?'),
           actions: [
             TextButton(
               onPressed: () => Get.back(),
@@ -165,7 +170,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
           continue;
         }
 
-        final ok = await checkListController.initializeChecklist(checklistId, checklistName: checklistName);
+        final ok = await checkListController.initializeChecklist(checklistId,
+            checklistName: checklistName);
         if (ok) {
           success++;
           if (online) {
@@ -195,8 +201,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
     // Refresh only if online to reflect server-side changes
     if (await checkListController.isOnline()) {
       await checkListController.init(
-          projectId: widget.projectId,
-          flatID: widget.flatID,
+        projectId: widget.projectId,
+        flatID: widget.flatID,
         levelID: widget.levelID,
         phaseID: widget.phaseID,
         towerID: widget.towerID,
@@ -258,12 +264,11 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
           const SizedBox(height: 16),
           CustomMaterialButton(
             onPressed: () => checkListController.fetchCheckList(
-              checkListController.projectId ?? '',
-              checkListController.flatId ?? '',
-              widget.phaseID,
-              widget.levelID,
-              widget.towerID
-            ),
+                checkListController.projectId ?? '',
+                checkListController.flatId ?? '',
+                widget.phaseID,
+                widget.levelID,
+                widget.towerID),
             title: 'Retry',
           ),
         ],
@@ -317,7 +322,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
             } else {
               // Convert Map to regular.Checklist for navigation
               try {
-                final converted = regular.Checklist.fromJson(Map<String, dynamic>.from(checklist as Map));
+                final converted = regular.Checklist.fromJson(
+                    Map<String, dynamic>.from(checklist as Map));
                 checkListController.navigateToChecklistQuestion(converted);
               } catch (e) {
                 log('Error navigating to checklist: $e');
@@ -444,7 +450,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
                   // Show pending immediately if locally queued; otherwise check persisted pending
                   if (_locallyPending.contains(checklistId ?? -1))
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
@@ -467,12 +474,14 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
                     )
                   else
                     FutureBuilder<bool>(
-                      future: checkListController.isChecklistPending(checklistId ?? -1),
+                      future: checkListController
+                          .isChecklistPending(checklistId ?? -1),
                       builder: (context, snapshot) {
                         final isPending = snapshot.data == true;
                         if (isPending) {
                           return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               color: Colors.orange.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
@@ -481,7 +490,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.sync, color: Colors.orange, size: 16),
+                                Icon(Icons.sync,
+                                    color: Colors.orange, size: 16),
                                 SizedBox(width: 8),
                                 TText(
                                   'Pending (will sync online)',
@@ -495,7 +505,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
                           );
                         }
                         return CustomMaterialButton(
-                          onPressed: () => _handleInitializeChecklist(checklist),
+                          onPressed: () =>
+                              _handleInitializeChecklist(checklist),
                           title: 'Initialize Checklist',
                         );
                       },
@@ -520,7 +531,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
 
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
-        if (notification.metrics.pixels >= notification.metrics.maxScrollExtent - 200 &&
+        if (notification.metrics.pixels >=
+                notification.metrics.maxScrollExtent - 200 &&
             !checkListController.isLoadingMoreAssigned.value) {
           checkListController.loadMoreAssigned();
         }
@@ -620,12 +632,11 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
         if (online) {
           checkListController.removeChecklistFromAssigned(checklistId);
           await checkListController.init(
-            projectId: widget.projectId,
-            flatID: widget.flatID,
-            towerID: widget.towerID,
-            phaseID: widget.phaseID,
-            levelID: widget.levelID
-          );
+              projectId: widget.projectId,
+              flatID: widget.flatID,
+              towerID: widget.towerID,
+              phaseID: widget.phaseID,
+              levelID: widget.levelID);
         } else {
           setState(() {
             _locallyPending.add(checklistId!);
@@ -683,7 +694,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
         return _buildErrorState();
       }
 
-      if (checkListController.checkListData.isEmpty && checkListController.userGeneratedChecklists.isEmpty) {
+      if (checkListController.checkListData.isEmpty &&
+          checkListController.userGeneratedChecklists.isEmpty) {
         return _buildEmptyState(
           'No checklists available',
           'No checklists found for this unit.\nPlease check with your administrator.',
@@ -702,25 +714,27 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
       // FILTER by status: only show not_started, created, or empty status
       final userGeneratedFromArray = checkListController.userGeneratedChecklists
           .where((item) {
-        try {
-          final map = Map<String, dynamic>.from(item as Map);
-          final status = (map['status'] ?? '').toString().toLowerCase();
-          // Only include checklists that need initialization
-          return status.isEmpty || status == 'not_started' || status == 'created';
-        } catch (e) {
-          log('Error filtering user-generated checklist: $e');
-          return false;
-        }
-      })
+            try {
+              final map = Map<String, dynamic>.from(item as Map);
+              final status = (map['status'] ?? '').toString().toLowerCase();
+              // Only include checklists that need initialization
+              return status.isEmpty ||
+                  status == 'not_started' ||
+                  status == 'created';
+            } catch (e) {
+              log('Error filtering user-generated checklist: $e');
+              return false;
+            }
+          })
           .map((item) {
-        try {
-          final map = Map<String, dynamic>.from(item as Map);
-          return regular.Checklist.fromJson(map);
-        } catch (e) {
-          log('Error parsing user-generated checklist: $e');
-          return null;
-        }
-      })
+            try {
+              final map = Map<String, dynamic>.from(item as Map);
+              return regular.Checklist.fromJson(map);
+            } catch (e) {
+              log('Error parsing user-generated checklist: $e');
+              return null;
+            }
+          })
           .whereType<regular.Checklist>() // Filter out nulls
           .toList();
 
@@ -785,7 +799,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
       }
 
       // Match room IDs against roomTypeList to get proper room names
-      final filteredRoomTypes = checkListController.roomTypeList.where((roomType) {
+      final filteredRoomTypes =
+          checkListController.roomTypeList.where((roomType) {
         if (roomType.id == null) return false;
         final list = roomChecklistsMap[roomType.id];
         return list != null && list.isNotEmpty;
@@ -883,7 +898,8 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
                     children: [
                       // Roomless user-generated checklists tab (if exists)
                       if (hasUserGenerated)
-                        _buildRoomTab('My Checklists', unassignedUserChecklists),
+                        _buildRoomTab(
+                            'My Checklists', unassignedUserChecklists),
                       // Room-based tabs
                       ...filteredRoomTypes.map((roomType) {
                         final roomChecklists =
@@ -904,17 +920,18 @@ class _AssignToMeScreenState extends State<AssignToMeScreen>
             ),
             floatingActionButton: checkListController.isIntializerUser
                 ? FloatingActionButton.extended(
-              onPressed: _confirmAndInitializeAll,
-              backgroundColor: ColorConstant.primary,
-              icon: const Icon(Icons.playlist_add_check, color: Colors.white),
-              label: const TText(
-                'Initialize All',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            )
+                    onPressed: _confirmAndInitializeAll,
+                    backgroundColor: ColorConstant.primary,
+                    icon: const Icon(Icons.playlist_add_check,
+                        color: Colors.white),
+                    label: const TText(
+                      'Initialize All',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )
                 : null,
           ),
         ),

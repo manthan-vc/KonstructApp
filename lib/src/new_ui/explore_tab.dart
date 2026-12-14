@@ -18,9 +18,13 @@ class ExploreTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16.0,),
+            const SizedBox(
+              height: 16.0,
+            ),
             _buildProfileHeader(),
-            const SizedBox(height: 16.0,),
+            const SizedBox(
+              height: 16.0,
+            ),
             Row(
               children: [
                 Expanded(
@@ -30,9 +34,7 @@ class ExploreTab extends StatelessWidget {
                     title: "Observation",
                     subtitle: "Monitor and track",
                     iconColor: const Color(0xff7b89c8),
-                    onTap: () {
-
-                    },
+                    onTap: () {},
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -43,14 +45,14 @@ class ExploreTab extends StatelessWidget {
                     title: "Safety",
                     subtitle: "Safety Protocols",
                     iconColor: const Color(0xffd38b67),
-                    onTap: () {
-
-                    },
+                    onTap: () {},
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16.0,),
+            const SizedBox(
+              height: 16.0,
+            ),
             Row(
               children: [
                 Expanded(
@@ -60,9 +62,7 @@ class ExploreTab extends StatelessWidget {
                     title: "Work Permit",
                     subtitle: "Create and approve",
                     iconColor: const Color(0xff7b89c8),
-                    onTap: () {
-
-                    },
+                    onTap: () {},
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -73,14 +73,14 @@ class ExploreTab extends StatelessWidget {
                     title: "Incident Report",
                     subtitle: "Report safety",
                     iconColor: const Color(0xffd38b67),
-                    onTap: () {
-
-                    },
+                    onTap: () {},
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16.0,),
+            const SizedBox(
+              height: 16.0,
+            ),
             Row(
               children: [
                 Expanded(
@@ -90,9 +90,7 @@ class ExploreTab extends StatelessWidget {
                     title: "MIR",
                     subtitle: "Material Inspection",
                     iconColor: const Color(0xff7b89c8),
-                    onTap: () {
-
-                    },
+                    onTap: () {},
                   ),
                 ),
                 // const SizedBox(width: 10),
@@ -116,7 +114,6 @@ class ExploreTab extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildSmallInfoCard({
     required Color iconBg,
@@ -189,4 +186,3 @@ class ExploreTab extends StatelessWidget {
     );
   }
 }
-

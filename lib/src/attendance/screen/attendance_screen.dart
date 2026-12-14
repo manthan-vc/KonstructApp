@@ -34,8 +34,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     super.initState();
     controller = Get.put(AttendanceController());
     myAttendanceController = Get.put(MyAttendanceController());
-    _latWorker = ever(controller.currentLatitude, (_) => _moveToUserLocationIfAvailable());
-    _lngWorker = ever(controller.currentLongitude, (_) => _moveToUserLocationIfAvailable());
+    _latWorker = ever(
+        controller.currentLatitude, (_) => _moveToUserLocationIfAvailable());
+    _lngWorker = ever(
+        controller.currentLongitude, (_) => _moveToUserLocationIfAvailable());
     _checkTodayAttendanceStatus();
   }
 
@@ -99,7 +101,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   Future<void> _navigateToCamera() async {
     final result = await Get.to(
-          () => const CameraScreen(isFrontCamera: true),
+      () => const CameraScreen(isFrontCamera: true),
       transition: Transition.cupertino,
     );
 
@@ -117,45 +119,46 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   Widget _buildMapSection() {
     return Obx(() => SizedBox(
-      width: double.infinity,
-      height: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.zero,
-        child: Stack(
-          children: [
-            GoogleMap(
-              onMapCreated: _onMapCreated,
-              initialCameraPosition: CameraPosition(
-                target: controller.currentLatitude.value != 0.0 &&
-                    controller.currentLongitude.value != 0.0
-                    ? LatLng(controller.currentLatitude.value,
-                    controller.currentLongitude.value)
-                    : const LatLng(19.0760, 72.8777),
-                zoom: 15.0,
-              ),
-              myLocationEnabled: true,
-              myLocationButtonEnabled: true,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-              markers: _createMarkers(),
-              onTap: (LatLng position) {
-                debugPrint('Map tapped at: ${position.latitude}, ${position.longitude}');
-              },
+          width: double.infinity,
+          height: double.infinity,
+          child: ClipRRect(
+            borderRadius: BorderRadius.zero,
+            child: Stack(
+              children: [
+                GoogleMap(
+                  onMapCreated: _onMapCreated,
+                  initialCameraPosition: CameraPosition(
+                    target: controller.currentLatitude.value != 0.0 &&
+                            controller.currentLongitude.value != 0.0
+                        ? LatLng(controller.currentLatitude.value,
+                            controller.currentLongitude.value)
+                        : const LatLng(19.0760, 72.8777),
+                    zoom: 15.0,
+                  ),
+                  myLocationEnabled: true,
+                  myLocationButtonEnabled: true,
+                  zoomControlsEnabled: false,
+                  mapToolbarEnabled: false,
+                  markers: _createMarkers(),
+                  onTap: (LatLng position) {
+                    debugPrint(
+                        'Map tapped at: ${position.latitude}, ${position.longitude}');
+                  },
+                ),
+                Positioned(
+                  bottom: 100,
+                  right: 20,
+                  child: FloatingActionButton(
+                    heroTag: 'user_location_btn',
+                    backgroundColor: ColorConstant.primary,
+                    onPressed: _goToUserLocation,
+                    child: const Icon(Icons.my_location, color: Colors.white),
+                  ),
+                ),
+              ],
             ),
-            Positioned(
-              bottom: 100,
-              right: 20,
-              child: FloatingActionButton(
-                heroTag: 'user_location_btn',
-                backgroundColor: ColorConstant.primary,
-                onPressed: _goToUserLocation,
-                child: const Icon(Icons.my_location, color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ));
+          ),
+        ));
   }
 
   Set<Marker> _createMarkers() {
@@ -178,80 +181,83 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   Widget _buildPunchCard() {
     return Obx(() => Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: ColorConstant.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstant.grey.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TText(
-                controller.currentTime.value,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: ColorConstant.black,
-                ),
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: ColorConstant.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: ColorConstant.grey.withValues(alpha: 0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
-              TText(
-                controller.currentDate.value,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: ColorConstant.grey,
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TText(
+                    controller.currentTime.value,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: ColorConstant.black,
+                    ),
+                  ),
+                  TText(
+                    controller.currentDate.value,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: ColorConstant.grey,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed:
+                      controller.isLoading.value ? null : _navigateToCamera,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: controller.isPunchedIn.value
+                        ? ColorConstant.red
+                        : ColorConstant.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 2,
+                  ),
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : TText(
+                          controller.isPunchedIn.value
+                              ? 'Check Out'
+                              : 'Check In',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: controller.isLoading.value ? null : _navigateToCamera,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: controller.isPunchedIn.value
-                    ? ColorConstant.red
-                    : ColorConstant.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 2,
-              ),
-              child: controller.isLoading.value
-                  ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor:
-                  AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-                  : TText(
-                controller.isPunchedIn.value ? 'Check Out' : 'Check In',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ));
+        ));
   }
 
   @override

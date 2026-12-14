@@ -65,5 +65,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'konstruct-852e2.firebasestorage.app',
     iosBundleId: 'com.vibecopilot.konstruct',
   );
-
 }

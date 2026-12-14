@@ -43,9 +43,6 @@ class MyAttendanceController extends GetxController {
   }
 
   Future<void> fetchMyAttendance(DateTime startDate, DateTime endDate) async {
-
-
-
     try {
       if (userId == null || projectId == null) {
         await _loadProjectAndUserId();
@@ -54,16 +51,20 @@ class MyAttendanceController extends GetxController {
       isLoadingAttendance.value = true;
       attendanceList.clear();
 
-      final startStr = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
-      final endStr = '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
+      final startStr =
+          '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
+      final endStr =
+          '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
 
-      final url = '${ApplicationUrl.baseUrl}/users/v2/attendance/?project_id=$projectId&user_id=$userId&start_date=$startStr&end_date=$endStr';
+      final url =
+          '${ApplicationUrl.baseUrl}/users/v2/attendance/?project_id=$projectId&user_id=$userId&start_date=$startStr&end_date=$endStr';
 
       final response = await getHttp(url);
 
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
-        attendanceList.value = data.map((item) => AttendanceRecord.fromJson(item)).toList();
+        attendanceList.value =
+            data.map((item) => AttendanceRecord.fromJson(item)).toList();
       } else {
         Fluttertoast.showToast(
           msg: 'Failed to load attendance',
@@ -116,7 +117,8 @@ class MyAttendanceController extends GetxController {
             Expanded(
               child: TText(
                 'Attendance - ${records.first.dateString}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -177,17 +179,17 @@ class MyAttendanceController extends GetxController {
   }
 
   Widget _buildTimeRow(
-      String label,
-      String time,
-      IconData icon,
-      Color color,
-      bool isMatch,
-      double? faceDistance,
-      ) {
+    String label,
+    String time,
+    IconData icon,
+    Color color,
+    bool isMatch,
+    double? faceDistance,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha:0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isMatch ? Colors.green : Colors.orange,

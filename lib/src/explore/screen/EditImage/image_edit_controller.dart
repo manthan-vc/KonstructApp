@@ -26,7 +26,7 @@ class ImageEditController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to pick image from camera: $e',
-        backgroundColor: Colors.red.withValues(alpha:0.7),
+        backgroundColor: Colors.red.withValues(alpha: 0.7),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
@@ -52,7 +52,7 @@ class ImageEditController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to pick image from gallery: $e',
-        backgroundColor: Colors.red.withValues(alpha:0.7),
+        backgroundColor: Colors.red.withValues(alpha: 0.7),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );

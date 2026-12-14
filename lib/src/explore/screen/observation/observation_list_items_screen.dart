@@ -271,8 +271,8 @@ class _ObservationListItemsScreenState
                   return _buildEmptyState();
                 }
 
-                final bool showFooter = controller.isLoadingMore.value ||
-                    controller.hasMore.value;
+                final bool showFooter =
+                    controller.isLoadingMore.value || controller.hasMore.value;
 
                 return ListView.separated(
                   controller: _scrollController,

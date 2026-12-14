@@ -21,7 +21,8 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   State<CustomAppBar> createState() => _CustomAppBarState();
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 20); // +20 for banner height
+  Size get preferredSize =>
+      const Size.fromHeight(kToolbarHeight + 20); // +20 for banner height
 }
 
 class _CustomAppBarState extends State<CustomAppBar> {
@@ -40,7 +41,6 @@ class _CustomAppBarState extends State<CustomAppBar> {
         });
       }
     });
-
   }
 
   Future<void> _checkInitialConnectivity() async {

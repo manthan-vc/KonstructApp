@@ -215,78 +215,78 @@ class _SafetyObservationState extends State<SafetyObservation> {
             ),
           ],
         ),
-      floatingActionButton: _showWebView
-          ? null
-          : Obx(() {
-              if (_webController.userRole.value.toUpperCase() != 'MAKER') {
-                return FloatingActionButton.extended(
-                  onPressed: () {
-                    Get.to(() => const RaiseSafetyObservation());
-                  },
-                  backgroundColor: const Color(0xFFFF7A22),
-                  icon: const Icon(Icons.add, color: Colors.white),
-                  label: const TText(
-                    'Raise Safety Observation',
-                    style:
-                        TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
-                );
-              }
-              return const SizedBox.shrink();
-            }),
-      body: !_showWebView
-          ? _buildNativeList()
-          : Obx(() {
-              if (_webController.isApiLoading.value) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
-
-              if (_webController.errorMessage.value.isNotEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
-                          size: 48,
-                        ),
-                        const SizedBox(height: 16),
-                        TText(
-                          _webController.errorMessage.value,
-                          style: const TextStyle(
-                              color: Colors.black, fontSize: 16),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 24),
-                        ElevatedButton(
-                          onPressed: () {
-                            _webController.fetchMobileLoginUrl();
-                          },
-                          child: const TText('Retry'),
-                        ),
-                      ],
+        floatingActionButton: _showWebView
+            ? null
+            : Obx(() {
+                if (_webController.userRole.value.toUpperCase() != 'MAKER') {
+                  return FloatingActionButton.extended(
+                    onPressed: () {
+                      Get.to(() => const RaiseSafetyObservation());
+                    },
+                    backgroundColor: const Color(0xFFFF7A22),
+                    icon: const Icon(Icons.add, color: Colors.white),
+                    label: const TText(
+                      'Raise Safety Observation',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
                     ),
-                  ),
-                );
-              }
+                  );
+                }
+                return const SizedBox.shrink();
+              }),
+        body: !_showWebView
+            ? _buildNativeList()
+            : Obx(() {
+                if (_webController.isApiLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
 
-              return Stack(
-                children: [
-                  SafeArea(
-                    child: InAppWebView(
-                      initialUrlRequest:
-                          _webController.finalUrl.value.isNotEmpty
-                              ? URLRequest(
-                                  url: WebUri(_webController.finalUrl.value))
-                              : null,
-                      initialUserScripts: UnmodifiableListView([
-                        UserScript(
-                          source: '''
+                if (_webController.errorMessage.value.isNotEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            color: Colors.red,
+                            size: 48,
+                          ),
+                          const SizedBox(height: 16),
+                          TText(
+                            _webController.errorMessage.value,
+                            style: const TextStyle(
+                                color: Colors.black, fontSize: 16),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 24),
+                          ElevatedButton(
+                            onPressed: () {
+                              _webController.fetchMobileLoginUrl();
+                            },
+                            child: const TText('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return Stack(
+                  children: [
+                    SafeArea(
+                      child: InAppWebView(
+                        initialUrlRequest:
+                            _webController.finalUrl.value.isNotEmpty
+                                ? URLRequest(
+                                    url: WebUri(_webController.finalUrl.value))
+                                : null,
+                        initialUserScripts: UnmodifiableListView([
+                          UserScript(
+                            source: '''
                             (function() {
                               if (window._blobInterceptorInjected) return;
                               window._blobInterceptorInjected = true;
@@ -318,99 +318,100 @@ class _SafetyObservationState extends State<SafetyObservation> {
                               }
                             })();
                           ''',
-                          injectionTime:
-                              UserScriptInjectionTime.AT_DOCUMENT_START,
+                            injectionTime:
+                                UserScriptInjectionTime.AT_DOCUMENT_START,
+                          ),
+                        ]),
+                        initialSettings: InAppWebViewSettings(
+                          javaScriptEnabled: true,
+                          useOnDownloadStart: true,
+                          allowFileAccess: true,
+                          allowContentAccess: true,
+                          domStorageEnabled: true,
+                          databaseEnabled: true,
+                          supportZoom: false,
+                          builtInZoomControls: false,
+                          displayZoomControls: false,
                         ),
-                      ]),
-                      initialSettings: InAppWebViewSettings(
-                        javaScriptEnabled: true,
-                        useOnDownloadStart: true,
-                        allowFileAccess: true,
-                        allowContentAccess: true,
-                        domStorageEnabled: true,
-                        databaseEnabled: true,
-                        supportZoom: false,
-                        builtInZoomControls: false,
-                        displayZoomControls: false,
-                      ),
-                      onWebViewCreated: (controller) {
-                        _webViewController = controller;
+                        onWebViewCreated: (controller) {
+                          _webViewController = controller;
 
-                        controller.addJavaScriptHandler(
-                          handlerName: 'openImageViewer',
-                          callback: (args) {
-                            if (args.isNotEmpty && args[0] != null) {
-                              final imgUrl = args[0].toString();
-                              if (imgUrl.isNotEmpty) {
-                                _openImageViewer(imgUrl);
+                          controller.addJavaScriptHandler(
+                            handlerName: 'openImageViewer',
+                            callback: (args) {
+                              if (args.isNotEmpty && args[0] != null) {
+                                final imgUrl = args[0].toString();
+                                if (imgUrl.isNotEmpty) {
+                                  _openImageViewer(imgUrl);
+                                }
                               }
-                            }
-                            return null;
-                          },
-                        );
+                              return null;
+                            },
+                          );
 
-                        // Register handler: JS calls this when camera capture is needed
-                        controller.addJavaScriptHandler(
-                          handlerName: 'openCamera',
-                          callback: (args) async {
-                            final cameraStatus =
-                                await Permission.camera.request();
-                            if (!cameraStatus.isGranted) return null;
+                          // Register handler: JS calls this when camera capture is needed
+                          controller.addJavaScriptHandler(
+                            handlerName: 'openCamera',
+                            callback: (args) async {
+                              final cameraStatus =
+                                  await Permission.camera.request();
+                              if (!cameraStatus.isGranted) return null;
 
-                            final picker = ImagePicker();
-                            final XFile? photo = await picker.pickImage(
+                              final picker = ImagePicker();
+                              final XFile? photo = await picker.pickImage(
                                 source: ImageSource.camera,
                                 imageQuality: 85,
-                            );
-                            if (photo == null) return null;
+                              );
+                              if (photo == null) return null;
 
-                            final bytes = await File(photo.path).readAsBytes();
-                            final base64Str = base64Encode(bytes);
-                            final ext =
-                                photo.path.toLowerCase().endsWith('.png')
-                                    ? 'png'
-                                    : 'jpeg';
-                            return 'data:image/$ext;base64,$base64Str';
-                          },
-                        );
+                              final bytes =
+                                  await File(photo.path).readAsBytes();
+                              final base64Str = base64Encode(bytes);
+                              final ext =
+                                  photo.path.toLowerCase().endsWith('.png')
+                                      ? 'png'
+                                      : 'jpeg';
+                              return 'data:image/$ext;base64,$base64Str';
+                            },
+                          );
 
-                        controller.addJavaScriptHandler(
-                          handlerName: 'openGallery',
-                          callback: (args) async {
-                            final picker = ImagePicker();
-                            final XFile? photo = await picker.pickImage(
+                          controller.addJavaScriptHandler(
+                            handlerName: 'openGallery',
+                            callback: (args) async {
+                              final picker = ImagePicker();
+                              final XFile? photo = await picker.pickImage(
                                 source: ImageSource.gallery,
                                 imageQuality: 85,
-                            );
-                            if (photo == null) return null;
+                              );
+                              if (photo == null) return null;
 
-                            final bytes = await File(photo.path).readAsBytes();
-                            final base64Str = base64Encode(bytes);
-                            final ext =
-                                photo.path.toLowerCase().endsWith('.png')
-                                    ? 'png'
-                                    : 'jpeg';
-                            return 'data:image/$ext;base64,$base64Str';
-                          },
-                        );
-                      },
-
-                      onLoadStart: (controller, url) {
-                        if (mounted) {
-                          setState(() {
-                            _isPageLoading = true;
-                          });
-                        }
-                      },
-                      onLoadStop: (controller, url) async {
-                        if (url != null) {
-                          final urlString = url.toString();
-                          if (urlString.contains('/safety/observations') &&
-                              !urlString.contains('mobile-login')) {
-                            _webController.finalUrl.value = urlString;
+                              final bytes =
+                                  await File(photo.path).readAsBytes();
+                              final base64Str = base64Encode(bytes);
+                              final ext =
+                                  photo.path.toLowerCase().endsWith('.png')
+                                      ? 'png'
+                                      : 'jpeg';
+                              return 'data:image/$ext;base64,$base64Str';
+                            },
+                          );
+                        },
+                        onLoadStart: (controller, url) {
+                          if (mounted) {
+                            setState(() {
+                              _isPageLoading = true;
+                            });
                           }
-                        }
-                        await controller.evaluateJavascript(source: '''
+                        },
+                        onLoadStop: (controller, url) async {
+                          if (url != null) {
+                            final urlString = url.toString();
+                            if (urlString.contains('/safety/observations') &&
+                                !urlString.contains('mobile-login')) {
+                              _webController.finalUrl.value = urlString;
+                            }
+                          }
+                          await controller.evaluateJavascript(source: '''
                     (function() {
                       // Intercept camera capture file inputs
                       function interceptCameraInputs() {
@@ -441,8 +442,8 @@ class _SafetyObservationState extends State<SafetyObservation> {
                       observer.observe(document.body, { childList: true, subtree: true });
                     })();
                   ''');
-                        // Intercept image clicks so they open in native modal with cancel/close button
-                        await controller.evaluateJavascript(source: '''
+                          // Intercept image clicks so they open in native modal with cancel/close button
+                          await controller.evaluateJavascript(source: '''
                     (function() {
                       function interceptImageClicks() {
                         var elements = document.querySelectorAll('img, a[href*=".jpg"], a[href*=".jpeg"], a[href*=".png"], a[href*=".webp"], a[href*=".gif"], a[href*=".svg"]');
@@ -466,7 +467,7 @@ class _SafetyObservationState extends State<SafetyObservation> {
                       observer.observe(document.body, { childList: true, subtree: true });
                     })();
                   ''');
-                        await controller.evaluateJavascript(source: '''
+                          await controller.evaluateJavascript(source: '''
                     (function() {
                       var hideNavAndSpace = function() {
                         var headers = document.querySelectorAll('header, nav');
@@ -524,60 +525,61 @@ class _SafetyObservationState extends State<SafetyObservation> {
                       meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
                     })();
                   ''');
-                        if (mounted) {
-                          setState(() {
-                            _isPageLoading = false;
-                          });
-                        }
-                      },
-                      onReceivedError: (controller, request, error) {
-                        if (mounted) {
-                          setState(() {
-                            _isPageLoading = false;
-                          });
-                        }
-                      },
-                      onPermissionRequest:
-                          (controller, permissionRequest) async {
-                        List<PermissionResourceType> resources = [];
-                        for (var resource in permissionRequest.resources) {
-                          if (resource == PermissionResourceType.CAMERA) {
-                            var status = await Permission.camera.request();
-                            if (status.isGranted) {
-                              resources.add(resource);
-                            }
-                          } else if (resource ==
-                              PermissionResourceType.MICROPHONE) {
-                            var status = await Permission.microphone.request();
-                            if (status.isGranted) {
-                              resources.add(resource);
-                            }
-                          } else {
-                            resources.add(resource);
+                          if (mounted) {
+                            setState(() {
+                              _isPageLoading = false;
+                            });
                           }
-                        }
-                        return PermissionResponse(
-                          resources: resources,
-                          action: resources.isNotEmpty
-                              ? PermissionResponseAction.GRANT
-                              : PermissionResponseAction.DENY,
-                        );
-                      },
-                      onDownloadStartRequest:
-                          (controller, downloadStartRequest) async {
-                        await WebviewHelper.handleWebviewDownload(
-                            context, downloadStartRequest,
-                            controller: controller);
-                      },
+                        },
+                        onReceivedError: (controller, request, error) {
+                          if (mounted) {
+                            setState(() {
+                              _isPageLoading = false;
+                            });
+                          }
+                        },
+                        onPermissionRequest:
+                            (controller, permissionRequest) async {
+                          List<PermissionResourceType> resources = [];
+                          for (var resource in permissionRequest.resources) {
+                            if (resource == PermissionResourceType.CAMERA) {
+                              var status = await Permission.camera.request();
+                              if (status.isGranted) {
+                                resources.add(resource);
+                              }
+                            } else if (resource ==
+                                PermissionResourceType.MICROPHONE) {
+                              var status =
+                                  await Permission.microphone.request();
+                              if (status.isGranted) {
+                                resources.add(resource);
+                              }
+                            } else {
+                              resources.add(resource);
+                            }
+                          }
+                          return PermissionResponse(
+                            resources: resources,
+                            action: resources.isNotEmpty
+                                ? PermissionResponseAction.GRANT
+                                : PermissionResponseAction.DENY,
+                          );
+                        },
+                        onDownloadStartRequest:
+                            (controller, downloadStartRequest) async {
+                          await WebviewHelper.handleWebviewDownload(
+                              context, downloadStartRequest,
+                              controller: controller);
+                        },
+                      ),
                     ),
-                  ),
-                  if (_isPageLoading)
-                    const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                ],
-              );
-            }),
+                    if (_isPageLoading)
+                      const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                  ],
+                );
+              }),
       ),
     );
   }

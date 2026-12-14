@@ -51,8 +51,7 @@ class CheckListModelCSM {
       data['results'] = results!.map((v) => v.toJson()).toList();
     }
     if (stageHistory != null) {
-      data['stage_history'] =
-          stageHistory!.map((v) => v.toJson()).toList();
+      data['stage_history'] = stageHistory!.map((v) => v.toJson()).toList();
     }
     if (userGeneratedChecklists != null) {
       data['user_generated_checklists'] = userGeneratedChecklists;
@@ -72,7 +71,11 @@ class Results {
   List<Checklist>? availableForMe;
 
   Results(
-      {this.roomId, this.roomDetails, this.groupComplete, this.assignedToMe, this.availableForMe});
+      {this.roomId,
+      this.roomDetails,
+      this.groupComplete,
+      this.assignedToMe,
+      this.availableForMe});
 
   Results.fromJson(Map<String, dynamic> json) {
     // Safely parse roomId to handle both int and String
@@ -146,7 +149,7 @@ class Checklist {
   String? name;
   String? description;
   String? status;
-  dynamic userGeneratedId;  // Changed from String? to dynamic
+  dynamic userGeneratedId; // Changed from String? to dynamic
   int? projectId;
   int? buildingId;
   dynamic zoneId;
@@ -428,23 +431,23 @@ class StageHistory {
 
   StageHistory(
       {this.id,
-        this.project,
-        this.building,
-        this.stage,
-        this.phaseId,
-        this.flat,
-        this.zone,
-        this.room,
-        this.isCurrent,
-        this.status,
-        this.startedAt,
-        this.completedAt,
-        this.completedBy,
-        this.completedByName,
-        this.crmHoto,
-        this.crmDate,
-        this.crmCompletedBy,
-        this.crmCompletedByName});
+      this.project,
+      this.building,
+      this.stage,
+      this.phaseId,
+      this.flat,
+      this.zone,
+      this.room,
+      this.isCurrent,
+      this.status,
+      this.startedAt,
+      this.completedAt,
+      this.completedBy,
+      this.completedByName,
+      this.crmHoto,
+      this.crmDate,
+      this.crmCompletedBy,
+      this.crmCompletedByName});
 
   StageHistory.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -52,9 +52,10 @@ class TbtTraineesController extends GetxController {
       filteredTrainees.clear();
       filteredTrainees.addAll(
         availableTrainees.where((trainee) =>
-        trainee['name']!.toLowerCase().contains(query.toLowerCase()) ||
-            trainee['designation']!.toLowerCase().contains(query.toLowerCase())
-        ),
+            trainee['name']!.toLowerCase().contains(query.toLowerCase()) ||
+            trainee['designation']!
+                .toLowerCase()
+                .contains(query.toLowerCase())),
       );
     }
   }
@@ -100,54 +101,55 @@ class TbtTraineesController extends GetxController {
               const SizedBox(height: 16),
               Expanded(
                 child: Obx(() => ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: filteredTrainees.length,
-                  itemBuilder: (context, index) {
-                    final trainee = filteredTrainees[index];
-                    final isSelected = selectedTrainees.any((t) => t['id'] == trainee['id']);
+                      shrinkWrap: true,
+                      itemCount: filteredTrainees.length,
+                      itemBuilder: (context, index) {
+                        final trainee = filteredTrainees[index];
+                        final isSelected = selectedTrainees
+                            .any((t) => t['id'] == trainee['id']);
 
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: Colors.blue,
-                        child: TText(
-                          trainee['name']![0].toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: Colors.blue,
+                            child: TText(
+                              trainee['name']![0].toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      title: TText(
-                        trainee['name']!,
-                        style: const TextStyle(
-                          fontFamily: "Inter",
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: TText(
-                        trainee['designation']!,
-                        style: const TextStyle(fontFamily: "Inter"),
-                      ),
-                      trailing: Checkbox(
-                        value: isSelected,
-                        onChanged: (bool? value) {
-                          if (value == true) {
-                            addTrainee(trainee);
-                          } else {
-                            removeTrainee(trainee);
-                          }
-                        },
-                      ),
-                      onTap: () {
-                        if (isSelected) {
-                          removeTrainee(trainee);
-                        } else {
-                          addTrainee(trainee);
-                        }
+                          title: TText(
+                            trainee['name']!,
+                            style: const TextStyle(
+                              fontFamily: "Inter",
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: TText(
+                            trainee['designation']!,
+                            style: const TextStyle(fontFamily: "Inter"),
+                          ),
+                          trailing: Checkbox(
+                            value: isSelected,
+                            onChanged: (bool? value) {
+                              if (value == true) {
+                                addTrainee(trainee);
+                              } else {
+                                removeTrainee(trainee);
+                              }
+                            },
+                          ),
+                          onTap: () {
+                            if (isSelected) {
+                              removeTrainee(trainee);
+                            } else {
+                              addTrainee(trainee);
+                            }
+                          },
+                        );
                       },
-                    );
-                  },
-                )),
+                    )),
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -199,7 +201,8 @@ class TbtTraineesController extends GetxController {
       );
 
       // Add placeholder photo URL
-      groupPhotos.add('https://via.placeholder.com/150x150?text=Photo+${groupPhotos.length + 1}');
+      groupPhotos.add(
+          'https://via.placeholder.com/150x150?text=Photo+${groupPhotos.length + 1}');
     } else {
       Get.snackbar(
         "Limit Reached",

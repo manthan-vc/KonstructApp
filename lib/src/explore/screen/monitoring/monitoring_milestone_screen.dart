@@ -31,14 +31,17 @@ class MonitoringMilestoneScreen extends StatefulWidget {
       _MonitoringMilestoneScreenState();
 }
 
-class _MonitoringMilestoneScreenState
-    extends State<MonitoringMilestoneScreen> {
+class _MonitoringMilestoneScreenState extends State<MonitoringMilestoneScreen> {
   // Static milestones — replace values with API data later
   static const List<MilestoneItem> _milestones = [
     MilestoneItem(code: 'MS:01', name: 'Line out of building', taskCount: 15),
     MilestoneItem(code: 'MS:02', name: 'Footing', taskCount: 8),
-    MilestoneItem(code: 'MS:03', name: 'Slab or beam reinforcement', taskCount: 10),
-    MilestoneItem(code: 'MS:04', name: 'Beam and shuttering and concreting', taskCount: 12),
+    MilestoneItem(
+        code: 'MS:03', name: 'Slab or beam reinforcement', taskCount: 10),
+    MilestoneItem(
+        code: 'MS:04',
+        name: 'Beam and shuttering and concreting',
+        taskCount: 12),
     MilestoneItem(code: 'MS:05', name: 'Column casting', taskCount: 9),
     MilestoneItem(code: 'MS:06', name: 'Brick work', taskCount: 14),
     MilestoneItem(code: 'MS:07', name: 'Plumbing rough-in', taskCount: 7),
@@ -198,52 +201,51 @@ class _MilestoneTile extends StatelessWidget {
         transition: Transition.cupertino,
       ),
       child: Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0F0F0),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          TText(
-            item.code,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF555555),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TText(
-              item.name,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF333333),
-              ),
-            ),
-          ),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: TText(
-              'Task : ${item.taskCount.toString().padLeft(2, '0')}',
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F0F0),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            TText(
+              item.code,
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF555555),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: TText(
+                item.name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF333333),
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: TText(
+                'Task : ${item.taskCount.toString().padLeft(2, '0')}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF555555),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

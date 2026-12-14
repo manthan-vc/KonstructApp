@@ -80,7 +80,8 @@ class ObservationItemsController extends GetxController {
         final checklist = item.observationHeader.checklistName.toLowerCase();
         final remark = (item.observationRemark ?? '').toLowerCase();
         final gap = (item.gapTypeName ?? item.gapType ?? '').toLowerCase();
-        final project = (item.observationHeader.projectName ?? '').toLowerCase();
+        final project =
+            (item.observationHeader.projectName ?? '').toLowerCase();
         final location = (item.observationHeader.customLocation ??
                 item.observationHeader.floorName ??
                 item.observationHeader.towerName ??
@@ -237,9 +238,11 @@ class ObservationItemsController extends GetxController {
                 (obs['items'] as List).isNotEmpty) {
               for (var subItem in obs['items']) {
                 if (subItem is Map<String, dynamic>) {
-                  Map<String, dynamic> merged = Map<String, dynamic>.from(subItem);
+                  Map<String, dynamic> merged =
+                      Map<String, dynamic>.from(subItem);
                   merged['observation_header'] = obs;
-                  merged['observation'] = obs['id'] ?? subItem['observation'] ?? subItem['id'] ?? 0;
+                  merged['observation'] =
+                      obs['id'] ?? subItem['observation'] ?? subItem['id'] ?? 0;
                   items.add(ObservationItemModel.fromJson(merged));
                 }
               }
@@ -288,7 +291,8 @@ class ObservationItemsController extends GetxController {
           str.contains('handshakeexception')) {
         errorMessage.value =
             'No Internet Connection. Please check your network settings and try again.';
-      } else if (str.contains('timeoutexception') || str.contains('timed out')) {
+      } else if (str.contains('timeoutexception') ||
+          str.contains('timed out')) {
         errorMessage.value =
             'Request timed out. Please check your connection and try again.';
       } else {

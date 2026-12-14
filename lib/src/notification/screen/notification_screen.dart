@@ -77,7 +77,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
           ),
           IconButton(
             tooltip: "Refresh",
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+            icon: const Icon(Icons.refresh_rounded,
+                color: Colors.white, size: 22),
             onPressed: () => controller.fetchNotifications(isRefresh: true),
           ),
           Obx(() {
@@ -592,7 +593,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
                 ),
                 onPressed: () async {
-                  await FirebaseApi().showTestPermitNotification(permitId: 1047);
+                  await FirebaseApi()
+                      .showTestPermitNotification(permitId: 1047);
                   Get.snackbar(
                     "Deep Link Notification Sent!",
                     "Pull down notification drawer & tap it to test deep link to Permit #1047.",

@@ -86,29 +86,38 @@ class IncidentReportController extends GetxController {
     if (selectedFilter.value != 'All') {
       switch (selectedFilter.value) {
         case 'By Me':
-        // Filter reports created by current user
-          filtered = filtered.where((report) =>
-          // Add your logic here to filter by current user's reports
-          report.id.contains('IROB99808') || report.id.contains('IROB99810')
-          ).toList();
+          // Filter reports created by current user
+          filtered = filtered
+              .where((report) =>
+                  // Add your logic here to filter by current user's reports
+                  report.id.contains('IROB99808') ||
+                  report.id.contains('IROB99810'))
+              .toList();
           break;
         case 'For Me':
-        // Filter reports assigned to current user
-          filtered = filtered.where((report) =>
-          // Add your logic here to filter reports assigned to current user
-          report.id.contains('IROB99809') || report.id.contains('IROB99811')
-          ).toList();
+          // Filter reports assigned to current user
+          filtered = filtered
+              .where((report) =>
+                  // Add your logic here to filter reports assigned to current user
+                  report.id.contains('IROB99809') ||
+                  report.id.contains('IROB99811'))
+              .toList();
           break;
       }
     }
 
     // Apply search filter
     if (searchQuery.value.isNotEmpty) {
-      filtered = filtered.where((report) =>
-      report.title.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          report.description.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          report.id.toLowerCase().contains(searchQuery.value.toLowerCase())
-      ).toList();
+      filtered = filtered
+          .where((report) =>
+              report.title
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              report.description
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              report.id.toLowerCase().contains(searchQuery.value.toLowerCase()))
+          .toList();
     }
 
     filteredReports.value = filtered;
@@ -120,10 +129,9 @@ class IncidentReportController extends GetxController {
 
   void onReportSelected(IncidentReportModel report) {
     // Handle report selection - navigate to detail screen or show details
-    Get.to(
-          () => IncidentReportDetailsScreen(report: report),
+    Get.to(() => IncidentReportDetailsScreen(report: report),
         transition: Transition.cupertino
-      // duration: Duration(milliseconds: 300),
-    );
+        // duration: Duration(milliseconds: 300),
+        );
   }
 }

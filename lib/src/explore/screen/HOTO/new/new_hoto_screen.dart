@@ -84,19 +84,19 @@ class _NewHotoScreenState extends State<NewHotoScreen> {
                 // ✅ Obx directly reads controller.towerList (observable)
                 // AND selectedTowerId (observable) — both in same lambda
                 Obx(() => _StyledDropdown<String>(
-                  value: selectedTowerId.value,
-                  hint: "Select Tower",
-                  items: controller.towerList
-                      .map((t) => DropdownMenuItem<String>(
-                    value: t.id.toString(),
-                    child: TText(t.name ?? ""),
-                  ))
-                      .toList(),
-                  onChanged: (val) {
-                    selectedTowerId.value = val;
-                    selectedPhaseId.value = null;
-                  },
-                )),
+                      value: selectedTowerId.value,
+                      hint: "Select Tower",
+                      items: controller.towerList
+                          .map((t) => DropdownMenuItem<String>(
+                                value: t.id.toString(),
+                                child: TText(t.name ?? ""),
+                              ))
+                          .toList(),
+                      onChanged: (val) {
+                        selectedTowerId.value = val;
+                        selectedPhaseId.value = null;
+                      },
+                    )),
 
                 const SizedBox(height: 16),
 
@@ -105,19 +105,19 @@ class _NewHotoScreenState extends State<NewHotoScreen> {
                 const SizedBox(height: 8),
                 // ✅ Obx directly reads controller.towerChecklistPhase AND selectedPhaseId
                 Obx(() => _StyledDropdown<String>(
-                  value: selectedPhaseId.value,
-                  hint: "Select Phase",
-                  items: controller.towerChecklistPhase
-                      .map((p) => DropdownMenuItem<String>(
-                    value: p.id.toString(),
-                    child: TText(p.name ?? ""),
-                  ))
-                      .toList(),
-                  onChanged: (val) async {
-                    selectedPhaseId.value = val;
-                    await _loadChecklists();
-                  },
-                )),
+                      value: selectedPhaseId.value,
+                      hint: "Select Phase",
+                      items: controller.towerChecklistPhase
+                          .map((p) => DropdownMenuItem<String>(
+                                value: p.id.toString(),
+                                child: TText(p.name ?? ""),
+                              ))
+                          .toList(),
+                      onChanged: (val) async {
+                        selectedPhaseId.value = val;
+                        await _loadChecklists();
+                      },
+                    )),
               ],
             ),
           ),
@@ -179,7 +179,7 @@ class _NewHotoScreenState extends State<NewHotoScreen> {
                   return _ChecklistCard(
                     checklist: checklists[index],
                     onTap: () => Get.to(
-                          () => HotoQuestionsScreen(
+                      () => HotoQuestionsScreen(
                         checklist: checklists[index],
                         mode: widget.mode,
                         towerID: int.parse(tId),
@@ -263,13 +263,12 @@ class _ChecklistCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: statusColor.withOpacity(0.4)),
+                    border: Border.all(color: statusColor.withOpacity(0.4)),
                   ),
                   child: TText(
                     status.toUpperCase(),
@@ -327,11 +326,9 @@ class _ChecklistCard extends StatelessWidget {
   String _deriveStatus(Checklist c) {
     final items = c.items ?? [];
     if (items.isEmpty) return "pending";
-    final allDone =
-    items.every((i) => i.status?.toLowerCase() == "completed");
+    final allDone = items.every((i) => i.status?.toLowerCase() == "completed");
     if (allDone) return "completed";
-    final anyDone =
-    items.any((i) => i.status?.toLowerCase() == "completed");
+    final anyDone = items.any((i) => i.status?.toLowerCase() == "completed");
     if (anyDone) return "in progress";
     return "ready";
   }
@@ -403,8 +400,7 @@ class _StyledDropdown<T> extends StatelessWidget {
           ),
           hint: TText(
             hint,
-            style: const TextStyle(
-                color: Color(0xFF8A8FA8), fontSize: 14),
+            style: const TextStyle(color: Color(0xFF8A8FA8), fontSize: 14),
           ),
           items: items,
           onChanged: onChanged,

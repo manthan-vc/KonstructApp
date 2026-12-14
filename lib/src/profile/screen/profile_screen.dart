@@ -37,7 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _handleProfilePhotoClick() async {
     try {
       final result = await Get.to<XFile>(
-            () => const CameraScreen(isFrontCamera: true),
+        () => const CameraScreen(isFrontCamera: true),
         transition: Transition.cupertino,
       );
 
@@ -497,8 +497,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildDeliveryScheduleOption() {
     return _buildOptionTile(
       // onTap: () => Get.to(() => DeliverySchedulesScreen(),
-      onTap: () => Get.to(() => MySchedulesScreen(),
-          transition: Transition.cupertino),
+      onTap: () =>
+          Get.to(() => MySchedulesScreen(), transition: Transition.cupertino),
       icon: Icons.schedule_rounded,
       accentColor: ColorConstant.primary,
       title: 'Delivery Schedule',
@@ -519,8 +519,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildMyAttendanceOption() {
     return _buildOptionTile(
-      onTap: () => Get.to(() => MyAttendanceScreen(),
-          transition: Transition.cupertino),
+      onTap: () =>
+          Get.to(() => MyAttendanceScreen(), transition: Transition.cupertino),
       icon: Icons.person_outline_rounded,
       accentColor: const Color(0xFF0284C7),
       title: 'My Attendance',

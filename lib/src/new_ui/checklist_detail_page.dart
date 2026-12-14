@@ -10,7 +10,7 @@ class ChecklistDetailPage extends StatelessWidget {
       ChecklistDetailItem(
         title: 'Wire Insulation Check',
         description:
-        'Verify all wiring insulation meets IS 7671 standards for electrical environments.',
+            'Verify all wiring insulation meets IS 7671 standards for electrical environments.',
         checked: true,
         trailingDone: true,
         showImagePreview: false,
@@ -21,7 +21,7 @@ class ChecklistDetailPage extends StatelessWidget {
       ChecklistDetailItem(
         title: 'Socket Fitting',
         description:
-        'Ensure all sockets are flush with the panel surface and mounting screws are torqued correctly.',
+            'Ensure all sockets are flush with the panel surface and mounting screws are torqued correctly.',
         checked: false,
         trailingDone: false,
         showImagePreview: false,
@@ -42,7 +42,7 @@ class ChecklistDetailPage extends StatelessWidget {
       ChecklistDetailItem(
         title: 'Busbar Alignment',
         description:
-        'Busbar misalignment detected in main panel section. Requires immediate rectification before energizing.',
+            'Busbar misalignment detected in main panel section. Requires immediate rectification before energizing.',
         checked: false,
         trailingDone: false,
         showImagePreview: false,
@@ -79,7 +79,7 @@ class ChecklistDetailPage extends StatelessWidget {
                         const _StageTabs(),
                         const SizedBox(height: 14),
                         ...items.map(
-                              (e) => Padding(
+                          (e) => Padding(
                             padding: const EdgeInsets.only(bottom: 14),
                             child: _ChecklistDetailCard(item: e),
                           ),
@@ -207,8 +207,7 @@ class _HeaderUserBar extends StatelessWidget {
                     color: Color(0xFF2B3140),
                   ),
                 ),
-                if (subtitle.isNotEmpty)
-                  const SizedBox(height: 2),
+                if (subtitle.isNotEmpty) const SizedBox(height: 2),
                 if (subtitle.isNotEmpty)
                   Text(
                     subtitle,
@@ -338,9 +337,8 @@ class _StageTabs extends StatelessWidget {
                 width: 60,
                 height: 3,
                 decoration: BoxDecoration(
-                  color: selected
-                      ? const Color(0xFF0B5ED7)
-                      : Colors.transparent,
+                  color:
+                      selected ? const Color(0xFF0B5ED7) : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -366,9 +364,7 @@ class _ChecklistDetailCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isCritical
-              ? const Color(0xFFF0D6D6)
-              : const Color(0xFFE7EAF1),
+          color: isCritical ? const Color(0xFFF0D6D6) : const Color(0xFFE7EAF1),
         ),
       ),
       child: Column(
@@ -495,9 +491,7 @@ class _ChecklistDetailCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _SoftButton(
-                  icon: isCritical
-                      ? Icons.error
-                      : Icons.warning_amber_rounded,
+                  icon: isCritical ? Icons.error : Icons.warning_amber_rounded,
                   label: item.actionRightText,
                   background: item.actionRightColor,
                   textColor: item.actionRightTextColor,
@@ -693,8 +687,7 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-    selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
+    final color = selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

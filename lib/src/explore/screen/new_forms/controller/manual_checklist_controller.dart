@@ -97,13 +97,16 @@ class ManualChecklistController extends GetxController {
           (selectedCategories.isNotEmpty ? selectedCategories.first : null);
       if (targetCategory != null && targetCategory.isNotEmpty) {
         final matched = _optionsSource.firstWhereOrNull(
-          (e) => (e.templateName ?? '').toLowerCase() == targetCategory.toLowerCase(),
+          (e) =>
+              (e.templateName ?? '').toLowerCase() ==
+              targetCategory.toLowerCase(),
         );
         if (matched?.template != null) {
           queryParams['template_id'] = matched!.template.toString();
         }
       }
-      if (selectedFromDate.value != null && selectedFromDate.value!.isNotEmpty) {
+      if (selectedFromDate.value != null &&
+          selectedFromDate.value!.isNotEmpty) {
         queryParams['from_date'] = selectedFromDate.value!;
       }
       if (selectedToDate.value != null && selectedToDate.value!.isNotEmpty) {
@@ -120,8 +123,10 @@ class ManualChecklistController extends GetxController {
         queryParams['time'] = selectedTime.value!;
       }
 
-      final uri = Uri.parse("${ApplicationUrl.baseUrlCheckList}manual-checklists/")
-          .replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+      final uri =
+          Uri.parse("${ApplicationUrl.baseUrlCheckList}manual-checklists/")
+              .replace(
+                  queryParameters: queryParams.isNotEmpty ? queryParams : null);
 
       final response = await getHttp(uri.toString());
       if (response.statusCode == 200) {
@@ -129,13 +134,16 @@ class ManualChecklistController extends GetxController {
         final list = (parsed as List)
             .map((v) {
               final model = ManualChecklistModel.fromJson(v);
-              if ((model.projectName == null || model.projectName!.trim().isEmpty) &&
+              if ((model.projectName == null ||
+                      model.projectName!.trim().isEmpty) &&
                   selectedProject?.projectName != null) {
                 model.projectName = selectedProject!.projectName;
               }
               return model;
             })
-            .where((item) => selectedProject?.projectId == null || item.projectId == selectedProject?.projectId)
+            .where((item) =>
+                selectedProject?.projectId == null ||
+                item.projectId == selectedProject?.projectId)
             .toList();
 
         if (!hasActiveFilters || masterManualList.isEmpty) {
@@ -197,7 +205,8 @@ class ManualChecklistController extends GetxController {
         if (itemDateStr == null) return false;
 
         if (from != null && to != null) {
-          return itemDateStr.compareTo(from) >= 0 && itemDateStr.compareTo(to) <= 0;
+          return itemDateStr.compareTo(from) >= 0 &&
+              itemDateStr.compareTo(to) <= 0;
         } else if (from != null) {
           return itemDateStr.compareTo(from) >= 0;
         } else if (to != null) {
@@ -215,7 +224,12 @@ class ManualChecklistController extends GetxController {
         return itemTimeStr.startsWith(selectedTime.value!);
       }();
 
-      return matchStatus && matchTower && matchPhase && matchCategory && matchDate && matchTime;
+      return matchStatus &&
+          matchTower &&
+          matchPhase &&
+          matchCategory &&
+          matchDate &&
+          matchTime;
     }).toList();
 
     filteredManualList.assignAll(result);
@@ -244,7 +258,8 @@ class ManualChecklistController extends GetxController {
 
   int get activeFilterCount {
     int count = 0;
-    if (selectedStatus.value != null && selectedStatus.value!.isNotEmpty) count++;
+    if (selectedStatus.value != null && selectedStatus.value!.isNotEmpty)
+      count++;
     if (selectedTowers.isNotEmpty) {
       count += selectedTowers.length;
     } else if (selectedTower.value != null && selectedTower.value!.isNotEmpty) {
@@ -282,7 +297,8 @@ class ManualChecklistController extends GetxController {
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         final model = ManualQuestionModel.fromJson(parsed);
-        if (model.questionThreads != null && model.questionThreads!.isNotEmpty) {
+        if (model.questionThreads != null &&
+            model.questionThreads!.isNotEmpty) {
           questions.value = model;
           log("fetchManualQuestion: successfully loaded questions for form #$id");
           return true;
@@ -297,8 +313,10 @@ class ManualChecklistController extends GetxController {
       }
 
       if (allManualList.isNotEmpty) {
-        final match = allManualList.firstWhereOrNull((m) => m.id?.toString() == id);
-        final String? fallbackId = match?.id?.toString() ?? allManualList.first.id?.toString();
+        final match =
+            allManualList.firstWhereOrNull((m) => m.id?.toString() == id);
+        final String? fallbackId =
+            match?.id?.toString() ?? allManualList.first.id?.toString();
 
         if (fallbackId != null && fallbackId != id) {
           log("fetchManualQuestion: trying fallback form ID $fallbackId");
@@ -308,7 +326,8 @@ class ManualChecklistController extends GetxController {
           if (fbResponse.statusCode == 200) {
             final parsed = jsonDecode(fbResponse.body);
             final model = ManualQuestionModel.fromJson(parsed);
-            if (model.questionThreads != null && model.questionThreads!.isNotEmpty) {
+            if (model.questionThreads != null &&
+                model.questionThreads!.isNotEmpty) {
               questions.value = model;
               log("fetchManualQuestion: fallback succeeded for form #$fallbackId");
               return true;
@@ -362,35 +381,40 @@ class ManualChecklistController extends GetxController {
     }
   }
 
-  var isPDFView = <String,bool>{}.obs;
+  var isPDFView = <String, bool>{}.obs;
 
-  Future<void> viewFormReport({required String formID}) async{
+  Future<void> viewFormReport({required String formID}) async {
     final key = formID;
-    try{
+    try {
       isPDFView[key] = true;
       final role = await LocalPreference.getRole();
-      final url = "${ApplicationUrl.baseUrlCheckList}manual-checklists/$formID/report/?role=$role";
+      final url =
+          "${ApplicationUrl.baseUrlCheckList}manual-checklists/$formID/report/?role=$role";
       final response = await getHttp(url);
-      if(response.statusCode==200){
+      if (response.statusCode == 200) {
         final tempDir = await getTemporaryDirectory();
         final filePath = "${tempDir.path}/form_$formID.pdf";
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
         Get.to(() => PdfViewerScreen(
-            filePath: file.path,
-            fileName: "Form Report",
-            isPreviewFile: true,
-            onDownload: () async{
-              await downloadFormReport(formID: formID);
-            },
-        ));
-      }else{
-        showToastDialog(msg: "${response.statusCode} Failed to load report",);
+              filePath: file.path,
+              fileName: "Form Report",
+              isPreviewFile: true,
+              onDownload: () async {
+                await downloadFormReport(formID: formID);
+              },
+            ));
+      } else {
+        showToastDialog(
+          msg: "${response.statusCode} Failed to load report",
+        );
       }
-    }catch(e){
+    } catch (e) {
       debugPrint("PDF ERROR : $e");
-      showToastDialog(msg: e.toString(),);
-    }finally{
+      showToastDialog(
+        msg: e.toString(),
+      );
+    } finally {
       isPDFView[key] = false;
     }
   }
@@ -403,13 +427,17 @@ class ManualChecklistController extends GetxController {
     try {
       isPdfLoading.value = true;
       final role = await LocalPreference.getRole();
-      final url = "${ApplicationUrl.baseUrlCheckList}manual-checklists/$formID/report/?role=$role";
+      final url =
+          "${ApplicationUrl.baseUrlCheckList}manual-checklists/$formID/report/?role=$role";
 
       final response = await getHttpBytes(url);
       if (response.statusCode != 200) {
-        showToastDialog(msg: "Failed to download PDF",);
+        showToastDialog(
+          msg: "Failed to download PDF",
+        );
         return;
       }
+
       /// =========================
       /// STORAGE PERMISSION
       /// =========================
@@ -431,13 +459,17 @@ class ManualChecklistController extends GetxController {
       /// =========================
       Directory? directory;
       if (Platform.isAndroid) {
-        directory = Directory("/storage/emulated/0/Download",);
+        directory = Directory(
+          "/storage/emulated/0/Download",
+        );
       } else {
         directory = await getApplicationDocumentsDirectory();
       }
 
       if (!await directory.exists()) {
-        await directory.create(recursive: true,);
+        await directory.create(
+          recursive: true,
+        );
       }
 
       /// =========================
@@ -455,21 +487,34 @@ class ManualChecklistController extends GetxController {
       /// =========================
       /// SAVE PDF
       /// =========================
-      await file.writeAsBytes(response.bodyBytes,);
+      await file.writeAsBytes(
+        response.bodyBytes,
+      );
 
-      print("PDF SAVED => ${file.path}",);
+      print(
+        "PDF SAVED => ${file.path}",
+      );
 
-      showToastDialog(msg:"PDF downloaded to Downloads folder",);
+      showToastDialog(
+        msg: "PDF downloaded to Downloads folder",
+      );
 
       /// =========================
       /// OPEN PDF
       /// =========================
-      await OpenFilex.open(file.path,);
-
+      await OpenFilex.open(
+        file.path,
+      );
     } catch (e, stackTrace) {
-      print("DOWNLOAD ERROR => $e",);
-      print("STACKTRACE => $stackTrace",);
-      showToastDialog(msg: e.toString(),);
+      print(
+        "DOWNLOAD ERROR => $e",
+      );
+      print(
+        "STACKTRACE => $stackTrace",
+      );
+      showToastDialog(
+        msg: e.toString(),
+      );
     } finally {
       isPdfLoading.value = false;
     }
@@ -497,7 +542,8 @@ class ManualChecklistController extends GetxController {
     comments[threadId] = value;
   }
 
-  Future<File> _compressImageIfNeeded(File file, {int maxBytes = 400 * 1024}) async {
+  Future<File> _compressImageIfNeeded(File file,
+      {int maxBytes = 400 * 1024}) async {
     try {
       final originalSize = await file.length();
       if (originalSize <= maxBytes) return file;
@@ -633,7 +679,8 @@ class ManualChecklistController extends GetxController {
 
   void openCommentSheet(BuildContext context, QuestionThreads thread) {
     final threadId = thread.id ?? 0;
-    final textController = TextEditingController(text: comments[threadId] ?? "");
+    final textController =
+        TextEditingController(text: comments[threadId] ?? "");
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(16),
@@ -702,8 +749,12 @@ class ManualChecklistController extends GetxController {
     final threadId = thread.id ?? 0;
 
     /// CLEAR PREVIOUS QUESTION LOGS
-    questionTimeline.remove(threadId,);
-    await fetchQuestionTimeline(threadId,);
+    questionTimeline.remove(
+      threadId,
+    );
+    await fetchQuestionTimeline(
+      threadId,
+    );
 
     Get.bottomSheet(
       Obx(() {
@@ -735,7 +786,9 @@ class ManualChecklistController extends GetxController {
                   IconButton(
                     onPressed: () {
                       /// CLEAR WHEN CLOSE
-                      questionTimeline.remove(threadId,);
+                      questionTimeline.remove(
+                        threadId,
+                      );
                       Get.back();
                     },
                     icon: const Icon(
@@ -955,16 +1008,20 @@ class ManualChecklistController extends GetxController {
                                     return GestureDetector(
                                       onTap: () {
                                         Get.to(() => PhotoViewScreen(
-                                          imageUrl: "${ApplicationUrl.baseUrlCheckList}${image["image"]}",
-                                        ));
+                                              imageUrl:
+                                                  "${ApplicationUrl.baseUrlCheckList}${image["image"]}",
+                                            ));
                                       },
-                                      child: ClipRRect(borderRadius: BorderRadius.circular(12,),
-                                        child: CustomImageWidget(
-                                            url: "${ApplicationUrl.baseUrlCheckList}${image["image"]}",
-                                            width: 80,
-                                            height: 80,
-                                            errorIconSize: 15)
-                                      ),
+                                      child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          child: CustomImageWidget(
+                                              url:
+                                                  "${ApplicationUrl.baseUrlCheckList}${image["image"]}",
+                                              width: 80,
+                                              height: 80,
+                                              errorIconSize: 15)),
                                     );
                                   },
                                 ),
@@ -978,7 +1035,8 @@ class ManualChecklistController extends GetxController {
                             /// TIME
 
                             Text(
-                              FunctionConstant.formatDateTime(item["acted_at"] ?? "-"),
+                              FunctionConstant.formatDateTime(
+                                  item["acted_at"] ?? "-"),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: Colors.grey.shade500,
@@ -1030,7 +1088,8 @@ class ManualChecklistController extends GetxController {
       for (final threadId in selectedQuestions) {
         final selectedOption = selectedOptions[threadId];
         if (selectedOption == null) {
-          showToastDialog(msg: "Please select option for all selected questions");
+          showToastDialog(
+              msg: "Please select option for all selected questions");
           isSubmitting.value = false;
           return;
         }
@@ -1044,7 +1103,8 @@ class ManualChecklistController extends GetxController {
 
         if (requiresPhoto && uploadedImages.isEmpty) {
           showToastDialog(
-            msg: "Photo required for: ${thread.question?.title ?? 'Q$threadId'}",
+            msg:
+                "Photo required for: ${thread.question?.title ?? 'Q$threadId'}",
           );
           isSubmitting.value = false;
           return;
@@ -1052,7 +1112,8 @@ class ManualChecklistController extends GetxController {
 
         // Compress images in parallel to keep payload tiny (< 350KB each) and speed up uploads
         final compressedImages = await Future.wait(
-          uploadedImages.map((f) => _compressImageIfNeeded(f, maxBytes: 350 * 1024)),
+          uploadedImages
+              .map((f) => _compressImageIfNeeded(f, maxBytes: 350 * 1024)),
         );
 
         final routing =
@@ -1066,12 +1127,14 @@ class ManualChecklistController extends GetxController {
             "routing": routing?.id?.toString() ?? "",
             "role": role,
             "assigned_to": jsonEncode(
-              selectedUsers.map((user) => {
-                    "user_id": user.userId,
-                    "name":
-                        "${user.firstName ?? ''} ${user.lastName ?? ''}".trim(),
-                    "role": user.role ?? "",
-                  }).toList(),
+              selectedUsers
+                  .map((user) => {
+                        "user_id": user.userId,
+                        "name": "${user.firstName ?? ''} ${user.lastName ?? ''}"
+                            .trim(),
+                        "role": user.role ?? "",
+                      })
+                  .toList(),
             ),
             "selected_option": selectedOption.toString(),
             "remarks": comments[threadId] ?? "",
@@ -1330,11 +1393,13 @@ class ManualChecklistController extends GetxController {
           for (final entry in decoded.entries) {
             final val = entry.value;
             if (val is List && val.isNotEmpty) {
-              rawError = "${entry.key.toString().capitalizeFirst ?? entry.key}: ${val.first}";
+              rawError =
+                  "${entry.key.toString().capitalizeFirst ?? entry.key}: ${val.first}";
               break;
             }
             if (val is String && val.trim().isNotEmpty) {
-              rawError = "${entry.key.toString().capitalizeFirst ?? entry.key}: $val";
+              rawError =
+                  "${entry.key.toString().capitalizeFirst ?? entry.key}: $val";
               break;
             }
           }

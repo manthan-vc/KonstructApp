@@ -28,8 +28,8 @@ class _CameraScreenState extends State<CameraScreen> {
   Future<void> _initializeCamera() async {
     final cameras = await availableCameras();
     final camera = cameras.firstWhere(
-            (camera) =>
-        camera.lensDirection ==
+        (camera) =>
+            camera.lensDirection ==
             (widget.isFrontCamera
                 ? CameraLensDirection.front
                 : CameraLensDirection.back),

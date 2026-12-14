@@ -36,7 +36,11 @@ class WorkPermitController extends GetxController {
         status: WorkPermitStatus.pending,
         description: 'Welding work on boiler pipes',
         hazards: 'Fire, burns, toxic fumes',
-        safetyMeasures: ['Fire extinguisher', 'Safety equipment', 'Ventilation'],
+        safetyMeasures: [
+          'Fire extinguisher',
+          'Safety equipment',
+          'Ventilation'
+        ],
         approvedBy: 'John Smith',
         createdBy: 'Mike Johnson',
         createdDate: DateTime(2025, 8, 20),
@@ -86,7 +90,11 @@ class WorkPermitController extends GetxController {
         status: WorkPermitStatus.pending,
         description: 'Tank cleaning and inspection',
         hazards: 'Oxygen deficiency, toxic gases',
-        safetyMeasures: ['Gas monitoring', 'Ventilation', 'Rescue team standby'],
+        safetyMeasures: [
+          'Gas monitoring',
+          'Ventilation',
+          'Rescue team standby'
+        ],
         approvedBy: 'Robert Miller',
         createdBy: 'Jennifer White',
         createdDate: DateTime(2025, 8, 22),
@@ -102,7 +110,11 @@ class WorkPermitController extends GetxController {
         status: WorkPermitStatus.completed,
         description: 'Roof maintenance work',
         hazards: 'Fall from height, weather conditions',
-        safetyMeasures: ['Fall protection', 'Safety harness', 'Weather monitoring'],
+        safetyMeasures: [
+          'Fall protection',
+          'Safety harness',
+          'Weather monitoring'
+        ],
         approvedBy: 'Karen Johnson',
         approvalDate: DateTime(2025, 8, 24),
         createdBy: 'Chris Taylor',
@@ -129,33 +141,44 @@ class WorkPermitController extends GetxController {
     if (selectedFilter.value != 'All') {
       switch (selectedFilter.value) {
         case 'Maker':
-          filtered = filtered.where((permit) =>
-          permit.status == WorkPermitStatus.pending ||
-              permit.status == WorkPermitStatus.rejected
-          ).toList();
+          filtered = filtered
+              .where((permit) =>
+                  permit.status == WorkPermitStatus.pending ||
+                  permit.status == WorkPermitStatus.rejected)
+              .toList();
           break;
         case 'Checker':
-          filtered = filtered.where((permit) =>
-          permit.status == WorkPermitStatus.pending
-          ).toList();
+          filtered = filtered
+              .where((permit) => permit.status == WorkPermitStatus.pending)
+              .toList();
           break;
         case 'Auditor':
-          filtered = filtered.where((permit) =>
-          permit.status == WorkPermitStatus.approved ||
-              permit.status == WorkPermitStatus.completed
-          ).toList();
+          filtered = filtered
+              .where((permit) =>
+                  permit.status == WorkPermitStatus.approved ||
+                  permit.status == WorkPermitStatus.completed)
+              .toList();
           break;
       }
     }
 
     // Apply search filter
     if (searchQuery.value.isNotEmpty) {
-      filtered = filtered.where((permit) =>
-      permit.title.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          permit.id.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          permit.contractor.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          permit.location.toLowerCase().contains(searchQuery.value.toLowerCase())
-      ).toList();
+      filtered = filtered
+          .where((permit) =>
+              permit.title
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              permit.id
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              permit.contractor
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              permit.location
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()))
+          .toList();
     }
 
     filteredWorkPermits.value = filtered;
@@ -172,7 +195,8 @@ class WorkPermitController extends GetxController {
 
   void viewWorkPermit(WorkPermitModel permit) {
     // Navigate to work permit details screen
-    Get.to(() => WorkPermitDetailsScreen(permit: permit),transition: Transition.cupertino);
+    Get.to(() => WorkPermitDetailsScreen(permit: permit),
+        transition: Transition.cupertino);
   }
 
   void approveWorkPermit(String id) {
@@ -195,14 +219,17 @@ class WorkPermitController extends GetxController {
 
   List<String> get filterOptions => ['All', 'Maker', 'Checker', 'Auditor'];
 
-  int get pendingCount => workPermits.where((permit) =>
-  permit.status == WorkPermitStatus.pending).length;
+  int get pendingCount => workPermits
+      .where((permit) => permit.status == WorkPermitStatus.pending)
+      .length;
 
-  int get approvedCount => workPermits.where((permit) =>
-  permit.status == WorkPermitStatus.approved).length;
+  int get approvedCount => workPermits
+      .where((permit) => permit.status == WorkPermitStatus.approved)
+      .length;
 
-  int get inProgressCount => workPermits.where((permit) =>
-  permit.status == WorkPermitStatus.inProgress).length;
+  int get inProgressCount => workPermits
+      .where((permit) => permit.status == WorkPermitStatus.inProgress)
+      .length;
 
   Color getStatusColor(WorkPermitStatus status) {
     switch (status) {

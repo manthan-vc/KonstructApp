@@ -557,370 +557,253 @@ class _QcObservationState extends State<QcObservation> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
             child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Page header ────────────────────────────────────────
-              Text(
-                'NEW REPORT',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: _kOrange,
-                  letterSpacing: 1.2,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Raise Observation',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: _kDark,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Log a site observation and assign it to the responsible maker.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: _kSubtitle,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 12),
-              Obx(() {
-                final name = controller.selectedProject.value?.name ?? '';
-                if (name.isEmpty) return const SizedBox.shrink();
-                return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _kBorder),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Page header ────────────────────────────────────────
+                Text(
+                  'NEW REPORT',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: _kOrange,
+                    letterSpacing: 1.2,
+                    fontFamily: 'Inter',
                   ),
-                  child: Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: _kDark,
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                );
-              }),
-              const SizedBox(height: 20),
-
-              // ── Section 1: Observation Location ────────────────────
-              _card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _cardHeader(
-                        Icons.location_on_outlined, 'Observation location'),
-                    const SizedBox(height: 20),
-
-                    // 1. Project (Full Width)
-                    _label('Project', required: true),
-                    Obx(() {
-                      if (controller.isLoadingProjects.value) {
-                        return _loadingField('Loading Projects...');
-                      }
-                      if (controller.projects.isEmpty) {
-                        return _disabledField('No data available');
-                      }
-                      return CustomDropdown<ProjectByUserModel,
-                          QcObservationController>(
-                        hintText: 'Select Project',
-                        items: controller.projects,
-                        selectedItem: controller.selectedProject,
-                        getLabel: (p) => p.name ?? '',
-                        onChanged: (p) {
-                          if (p != null) {
-                            controller.onProjectSelected(p);
-                            setState(() {});
-                          }
-                        },
-                      );
-                    }),
-
-                    const SizedBox(height: 16),
-
-                    // 2. Observation Name (Full Width)
-                    _label('Observation Name', required: true),
-                    TextFormField(
-                      controller: controller.observationNameController,
-                      onChanged: (_) => setState(() {}),
-                      decoration: _dec('Enter observation name'),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // 3. Category (Full Width)
-                    _label('Category', required: true),
-                    Obx(() {
-                      if (controller.selectedProject.value == null) {
-                        return _disabledField('Select Project first');
-                      }
-                      if (controller.isLoadingCategories.value) {
-                        return _loadingField('Loading Categories...');
-                      }
-                      if (controller.categoryList.isEmpty) {
-                        return _disabledField('No data available');
-                      }
-                      return _dropdownField<ChecklistCategoryModel>(
-                        'Select Category',
-                        controller.categoryList,
-                        controller.selectedCategory,
-                        (c) => c.name ?? '',
-                        onChanged: (c) {
-                          if (c != null) {
-                            controller.onCategorySelected(c);
-                            setState(() {});
-                          }
-                        },
-                      );
-                    }),
-                    const SizedBox(height: 16),
-
-                    // 4. Tower & Floor (Side-by-side)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _label('Tower'),
-                              Obx(() {
-                                if (controller.selectedProject.value == null) {
-                                  return _disabledField('Select Project first');
-                                }
-                                if (controller.isLoadingTowers.value) {
-                                  return _loadingField('Loading Towers...');
-                                }
-                                if (controller.towerList.isEmpty) {
-                                  return _disabledField('No data available');
-                                }
-                                return _dropdownField<ManualTowerModel>(
-                                  'Select Tower',
-                                  controller.towerList,
-                                  controller.selectedTower,
-                                  (t) => t.buildingName ?? '',
-                                  onChanged: (t) {
-                                    if (t != null) {
-                                      controller.onTowerSelected(t);
-                                      setState(() {});
-                                    }
-                                  },
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _label('Floor'),
-                              Obx(() {
-                                if (controller.selectedTower.value == null) {
-                                  return _disabledField('Select Tower first');
-                                }
-                                if (controller.isLoadingFloors.value) {
-                                  return _loadingField('Loading Floors...');
-                                }
-                                if (controller.floorList.isEmpty) {
-                                  return _disabledField('No data available');
-                                }
-                                return _dropdownField<ManualFloorModel>(
-                                  'Select Floor',
-                                  controller.floorList,
-                                  controller.selectedFloor,
-                                  (f) => f.name ?? '',
-                                  onChanged: (f) {
-                                    if (f != null) {
-                                      controller.selectedFloor.value = f;
-                                      setState(() {});
-                                    }
-                                  },
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
-              ),
-
-              // ── Section 2: Observation Items ──────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.list_alt_outlined, size: 18, color: _kOrange),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Observation Items',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: _kDark,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 4),
+                const Text(
+                  'Raise Observation',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: _kDark,
+                    fontFamily: 'Inter',
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      controller.addItem();
-                      setState(() {});
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Log a site observation and assign it to the responsible maker.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: _kSubtitle,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Obx(() {
+                  final name = controller.selectedProject.value?.name ?? '';
+                  if (name.isEmpty) return const SizedBox.shrink();
+                  return Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _kBorder),
+                    ),
+                    child: Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                         color: _kDark,
-                        borderRadius: BorderRadius.circular(8),
+                        fontFamily: 'Inter',
                       ),
-                      child: const Row(
+                    ),
+                  );
+                }),
+                const SizedBox(height: 20),
+
+                // ── Section 1: Observation Location ────────────────────
+                _card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _cardHeader(
+                          Icons.location_on_outlined, 'Observation location'),
+                      const SizedBox(height: 20),
+
+                      // 1. Project (Full Width)
+                      _label('Project', required: true),
+                      Obx(() {
+                        if (controller.isLoadingProjects.value) {
+                          return _loadingField('Loading Projects...');
+                        }
+                        if (controller.projects.isEmpty) {
+                          return _disabledField('No data available');
+                        }
+                        return CustomDropdown<ProjectByUserModel,
+                            QcObservationController>(
+                          hintText: 'Select Project',
+                          items: controller.projects,
+                          selectedItem: controller.selectedProject,
+                          getLabel: (p) => p.name ?? '',
+                          onChanged: (p) {
+                            if (p != null) {
+                              controller.onProjectSelected(p);
+                              setState(() {});
+                            }
+                          },
+                        );
+                      }),
+
+                      const SizedBox(height: 16),
+
+                      // 2. Observation Name (Full Width)
+                      _label('Observation Name', required: true),
+                      TextFormField(
+                        controller: controller.observationNameController,
+                        onChanged: (_) => setState(() {}),
+                        decoration: _dec('Enter observation name'),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // 3. Category (Full Width)
+                      _label('Category', required: true),
+                      Obx(() {
+                        if (controller.selectedProject.value == null) {
+                          return _disabledField('Select Project first');
+                        }
+                        if (controller.isLoadingCategories.value) {
+                          return _loadingField('Loading Categories...');
+                        }
+                        if (controller.categoryList.isEmpty) {
+                          return _disabledField('No data available');
+                        }
+                        return _dropdownField<ChecklistCategoryModel>(
+                          'Select Category',
+                          controller.categoryList,
+                          controller.selectedCategory,
+                          (c) => c.name ?? '',
+                          onChanged: (c) {
+                            if (c != null) {
+                              controller.onCategorySelected(c);
+                              setState(() {});
+                            }
+                          },
+                        );
+                      }),
+                      const SizedBox(height: 16),
+
+                      // 4. Tower & Floor (Side-by-side)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.add, color: Colors.white, size: 16),
-                          SizedBox(width: 4),
-                          Text(
-                            'Add Item',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Inter',
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _label('Tower'),
+                                Obx(() {
+                                  if (controller.selectedProject.value ==
+                                      null) {
+                                    return _disabledField(
+                                        'Select Project first');
+                                  }
+                                  if (controller.isLoadingTowers.value) {
+                                    return _loadingField('Loading Towers...');
+                                  }
+                                  if (controller.towerList.isEmpty) {
+                                    return _disabledField('No data available');
+                                  }
+                                  return _dropdownField<ManualTowerModel>(
+                                    'Select Tower',
+                                    controller.towerList,
+                                    controller.selectedTower,
+                                    (t) => t.buildingName ?? '',
+                                    onChanged: (t) {
+                                      if (t != null) {
+                                        controller.onTowerSelected(t);
+                                        setState(() {});
+                                      }
+                                    },
+                                  );
+                                }),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _label('Floor'),
+                                Obx(() {
+                                  if (controller.selectedTower.value == null) {
+                                    return _disabledField('Select Tower first');
+                                  }
+                                  if (controller.isLoadingFloors.value) {
+                                    return _loadingField('Loading Floors...');
+                                  }
+                                  if (controller.floorList.isEmpty) {
+                                    return _disabledField('No data available');
+                                  }
+                                  return _dropdownField<ManualFloorModel>(
+                                    'Select Floor',
+                                    controller.floorList,
+                                    controller.selectedFloor,
+                                    (f) => f.name ?? '',
+                                    onChanged: (f) {
+                                      if (f != null) {
+                                        controller.selectedFloor.value = f;
+                                        setState(() {});
+                                      }
+                                    },
+                                  );
+                                }),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
+                ),
 
-              // Items list
-              Obx(() => Column(
-                    children: controller.items.asMap().entries.map((entry) {
-                      final idx = entry.key;
-                      final item = entry.value;
-                      return _observationItemCard(idx, item);
-                    }).toList(),
-                  )),
-
-              // ── Section 3: Assign Observation(s) ─────────────────
-              _card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // ── Section 2: Observation Items ──────────────────────
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _cardHeader(Icons.person_add_alt_1_outlined,
-                        'Assign Observation(s)'),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Select one or more assignees to resolve these observations.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _kSubtitle,
-                        fontFamily: 'Inter',
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    _label(
-                      'Assign to',
-                      required: true,
-                    ),
-                    InkWell(
-                      onTap: () => _showMultiSelectAssigneesSheet(context),
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 48),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: _kBorder,
+                    Row(
+                      children: [
+                        Icon(Icons.list_alt_outlined,
+                            size: 18, color: _kOrange),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Observation Items',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: _kDark,
+                            fontFamily: 'Inter',
                           ),
                         ),
-                        child: Row(
+                      ],
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        controller.addItem();
+                        setState(() {});
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _kDark,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Row(
                           children: [
-                            Expanded(
-                              child: _globalAssignees.isEmpty
-                                  ? Text(
-                                      controller.selectedProject.value == null
-                                          ? "Select project first"
-                                          : "Select assignee(s)",
-                                      style: TextStyle(
-                                        color: Colors.grey.shade400,
-                                        fontSize: 13,
-                                      ),
-                                    )
-                                  : Wrap(
-                                      spacing: 6,
-                                      runSpacing: 6,
-                                      children: _globalAssignees.map((user) {
-                                        final formattedName = _formatUserName(
-                                            user.firstName, user.lastName);
-                                        final displayName =
-                                            formattedName.isNotEmpty
-                                                ? formattedName
-                                                : (user.role ?? 'User');
-                                        return Container(
-                                          padding: const EdgeInsets.only(
-                                              left: 8,
-                                              right: 4,
-                                              top: 4,
-                                              bottom: 4),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFEFF6FF),
-                                            borderRadius:
-                                                BorderRadius.circular(6),
-                                            border: Border.all(
-                                              color: const Color(0xFFBFDBFE),
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                displayName,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Color(0xFF1D4ED8),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 4),
-                                              InkWell(
-                                                onTap: () =>
-                                                    _toggleGlobalAssignee(user),
-                                                child: const Icon(
-                                                  Icons.close,
-                                                  size: 14,
-                                                  color: Color(0xFF1D4ED8),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }).toList(),
-                                    ),
-                            ),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: Color(0xFF64748B),
+                            Icon(Icons.add, color: Colors.white, size: 16),
+                            SizedBox(width: 4),
+                            Text(
+                              'Add Item',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'Inter',
+                              ),
                             ),
                           ],
                         ),
@@ -928,12 +811,133 @@ class _QcObservationState extends State<QcObservation> {
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-        );
-      }),
-    ),
+                const SizedBox(height: 12),
+
+                // Items list
+                Obx(() => Column(
+                      children: controller.items.asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final item = entry.value;
+                        return _observationItemCard(idx, item);
+                      }).toList(),
+                    )),
+
+                // ── Section 3: Assign Observation(s) ─────────────────
+                _card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _cardHeader(Icons.person_add_alt_1_outlined,
+                          'Assign Observation(s)'),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Select one or more assignees to resolve these observations.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _kSubtitle,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _label(
+                        'Assign to',
+                        required: true,
+                      ),
+                      InkWell(
+                        onTap: () => _showMultiSelectAssigneesSheet(context),
+                        child: Container(
+                          width: double.infinity,
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: _kBorder,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _globalAssignees.isEmpty
+                                    ? Text(
+                                        controller.selectedProject.value == null
+                                            ? "Select project first"
+                                            : "Select assignee(s)",
+                                        style: TextStyle(
+                                          color: Colors.grey.shade400,
+                                          fontSize: 13,
+                                        ),
+                                      )
+                                    : Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: _globalAssignees.map((user) {
+                                          final formattedName = _formatUserName(
+                                              user.firstName, user.lastName);
+                                          final displayName =
+                                              formattedName.isNotEmpty
+                                                  ? formattedName
+                                                  : (user.role ?? 'User');
+                                          return Container(
+                                            padding: const EdgeInsets.only(
+                                                left: 8,
+                                                right: 4,
+                                                top: 4,
+                                                bottom: 4),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFEFF6FF),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: const Color(0xFFBFDBFE),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  displayName,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: Color(0xFF1D4ED8),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                InkWell(
+                                                  onTap: () =>
+                                                      _toggleGlobalAssignee(
+                                                          user),
+                                                  child: const Icon(
+                                                    Icons.close,
+                                                    size: 14,
+                                                    color: Color(0xFF1D4ED8),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                              ),
+                              const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: Color(0xFF64748B),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
 
       // ── Bottom submit bar ──────────────────────────────────────────
       bottomNavigationBar: Obx(() {

@@ -25,8 +25,8 @@ class DeliveryScheduleResponse {
         limit: json["limit"] ?? 100,
         offset: json["offset"] ?? 0,
         schedules: (json["schedules"] as List<dynamic>?)
-            ?.map((e) => Schedule.fromJson(e as Map<String, dynamic>))
-            .toList() ??
+                ?.map((e) => Schedule.fromJson(e as Map<String, dynamic>))
+                .toList() ??
             [],
       );
 }
@@ -82,8 +82,8 @@ class Schedule {
 
   factory Schedule.fromJson(Map<String, dynamic> json) {
     final List<Mapping> mappings = (json['mappings'] as List<dynamic>?)
-        ?.map((e) => Mapping.fromJson(e as Map<String, dynamic>))
-        .toList() ??
+            ?.map((e) => Mapping.fromJson(e as Map<String, dynamic>))
+            .toList() ??
         [];
 
     final List<int> flatIds = mappings
@@ -120,8 +120,8 @@ class Schedule {
       createdAt: json["created_at"] ?? '',
       updatedAt: json["updated_at"] ?? '',
       assignees: (json["assignees"] as List<dynamic>?)
-          ?.map((e) => Assignee.fromJson(e as Map<String, dynamic>))
-          .toList() ??
+              ?.map((e) => Assignee.fromJson(e as Map<String, dynamic>))
+              .toList() ??
           [],
       mappings: mappings,
       flatIds: flatIds,
@@ -143,10 +143,10 @@ class Assignee {
   });
 
   factory Assignee.fromJson(Map<String, dynamic> json) => Assignee(
-    userId: json["user_id"] ?? 0,
-    isActive: json["is_active"] ?? true,
-    assignedAt: json["assigned_at"] ?? '',
-  );
+        userId: json["user_id"] ?? 0,
+        isActive: json["is_active"] ?? true,
+        assignedAt: json["assigned_at"] ?? '',
+      );
 }
 
 class Mapping {
@@ -163,11 +163,12 @@ class Mapping {
   });
 
   factory Mapping.fromJson(Map<String, dynamic> json) => Mapping(
-    mapping: MappingDetail.fromJson(json["mapping"] as Map<String, dynamic>? ?? {}),
-    createdBy: json["created_by"] ?? 0,
-    createdAt: json["created_at"] ?? '',
-    updatedAt: json["updated_at"] ?? '',
-  );
+        mapping: MappingDetail.fromJson(
+            json["mapping"] as Map<String, dynamic>? ?? {}),
+        createdBy: json["created_by"] ?? 0,
+        createdAt: json["created_at"] ?? '',
+        updatedAt: json["updated_at"] ?? '',
+      );
 }
 
 class MappingDetail {
@@ -182,13 +183,13 @@ class MappingDetail {
   });
 
   factory MappingDetail.fromJson(Map<String, dynamic> json) => MappingDetail(
-    scope: Scope.fromJson(json["scope"] as Map<String, dynamic>? ?? {}),
-    targets: (json["targets"] as List<dynamic>?)
-        ?.map((e) => Target.fromJson(e as Map<String, dynamic>))
-        .toList() ??
-        [],
-    meta: Meta.fromJson(json["meta"] as Map<String, dynamic>? ?? {}),
-  );
+        scope: Scope.fromJson(json["scope"] as Map<String, dynamic>? ?? {}),
+        targets: (json["targets"] as List<dynamic>?)
+                ?.map((e) => Target.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            [],
+        meta: Meta.fromJson(json["meta"] as Map<String, dynamic>? ?? {}),
+      );
 }
 
 class Scope {
@@ -201,9 +202,9 @@ class Scope {
   });
 
   factory Scope.fromJson(Map<String, dynamic> json) => Scope(
-    buildingId: json["building_id"] ?? 0,
-    levelId: json["level_id"] ?? 0,
-  );
+        buildingId: json["building_id"] ?? 0,
+        levelId: json["level_id"] ?? 0,
+      );
 }
 
 class Target {
@@ -218,10 +219,10 @@ class Target {
   });
 
   factory Target.fromJson(Map<String, dynamic> json) => Target(
-    flatId: json["flat_id"] ?? 0,
-    flatNo: json["flat_no"] ?? '',
-    flatType: json["flat_type"] ?? '',
-  );
+        flatId: json["flat_id"] ?? 0,
+        flatNo: json["flat_no"] ?? '',
+        flatType: json["flat_type"] ?? '',
+      );
 }
 
 class Meta {
@@ -232,6 +233,6 @@ class Meta {
   });
 
   factory Meta.fromJson(Map<String, dynamic> json) => Meta(
-    batch: json["batch"] ?? '',
-  );
+        batch: json["batch"] ?? '',
+      );
 }

@@ -26,7 +26,15 @@ class PersonalDetailsController extends GetxController {
 
   // Dropdown options
   final List<String> genderOptions = ['Male', 'Female', 'Other'];
-  final List<String> tradeOptions = ['Carpenter', 'Electrician', 'Plumber', 'Mason', 'Painter', 'Welder', 'Other'];
+  final List<String> tradeOptions = [
+    'Carpenter',
+    'Electrician',
+    'Plumber',
+    'Mason',
+    'Painter',
+    'Welder',
+    'Other'
+  ];
   final List<String> skillLevelOptions = ['Skilled', 'Unskilled'];
   final List<String> idTypeOptions = ['Aadhaar', 'PAN', 'Driving License'];
 

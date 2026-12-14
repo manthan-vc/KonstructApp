@@ -152,8 +152,8 @@ class SafetyModel {
     contractorName = json['contractor_name'] ??
         json['name_of_contractor'] ??
         reportHeaderMeta?.nameOfContractor;
-    inspectionReportNo = json['inspection_report_no'] ??
-        reportHeaderMeta?.inspectionReportNo;
+    inspectionReportNo =
+        json['inspection_report_no'] ?? reportHeaderMeta?.inspectionReportNo;
     makerName = json['maker_name'];
     createdByName = json['created_by_name'] ?? json['creator_name'];
     userName = json['user_name'];
@@ -261,11 +261,8 @@ class SafetyModel {
     data['created_at'] = createdAt;
     data['is_multi_item'] = isMultiItem;
     data['item_instances'] = itemInstances
-        ?.map((e) => {
-              'id': e.id,
-              'row_index': e.rowIndex,
-              'item_name': e.itemName
-            })
+        ?.map((e) =>
+            {'id': e.id, 'row_index': e.rowIndex, 'item_name': e.itemName})
         .toList();
     return data;
   }

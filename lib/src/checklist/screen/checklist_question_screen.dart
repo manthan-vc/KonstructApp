@@ -23,11 +23,13 @@ class ChecklistQuestionScreen extends StatefulWidget {
   final List<Items> items;
 
   @override
-  State<ChecklistQuestionScreen> createState() => _ChecklistQuestionScreenState();
+  State<ChecklistQuestionScreen> createState() =>
+      _ChecklistQuestionScreenState();
 }
 
 class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
-  final CheckListController checkListController = Get.find<CheckListController>();
+  final CheckListController checkListController =
+      Get.find<CheckListController>();
 
   // Track selected options for each question
   Map<int, Options> selectedOptions = {};
@@ -63,7 +65,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
 
   Future<void> _loadPendingState() async {
     try {
-      final ids = await checkListController.getPendingQuestionIdsForCurrentUnit();
+      final ids =
+          await checkListController.getPendingQuestionIdsForCurrentUnit();
       if (mounted) {
         setState(() {
           pendingQuestionIds = ids;
@@ -136,7 +139,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
           continue;
         }
         // Skip if photo required but not provided
-        if ((q.photoRequired == true) && !(annotatedImages[q.id]?.isNotEmpty == true)) {
+        if ((q.photoRequired == true) &&
+            !(annotatedImages[q.id]?.isNotEmpty == true)) {
           skipped++;
           continue;
         }
@@ -146,7 +150,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         if (!online) {
           // Avoid double enqueue if already pending in Hive (race-safe)
           if (await checkListController.isQuestionSubmissionPending(q.id!)) {
-            setState(() { pendingQuestionIds.add(q.id!); });
+            setState(() {
+              pendingQuestionIds.add(q.id!);
+            });
             skipped++;
             continue;
           }
@@ -155,9 +161,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
             questionId: q.id!,
             role: 'MAKER',
             comment: comment,
-            mediaPaths: (annotatedImages[q.id] ?? [])
-                .map((f) => f.path)
-                .toList(),
+            mediaPaths:
+                (annotatedImages[q.id] ?? []).map((f) => f.path).toList(),
           );
           setState(() {
             pendingQuestionIds.add(q.id!);
@@ -181,11 +186,13 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     }
 
     final failed = totalConsidered - successCount;
-    final msg = 'Submit All: $successCount submitted, $failed failed, $skipped skipped';
+    final msg =
+        'Submit All: $successCount submitted, $failed failed, $skipped skipped';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: TText(msg),
-        backgroundColor: successCount > 0 && failed == 0 ? Colors.green : Colors.orange,
+        backgroundColor:
+            successCount > 0 && failed == 0 ? Colors.green : Colors.orange,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -196,9 +203,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
 
   // Compress image to be under the specified size (default 4 MB)
   Future<File> _compressImageIfNeeded(
-      File file, {
-        int maxBytes = 500 * 1024, // 500 KB
-      }) async {
+    File file, {
+    int maxBytes = 500 * 1024, // 500 KB
+  }) async {
     try {
       final originalSize = await file.length();
       if (originalSize <= maxBytes) return file;
@@ -225,8 +232,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
           );
           if (compressedBytes == null) continue;
 
-          final result = await File(targetPath)
-              .writeAsBytes(compressedBytes, flush: true);
+          final result =
+              await File(targetPath).writeAsBytes(compressedBytes, flush: true);
           final size = await result.length();
 
           // Track the smallest result
@@ -244,7 +251,6 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
       return file;
     }
   }
-
 
   void _fetchUserRole() async {
     String role = await LocalPreference.getRole();
@@ -278,7 +284,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
 
   Color _getOptionColor(Options option, bool isSelected) {
     if (!isSelected) {
-      return ColorConstant.primary.withValues(alpha:0.1);
+      return ColorConstant.primary.withValues(alpha: 0.1);
     }
 
     // Color coding based on option choice
@@ -307,7 +313,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
 
   Color _getOptionBorderColor(Options option, bool isSelected) {
     if (!isSelected) {
-      return ColorConstant.primary.withValues(alpha:0.3);
+      return ColorConstant.primary.withValues(alpha: 0.3);
     }
 
     // Border color based on option choice
@@ -357,7 +363,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
             body: CameraAwesomeBuilder.awesome(
               saveConfig: SaveConfig.photo(), // Only photo capture mode
               onMediaCaptureEvent: (event) {
-                if (event.status == MediaCaptureStatus.success && event.isPicture) {
+                if (event.status == MediaCaptureStatus.success &&
+                    event.isPicture) {
                   event.captureRequest.when(
                     single: (single) {
                       final path = single.file?.path;
@@ -411,7 +418,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     return list.last;
   }
 
-  Future<void> _submitAnswer(int questionId, String text, {File? inspectorPhoto}) async {
+  Future<void> _submitAnswer(int questionId, String text,
+      {File? inspectorPhoto}) async {
     // default single-submit shows loader; can be disabled by wrapper
     bool showLoading = true;
     // detect if this call is being wrapped by bulk submit using an inherited flag
@@ -430,13 +438,14 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         // If already pending, just reflect state and exit
         if (await checkListController.isQuestionSubmissionPending(questionId)) {
           if (showLoading) Get.back();
-          setState(() { pendingQuestionIds.add(questionId); });
+          setState(() {
+            pendingQuestionIds.add(questionId);
+          });
           return;
         }
         final role = (userRole ?? '').toUpperCase();
-        final mediaPaths = (annotatedImages[questionId] ?? [])
-            .map((f) => f.path)
-            .toList();
+        final mediaPaths =
+            (annotatedImages[questionId] ?? []).map((f) => f.path).toList();
         await checkListController.enqueueQuestionSubmission(
           questionId: questionId,
           role: role,
@@ -467,7 +476,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         if (files.length > 1) {
           final compressedList = <File>[];
           for (final f in files) {
-            compressedList.add(await _compressImageIfNeeded(f, maxBytes: 200 * 1024));
+            compressedList
+                .add(await _compressImageIfNeeded(f, maxBytes: 200 * 1024));
           }
           success = await checkListController.markAsDoneMaker(
             questionId,
@@ -498,7 +508,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
           if (files.length > 1) {
             final compressedList = <File>[];
             for (final f in files) {
-              compressedList.add(await _compressImageIfNeeded(f, maxBytes: 200 * 1024));
+              compressedList
+                  .add(await _compressImageIfNeeded(f, maxBytes: 200 * 1024));
             }
             success = await checkListController.submitAnswer(
               questionId,
@@ -587,7 +598,10 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     for (final o in options) {
       final name = (o.name ?? '').toLowerCase();
       final choice = (o.choice ?? '').toLowerCase();
-      if (name == 'yes' || name.contains('yes') || choice == 'p' || choice == 'y') {
+      if (name == 'yes' ||
+          name.contains('yes') ||
+          choice == 'p' ||
+          choice == 'y') {
         return o;
       }
     }
@@ -619,22 +633,23 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: urls.map((u) => GestureDetector(
-
-            onTap: () {
-              Get.to(() => PhotoViewScreen(imageUrl: u)); // u is image URL or file path string
-            },
-
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                u,
-                height: 72,
-                width: 72,
-                fit: BoxFit.cover,
-              ),
-            ),
-          )).toList(),
+          children: urls
+              .map((u) => GestureDetector(
+                    onTap: () {
+                      Get.to(() => PhotoViewScreen(
+                          imageUrl: u)); // u is image URL or file path string
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        u,
+                        height: 72,
+                        width: 72,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ))
+              .toList(),
         ),
         const SizedBox(height: 8),
       ],
@@ -665,7 +680,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     try {
       final online = await checkListController.isOnline();
       for (final q in items) {
-        final option = passAll ? _findYesOption(q.options) : _findNoOption(q.options);
+        final option =
+            passAll ? _findYesOption(q.options) : _findNoOption(q.options);
         if (option == null) {
           skipped++;
           continue;
@@ -676,7 +692,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
           continue;
         }
         // Skip if photo required but not provided
-        if (!passAll && (q.photoRequired == true) && !(annotatedImages[q.id]?.isNotEmpty == true)) {
+        if (!passAll &&
+            (q.photoRequired == true) &&
+            !(annotatedImages[q.id]?.isNotEmpty == true)) {
           skipped++;
           continue;
         }
@@ -690,7 +708,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         if (!online) {
           // Avoid double enqueue if already pending in Hive (race-safe)
           if (await checkListController.isQuestionSubmissionPending(q.id!)) {
-            setState(() { pendingQuestionIds.add(q.id!); });
+            setState(() {
+              pendingQuestionIds.add(q.id!);
+            });
             skipped++;
             continue;
           }
@@ -700,9 +720,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
             role: (userRole ?? '').toUpperCase(),
             optionId: option.id,
             comment: comment,
-            mediaPaths: (annotatedImages[q.id] ?? [])
-                .map((f) => f.path)
-                .toList(),
+            mediaPaths:
+                (annotatedImages[q.id] ?? []).map((f) => f.path).toList(),
           );
           setState(() {
             pendingQuestionIds.add(q.id!);
@@ -727,11 +746,13 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     }
 
     final failed = totalConsidered - successCount;
-    final msg = 'Bulk ${passAll ? 'Pass' : 'Fail'}: $successCount submitted, $failed failed, $skipped skipped';
+    final msg =
+        'Bulk ${passAll ? 'Pass' : 'Fail'}: $successCount submitted, $failed failed, $skipped skipped';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: TText(msg),
-        backgroundColor: successCount > 0 && failed == 0 ? Colors.green : Colors.orange,
+        backgroundColor:
+            successCount > 0 && failed == 0 ? Colors.green : Colors.orange,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -745,7 +766,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
     final isActionable = _isQuestionActionable(question);
     final isPendingOffline = pendingQuestionIds.contains(question.id!);
     final canEdit = isActionable && !isPendingOffline;
-    final isOptionSelected = canEdit && selectedOptions.containsKey(question.id);
+    final isOptionSelected =
+        canEdit && selectedOptions.containsKey(question.id);
     final selectedOption = selectedOptions[question.id];
     final rawStatus = (question.status ?? '').trim();
     final statusColor = _getStatusColor(rawStatus);
@@ -900,8 +922,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                   onTap: () => _selectOption(question.id!, option),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 9),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? _getOptionColor(option, true)
@@ -1010,8 +1032,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                     ),
                   ),
                 ),
-              if (canEdit)
-                const SizedBox(width: 10),
+              if (canEdit) const SizedBox(width: 10),
               // Camera icon
               if (canEdit)
                 InkWell(
@@ -1025,10 +1046,10 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                           : const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: (annotatedImages[question.id]?.isNotEmpty ??
-                                false)
-                            ? ColorConstant.primary.withValues(alpha: 0.35)
-                            : const Color(0xFFE2E8F0),
+                        color:
+                            (annotatedImages[question.id]?.isNotEmpty ?? false)
+                                ? ColorConstant.primary.withValues(alpha: 0.35)
+                                : const Color(0xFFE2E8F0),
                       ),
                     ),
                     child: Row(
@@ -1110,7 +1131,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha:0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.orange),
               ),
@@ -1119,7 +1140,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                 children: [
                   Icon(Icons.sync, color: Colors.orange, size: 16),
                   SizedBox(width: 8),
-                  TText('Pending (will sync online)', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.w600)),
+                  TText('Pending (will sync online)',
+                      style: TextStyle(
+                          color: Colors.orange, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -1129,7 +1152,7 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha:0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -1157,7 +1180,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (int i = 0; i < (annotatedImages[question.id]?.length ?? 0); i++)
+                for (int i = 0;
+                    i < (annotatedImages[question.id]?.length ?? 0);
+                    i++)
                   Stack(
                     children: [
                       ClipRRect(
@@ -1173,7 +1198,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                         right: -8,
                         top: -8,
                         child: IconButton(
-                          icon: const Icon(Icons.cancel, size: 18, color: Colors.red),
+                          icon: const Icon(Icons.cancel,
+                              size: 18, color: Colors.red),
                           onPressed: () {
                             setState(() {
                               try {
@@ -1216,9 +1242,11 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                         const SizedBox(height: 4),
                         GestureDetector(
                             onTap: () {
-                              Get.to(() => PhotoViewScreen(imageUrl: submission.makerMedia));
+                              Get.to(() => PhotoViewScreen(
+                                  imageUrl: submission.makerMedia));
                             },
-                            child: Image.network(submission.makerMedia, height: 100, fit: BoxFit.cover)),
+                            child: Image.network(submission.makerMedia,
+                                height: 100, fit: BoxFit.cover)),
                         const SizedBox(height: 8),
                       ],
                       if (submission.reviewerPhoto != null) ...[
@@ -1226,9 +1254,11 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                         const SizedBox(height: 4),
                         GestureDetector(
                             onTap: () {
-                              Get.to(() => PhotoViewScreen(imageUrl: submission.reviewerPhoto));
+                              Get.to(() => PhotoViewScreen(
+                                  imageUrl: submission.reviewerPhoto));
                             },
-                            child: Image.network(submission.reviewerPhoto, height: 100, fit: BoxFit.cover)),
+                            child: Image.network(submission.reviewerPhoto,
+                                height: 100, fit: BoxFit.cover)),
                         const SizedBox(height: 8),
                       ],
                       if (submission.inspectorPhoto != null) ...[
@@ -1236,29 +1266,45 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                         const SizedBox(height: 4),
                         GestureDetector(
                             onTap: () {
-                              Get.to(() => PhotoViewScreen(imageUrl: submission.inspectorPhoto));
+                              Get.to(() => PhotoViewScreen(
+                                  imageUrl: submission.inspectorPhoto));
                             },
-                            child: Image.network(submission.inspectorPhoto, height: 100, fit: BoxFit.cover)),
+                            child: Image.network(submission.inspectorPhoto,
+                                height: 100, fit: BoxFit.cover)),
                         const SizedBox(height: 8),
                       ],
-                      if (submission.sendMakerMediaMulti != null && submission.sendMakerMediaMulti!.isNotEmpty)
-                        _buildMediaGrid('Maker Photos:', submission.sendMakerMediaMulti!),
-                      if (submission.sendSupervisorMediaMulti != null && submission.sendSupervisorMediaMulti!.isNotEmpty)
-                        _buildMediaGrid('Supervisor Photos:', submission.sendSupervisorMediaMulti!),
-                      if (submission.sendCheckerMediaMulti != null && submission.sendCheckerMediaMulti!.isNotEmpty)
-                        _buildMediaGrid('Checker Photos:', submission.sendCheckerMediaMulti!),
-                      _buildSubmissionRow('Attempts:', submission.attempts?.toString()),
+                      if (submission.sendMakerMediaMulti != null &&
+                          submission.sendMakerMediaMulti!.isNotEmpty)
+                        _buildMediaGrid(
+                            'Maker Photos:', submission.sendMakerMediaMulti!),
+                      if (submission.sendSupervisorMediaMulti != null &&
+                          submission.sendSupervisorMediaMulti!.isNotEmpty)
+                        _buildMediaGrid('Supervisor Photos:',
+                            submission.sendSupervisorMediaMulti!),
+                      if (submission.sendCheckerMediaMulti != null &&
+                          submission.sendCheckerMediaMulti!.isNotEmpty)
+                        _buildMediaGrid('Checker Photos:',
+                            submission.sendCheckerMediaMulti!),
+                      _buildSubmissionRow(
+                          'Attempts:', submission.attempts?.toString()),
                       _buildSubmissionRow('Status:', submission.status),
-                      if (submission.makerRemarks != null && submission.makerRemarks!.isNotEmpty)
-                        _buildSubmissionRow('Maker Remarks:', submission.makerRemarks),
-                      if (submission.supervisorRemarks != null && submission.supervisorRemarks!.isNotEmpty)
-                        _buildSubmissionRow('Supervisor Remarks:', submission.supervisorRemarks),
-                      if (submission.checkerRemarks != null && submission.checkerRemarks!.isNotEmpty)
-                        _buildSubmissionRow('Checker Remarks:', submission.checkerRemarks),
+                      if (submission.makerRemarks != null &&
+                          submission.makerRemarks!.isNotEmpty)
+                        _buildSubmissionRow(
+                            'Maker Remarks:', submission.makerRemarks),
+                      if (submission.supervisorRemarks != null &&
+                          submission.supervisorRemarks!.isNotEmpty)
+                        _buildSubmissionRow('Supervisor Remarks:',
+                            submission.supervisorRemarks),
+                      if (submission.checkerRemarks != null &&
+                          submission.checkerRemarks!.isNotEmpty)
+                        _buildSubmissionRow(
+                            'Checker Remarks:', submission.checkerRemarks),
                       if (submission.remarks != null)
                         _buildSubmissionRow('Remarks:', submission.remarks),
                       if (submission.createdAt != null)
-                        _buildSubmissionRow('Submitted At:', _formatDate(submission.createdAt!)),
+                        _buildSubmissionRow('Submitted At:',
+                            _formatDate(submission.createdAt!)),
                     ],
                   ),
                 );
@@ -1274,7 +1320,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
               child: ElevatedButton(
                 onPressed: () {
                   // Validation: comment required
-                  final comment = (commentControllers[question.id]?.text ?? '').trim();
+                  final comment =
+                      (commentControllers[question.id]?.text ?? '').trim();
                   // if (comment.isEmpty) {
                   //   ScaffoldMessenger.of(context).showSnackBar(
                   //     const SnackBar(
@@ -1286,7 +1333,8 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
                   // }
 
                   // Photo validation logic
-                  if (question.photoRequired == true && !(annotatedImages[question.id]?.isNotEmpty == true)) {
+                  if (question.photoRequired == true &&
+                      !(annotatedImages[question.id]?.isNotEmpty == true)) {
                     if (userRole == 'MAKER') {
                       // For MAKER: always require photo if photoRequired is true
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -1345,9 +1393,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
   }
 
   TextStyle _subLabelStyle() => const TextStyle(
-    fontWeight: FontWeight.w600,
-    fontSize: 13,
-  );
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+      );
 
   Widget _buildSubmissionRow(String label, String? value) {
     if (value == null || value.isEmpty) return const SizedBox();
@@ -1356,7 +1404,9 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TText('$label ', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+          TText('$label ',
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           Expanded(
             child: TText(value, style: const TextStyle(fontSize: 13)),
           ),
@@ -1388,169 +1438,176 @@ class _ChecklistQuestionScreenState extends State<ChecklistQuestionScreen> {
         return false; // prevent default pop since we handled it
       },
       child: Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
-      appBar: CustomAppBar(title: "Questions"),
-      body: visibleItems.isEmpty
-          ? SafeArea(
-            child: Center(
+        backgroundColor: const Color(0xFFF5F7FB),
+        appBar: CustomAppBar(title: "Questions"),
+        body: visibleItems.isEmpty
+            ? SafeArea(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: ColorConstant.primary.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.question_answer,
+                          size: 48,
+                          color: ColorConstant.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const TText(
+                        'No Questions Available',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TText(
+                        'No questions found for this checklist.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: ColorConstant.grey,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : SafeArea(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: ColorConstant.primary.withValues(alpha:0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.question_answer,
-                        size: 48,
-                        color: ColorConstant.primary,
+                      color: ColorConstant.white,
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 3.5,
+                                height: 15,
+                                decoration: BoxDecoration(
+                                  color: ColorConstant.primary,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TText(
+                                '${visibleItems.length} Questions',
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (visibleItems.any(_isQuestionActionable)) ...[
+                            const SizedBox(height: 10),
+                            if (userRole != 'MAKER')
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () =>
+                                          _bulkSubmit(passAll: true),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xFF16A34A),
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 11),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                          Icons.check_circle_rounded,
+                                          size: 18),
+                                      label: const TText(
+                                        'Pass All',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () =>
+                                          _bulkSubmit(passAll: false),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xFFDC2626),
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 11),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      icon: const Icon(Icons.cancel_rounded,
+                                          size: 18),
+                                      label: const TText(
+                                        'Fail All',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: _bulkSubmitMaker,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: ColorConstant.primary,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.publish_rounded,
+                                      size: 18),
+                                  label: const TText(
+                                    'Done All',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const TText(
-                      'No Questions Available',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TText(
-                      'No questions found for this checklist.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: ColorConstant.grey,
-                        fontSize: 14,
+                    const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        itemCount: visibleItems.length,
+                        itemBuilder: (context, index) =>
+                            _buildQuestionCard(visibleItems[index], index),
                       ),
                     ),
                   ],
                 ),
               ),
-          )
-          : SafeArea(
-            child: Column(
-                children: [
-                  Container(
-                    color: ColorConstant.white,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 3.5,
-                              height: 15,
-                              decoration: BoxDecoration(
-                                color: ColorConstant.primary,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            TText(
-                              '${visibleItems.length} Questions',
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (visibleItems.any(_isQuestionActionable)) ...[
-                          const SizedBox(height: 10),
-                          if (userRole != 'MAKER')
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    onPressed: () => _bulkSubmit(passAll: true),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF16A34A),
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 11),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    icon: const Icon(Icons.check_circle_rounded,
-                                        size: 18),
-                                    label: const TText(
-                                      'Pass All',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w700),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    onPressed: () =>
-                                        _bulkSubmit(passAll: false),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFFDC2626),
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 11),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    icon: const Icon(Icons.cancel_rounded,
-                                        size: 18),
-                                    label: const TText(
-                                      'Fail All',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w700),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: _bulkSubmitMaker,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: ColorConstant.primary,
-                                  foregroundColor: Colors.white,
-                                  elevation: 0,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                icon:
-                                    const Icon(Icons.publish_rounded, size: 18),
-                                label: const TText(
-                                  'Done All',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1, color: Color(0xFFE2E8F0)),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      itemCount: visibleItems.length,
-                      itemBuilder: (context, index) =>
-                          _buildQuestionCard(visibleItems[index], index),
-                    ),
-                  ),
-                ],
-              ),
-          ),
       ),
     );
   }

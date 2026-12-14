@@ -6,7 +6,8 @@ import 'package:konstruct/src/security/securityBottomBar/controllers/security_bo
 class SecurityBottomNavigationScreen extends StatelessWidget {
   SecurityBottomNavigationScreen({super.key});
 
-  final securityBottomNavigationController = Get.put(SecurityBottomNavigationController());
+  final securityBottomNavigationController =
+      Get.put(SecurityBottomNavigationController());
 
   @override
   Widget build(BuildContext context) {

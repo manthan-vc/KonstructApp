@@ -45,8 +45,11 @@ class _MarkImageScreenState extends State<MarkImageScreen> {
 
       final tempDir = await getTemporaryDirectory();
       final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-      final String extension = widget.imageFile.path.split('.').last.toLowerCase();
-      final String ext = ['jpg', 'jpeg', 'png', 'webp'].contains(extension) ? extension : 'png';
+      final String extension =
+          widget.imageFile.path.split('.').last.toLowerCase();
+      final String ext = ['jpg', 'jpeg', 'png', 'webp'].contains(extension)
+          ? extension
+          : 'png';
       final String newFilePath = '${tempDir.path}/marked_$timestamp.$ext';
 
       final File savedFile = File(newFilePath);
@@ -155,14 +158,17 @@ class _MarkImageScreenState extends State<MarkImageScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       OutlinedButton(
-                        onPressed: _isSaving ? null : () => Navigator.of(context).pop(null),
+                        onPressed: _isSaving
+                            ? null
+                            : () => Navigator.of(context).pop(null),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF475569),
                           side: const BorderSide(color: Color(0xFFCBD5E1)),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
                         ),
                         child: const Text(
                           "Cancel",
@@ -190,13 +196,15 @@ class _MarkImageScreenState extends State<MarkImageScreen> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFF97316), // Orange theme as in screenshot
+                          backgroundColor: const Color(
+                              0xFFF97316), // Orange theme as in screenshot
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
                         ),
                       ),
                     ],

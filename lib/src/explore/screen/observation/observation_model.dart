@@ -96,5 +96,6 @@ class LocationObservationCount {
     required this.reopenedCount,
   });
 
-  int get totalCount => pendingCount + completedCount + verifiedCount + reopenedCount;
+  int get totalCount =>
+      pendingCount + completedCount + verifiedCount + reopenedCount;
 }

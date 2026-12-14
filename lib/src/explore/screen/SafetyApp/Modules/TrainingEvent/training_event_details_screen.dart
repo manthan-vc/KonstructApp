@@ -15,7 +15,8 @@ class TrainingEventDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TrainingEventController controller = Get.find<TrainingEventController>();
+    final TrainingEventController controller =
+        Get.find<TrainingEventController>();
     final padding = MediaQuery.of(context).size.width * 0.04;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -74,9 +75,12 @@ class TrainingEventDetailsScreen extends StatelessWidget {
                       SizedBox(height: 8),
                       // Status Badge
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: controller.getStatusColor(event.status).withValues(alpha:0.9),
+                          color: controller
+                              .getStatusColor(event.status)
+                              .withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: TText(
@@ -96,7 +100,7 @@ class TrainingEventDetailsScreen extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: "Inter",
                           fontSize: 14,
-                          color: Colors.white.withValues(alpha:0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -118,10 +122,11 @@ class TrainingEventDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -160,10 +165,11 @@ class TrainingEventDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -290,7 +296,7 @@ class TrainingEventDetailsScreen extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
+            color: ColorConstant.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(

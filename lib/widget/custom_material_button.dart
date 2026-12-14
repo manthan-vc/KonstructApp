@@ -21,18 +21,18 @@ class CustomMaterialButton extends StatelessWidget {
       padding: const EdgeInsets.all(15.0),
       child: MaterialButton(
         shape: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.0),
-          borderSide: BorderSide(
-            color: Colors.transparent
-          )
-        ),
+            borderRadius: BorderRadius.circular(10.0),
+            borderSide: BorderSide(color: Colors.transparent)),
         height: 50.0,
         minWidth: double.infinity,
         color: buttonColor ?? ColorConstant.primary,
         onPressed: onPressed,
-        child: TText(title,style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: ColorConstant.white,
-        ),),
+        child: TText(
+          title,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: ColorConstant.white,
+              ),
+        ),
       ),
     );
   }

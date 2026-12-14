@@ -25,28 +25,28 @@ class ManualQuestionModel {
 
   ManualQuestionModel(
       {this.id,
-        this.template,
-        this.templateName,
-        this.projectId,
-        this.projectName,
-        this.phaseId,
-        this.phaseName,
-        this.stageId,
-        this.stageName,
-        this.towerId,
-        this.towerName,
-        this.floorId,
-        this.floorName,
-        this.unitId,
-        this.unitName,
-        this.locationText,
-        this.status,
-        this.completedById,
-        this.createdById,
-        this.completedAt,
-        this.remarks,
-        this.createdAt,
-        this.questionThreads});
+      this.template,
+      this.templateName,
+      this.projectId,
+      this.projectName,
+      this.phaseId,
+      this.phaseName,
+      this.stageId,
+      this.stageName,
+      this.towerId,
+      this.towerName,
+      this.floorId,
+      this.floorName,
+      this.unitId,
+      this.unitName,
+      this.locationText,
+      this.status,
+      this.completedById,
+      this.createdById,
+      this.completedAt,
+      this.remarks,
+      this.createdAt,
+      this.questionThreads});
 
   ManualQuestionModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -126,22 +126,21 @@ class QuestionThreads {
 
   QuestionThreads(
       {this.id,
-        this.question,
-        this.isCompleted,
-        this.completedById,
-        this.completedAt,
-        this.latestAction,
-        this.latestActionById,
-        this.latestActionAt,
-        this.routings,
-        this.currentAssignees,
-        this.responses});
+      this.question,
+      this.isCompleted,
+      this.completedById,
+      this.completedAt,
+      this.latestAction,
+      this.latestActionById,
+      this.latestActionAt,
+      this.routings,
+      this.currentAssignees,
+      this.responses});
 
   QuestionThreads.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    question = json['question'] != null
-        ? Question.fromJson(json['question'])
-        : null;
+    question =
+        json['question'] != null ? Question.fromJson(json['question']) : null;
     isCompleted = json['is_completed'];
     completedById = json['completed_by_id'];
     completedAt = json['completed_at'];
@@ -204,11 +203,11 @@ class Question {
 
   Question(
       {this.id,
-        this.title,
-        this.photoRequired,
-        this.sequence,
-        this.section,
-        this.options});
+      this.title,
+      this.photoRequired,
+      this.sequence,
+      this.section,
+      this.options});
 
   Question.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -216,7 +215,7 @@ class Question {
     photoRequired = json['photo_required'];
     sequence = json['sequence'];
     section =
-    json['section'] != null ? Section.fromJson(json['section']) : null;
+        json['section'] != null ? Section.fromJson(json['section']) : null;
     if (json['options'] != null) {
       options = <Options>[];
       json['options'].forEach((v) {
@@ -300,19 +299,19 @@ class Routings {
 
   Routings(
       {this.id,
-        this.fromUserId,
-        this.fromUserName,
-        this.fromRole,
-        this.assignedUsers,
-        this.actionById,
-        this.action,
-        this.respondedById,
-        this.respondedByName,
-        this.status,
-        this.isActive,
-        this.remarks,
-        this.actedAt,
-        this.createdAt});
+      this.fromUserId,
+      this.fromUserName,
+      this.fromRole,
+      this.assignedUsers,
+      this.actionById,
+      this.action,
+      this.respondedById,
+      this.respondedByName,
+      this.status,
+      this.isActive,
+      this.remarks,
+      this.actedAt,
+      this.createdAt});
 
   Routings.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -343,8 +342,7 @@ class Routings {
     data['from_user_name'] = fromUserName;
     data['from_role'] = fromRole;
     if (assignedUsers != null) {
-      data['assigned_users'] =
-          assignedUsers!.map((v) => v.toJson()).toList();
+      data['assigned_users'] = assignedUsers!.map((v) => v.toJson()).toList();
     }
     data['action_by_id'] = actionById;
     data['action'] = action;
@@ -398,12 +396,12 @@ class CurrentAssignees {
 
   CurrentAssignees(
       {this.routingId,
-        this.userId,
-        this.name,
-        this.role,
-        this.status,
-        this.action,
-        this.assignedAt});
+      this.userId,
+      this.name,
+      this.role,
+      this.status,
+      this.action,
+      this.assignedAt});
 
   CurrentAssignees.fromJson(Map<String, dynamic> json) {
     routingId = json['routing_id'];
@@ -438,11 +436,11 @@ class Responses {
 
   Responses(
       {this.id,
-        this.submittedById,
-        this.selectedOption,
-        this.remarks,
-        this.images,
-        this.createdAt});
+      this.submittedById,
+      this.selectedOption,
+      this.remarks,
+      this.images,
+      this.createdAt});
 
   Responses.fromJson(Map<String, dynamic> json) {
     id = json['id'];

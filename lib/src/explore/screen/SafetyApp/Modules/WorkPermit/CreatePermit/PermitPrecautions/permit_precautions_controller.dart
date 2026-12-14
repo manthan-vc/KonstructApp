@@ -235,7 +235,7 @@ class PermitPrecautionsController extends GetxController {
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: Get.theme.primaryColor.withValues(alpha:0.1),
+              color: Get.theme.primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(

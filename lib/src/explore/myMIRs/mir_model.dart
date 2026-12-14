@@ -157,8 +157,12 @@ class MirModel {
 
   factory MirModel.fromJson(Map<String, dynamic> json) {
     return MirModel(
-      id: json['id'] is num ? (json['id'] as num).toInt() : (int.tryParse(json['id']?.toString() ?? '') ?? 0),
-      projectId: json['project_id'] is num ? (json['project_id'] as num).toInt() : (int.tryParse(json['project_id']?.toString() ?? '') ?? 0),
+      id: json['id'] is num
+          ? (json['id'] as num).toInt()
+          : (int.tryParse(json['id']?.toString() ?? '') ?? 0),
+      projectId: json['project_id'] is num
+          ? (json['project_id'] as num).toInt()
+          : (int.tryParse(json['project_id']?.toString() ?? '') ?? 0),
       projectName: json['project_name']?.toString() ?? '',
       createdAt: json['created_at']?.toString() ?? '',
       updatedAt: json['updated_at']?.toString() ?? '',
@@ -170,9 +174,13 @@ class MirModel {
       reportTitle: json['report_title']?.toString() ?? '',
       companyName: json['company_name']?.toString() ?? '',
       sourceType: json['source_type']?.toString() ?? '',
-      createdBy: json['created_by'] is num ? (json['created_by'] as num).toInt() : (int.tryParse(json['created_by']?.toString() ?? '') ?? 0),
+      createdBy: json['created_by'] is num
+          ? (json['created_by'] as num).toInt()
+          : (int.tryParse(json['created_by']?.toString() ?? '') ?? 0),
       createdByName: json['created_by_name']?.toString() ?? '',
-      currentAssignee: json['current_assignee'] is num ? (json['current_assignee'] as num).toInt() : int.tryParse(json['current_assignee']?.toString() ?? ''),
+      currentAssignee: json['current_assignee'] is num
+          ? (json['current_assignee'] as num).toInt()
+          : int.tryParse(json['current_assignee']?.toString() ?? ''),
       currentAssigneeName: json['current_assignee_name']?.toString(),
       status: json['status']?.toString() ?? '',
       manufacturerName: json['manufacturer_name']?.toString() ?? '',
@@ -208,8 +216,10 @@ class MirModel {
       inspectionMaxLimitTxt: json['inspection_max_limit_txt']?.toString(),
       inspectionActualValue: json['inspection_actual_value']?.toString(),
       inspectionActualValueTxt: json['inspection_actual_value_txt']?.toString(),
-      inspectionDocReference: json['inspection_doc_reference']?.toString() ?? '',
-      processCompatibilityTest: json['process_compatibility_test']?.toString() ?? '',
+      inspectionDocReference:
+          json['inspection_doc_reference']?.toString() ?? '',
+      processCompatibilityTest:
+          json['process_compatibility_test']?.toString() ?? '',
       otherRequiredTests: json['other_required_tests']?.toString() ?? '',
       storeTeamName: json['store_team_name']?.toString() ?? '',
       storeTeamSign: json['store_team_sign']?.toString(),
@@ -220,18 +230,23 @@ class MirModel {
       projectInchargeName: json['project_incharge_name']?.toString() ?? '',
       projectInchargeSign: json['project_incharge_sign']?.toString(),
       projectInchargeSignDate: json['project_incharge_sign_date']?.toString(),
-      extraData: (json['extra_data'] is Map<String, dynamic>) ? json['extra_data'] : {},
+      extraData: (json['extra_data'] is Map<String, dynamic>)
+          ? json['extra_data']
+          : {},
       materialImages: (json['material_images'] as List?)
-          ?.map((image) => MaterialImage.fromJson(image as Map<String, dynamic>))
-          .toList() ??
+              ?.map((image) =>
+                  MaterialImage.fromJson(image as Map<String, dynamic>))
+              .toList() ??
           [],
       attachments: (json['attachments'] as List?)
-          ?.map((attachment) => Attachment.fromJson(attachment as Map<String, dynamic>))
-          .toList() ??
+              ?.map((attachment) =>
+                  Attachment.fromJson(attachment as Map<String, dynamic>))
+              .toList() ??
           [],
       actions: (json['actions'] as List?)
-          ?.map((action) => MirAction.fromJson(action as Map<String, dynamic>))
-          .toList() ??
+              ?.map((action) =>
+                  MirAction.fromJson(action as Map<String, dynamic>))
+              .toList() ??
           [],
     );
   }
@@ -302,7 +317,8 @@ class MirModel {
       'project_incharge_sign_date': projectInchargeSignDate,
       'extra_data': extraData,
       'material_images': materialImages.map((image) => image.toJson()).toList(),
-      'attachments': attachments.map((attachment) => attachment.toJson()).toList(),
+      'attachments':
+          attachments.map((attachment) => attachment.toJson()).toList(),
       'actions': actions.map((action) => action.toJson()).toList(),
     };
   }

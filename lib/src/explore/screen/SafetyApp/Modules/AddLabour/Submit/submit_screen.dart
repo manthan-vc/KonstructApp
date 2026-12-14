@@ -20,7 +20,7 @@ class SubmitScreen extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            ColorConstant.primary.withValues(alpha:0.1),
+            ColorConstant.primary.withValues(alpha: 0.1),
             ColorConstant.white,
           ],
         ),
@@ -71,7 +71,7 @@ class SubmitScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -82,7 +82,7 @@ class SubmitScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: ColorConstant.primary.withValues(alpha:0.1),
+              color: ColorConstant.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -153,36 +153,36 @@ class SubmitScreen extends StatelessWidget {
             )
           else
             ...controller.safetyEquipment.map((equipment) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: Colors.green,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TText(
-                      equipment,
-                      style: const TextStyle(
-                        fontFamily: "Inter",
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TText(
+                          equipment,
+                          style: const TextStyle(
+                            fontFamily: "Inter",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 16,
+                      ),
+                    ],
                   ),
-                  Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                    size: 16,
-                  ),
-                ],
-              ),
-            )),
+                )),
         ],
       ),
     );
@@ -207,36 +207,36 @@ class SubmitScreen extends StatelessWidget {
             )
           else
             ...controller.inductionGiven.map((induction) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: Colors.green,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TText(
-                      induction,
-                      style: const TextStyle(
-                        fontFamily: "Inter",
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TText(
+                          induction,
+                          style: const TextStyle(
+                            fontFamily: "Inter",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 16,
+                      ),
+                    ],
                   ),
-                  Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                    size: 16,
-                  ),
-                ],
-              ),
-            )),
+                )),
         ],
       ),
     );
@@ -283,17 +283,17 @@ class SubmitScreen extends StatelessWidget {
                   ),
                   child: controller.profileImage != null
                       ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      controller.profileImage,
-                      fit: BoxFit.cover,
-                    ),
-                  )
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.file(
+                            controller.profileImage,
+                            fit: BoxFit.cover,
+                          ),
+                        )
                       : Icon(
-                    Icons.person,
-                    size: 40,
-                    color: Colors.grey.shade400,
-                  ),
+                          Icons.person,
+                          size: 40,
+                          color: Colors.grey.shade400,
+                        ),
                 ),
               ],
             ),
@@ -322,17 +322,17 @@ class SubmitScreen extends StatelessWidget {
                   ),
                   child: controller.idDocumentImage != null
                       ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      controller.idDocumentImage,
-                      fit: BoxFit.cover,
-                    ),
-                  )
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.file(
+                            controller.idDocumentImage,
+                            fit: BoxFit.cover,
+                          ),
+                        )
                       : Icon(
-                    Icons.description,
-                    size: 40,
-                    color: Colors.grey.shade400,
-                  ),
+                          Icons.description,
+                          size: 40,
+                          color: Colors.grey.shade400,
+                        ),
                 ),
               ],
             ),
@@ -361,17 +361,17 @@ class SubmitScreen extends StatelessWidget {
                   ),
                   child: controller.signatureBytes != null
                       ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.memory(
-                      controller.signatureBytes!,
-                      fit: BoxFit.contain,
-                    ),
-                  )
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.memory(
+                            controller.signatureBytes!,
+                            fit: BoxFit.contain,
+                          ),
+                        )
                       : Icon(
-                    Icons.edit,
-                    size: 40,
-                    color: Colors.grey.shade400,
-                  ),
+                          Icons.edit,
+                          size: 40,
+                          color: Colors.grey.shade400,
+                        ),
                 ),
               ],
             ),
@@ -383,89 +383,90 @@ class SubmitScreen extends StatelessWidget {
 
   Widget _buildSubmitButton(SubmitController controller) {
     return Obx(() => Container(
-      width: double.infinity,
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(25),
-        boxShadow: [
-          BoxShadow(
-            color: controller.canSubmit
-                ? ColorConstant.primary.withValues(alpha:0.3)
-                : Colors.grey.withValues(alpha:0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: controller.canSubmit && !controller.isSubmitting.value
-            ? controller.submitForm
-            : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: controller.canSubmit
-              ? ColorConstant.primary
-              : Colors.grey.shade400,
-          shape: RoundedRectangleBorder(
+          width: double.infinity,
+          height: 50,
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(25),
+            boxShadow: [
+              BoxShadow(
+                color: controller.canSubmit
+                    ? ColorConstant.primary.withValues(alpha: 0.3)
+                    : Colors.grey.withValues(alpha: 0.2),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          elevation: 0,
-        ),
-        child: controller.isSubmitting.value
-            ? Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+          child: ElevatedButton(
+            onPressed: controller.canSubmit && !controller.isSubmitting.value
+                ? controller.submitForm
+                : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: controller.canSubmit
+                  ? ColorConstant.primary
+                  : Colors.grey.shade400,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(25),
               ),
+              elevation: 0,
             ),
-            const SizedBox(width: 12),
-            const TText(
-              "Submitting...",
-              style: TextStyle(
-                color: Colors.white,
-                fontFamily: "Inter",
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        )
-            : controller.isSubmitComplete.value
-            ? Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.check_circle,
-              color: Colors.white,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            const TText(
-              "Submitted Successfully!",
-              style: TextStyle(
-                color: Colors.white,
-                fontFamily: "Inter",
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        )
-            : const TText(
-          "Submit Application",
-          style: TextStyle(
-            color: Colors.white,
-            fontFamily: "Inter",
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+            child: controller.isSubmitting.value
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const TText(
+                        "Submitting...",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: "Inter",
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  )
+                : controller.isSubmitComplete.value
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.check_circle,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          const TText(
+                            "Submitted Successfully!",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: "Inter",
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      )
+                    : const TText(
+                        "Submit Application",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: "Inter",
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
           ),
-        ),
-      ),
-    ));
+        ));
   }
 
   Widget _buildSection({
@@ -480,7 +481,7 @@ class SubmitScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),

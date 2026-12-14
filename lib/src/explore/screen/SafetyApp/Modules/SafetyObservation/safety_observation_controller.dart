@@ -99,30 +99,43 @@ class SafetyObservationController extends GetxController {
     if (selectedFilter.value != 'All') {
       switch (selectedFilter.value) {
         case 'Assignor':
-        // Filter observations assigned by current user
-          filtered = filtered.where((obs) =>
-          // Add your logic here to filter by current user as assignor
-          obs.id.contains('SOMY99808') || obs.id.contains('SOMY99810') || obs.id.contains('SOMY99812')
-          ).toList();
+          // Filter observations assigned by current user
+          filtered = filtered
+              .where((obs) =>
+                  // Add your logic here to filter by current user as assignor
+                  obs.id.contains('SOMY99808') ||
+                  obs.id.contains('SOMY99810') ||
+                  obs.id.contains('SOMY99812'))
+              .toList();
           break;
         case 'Assignee':
-        // Filter observations assigned to current user
-          filtered = filtered.where((obs) =>
-          // Add your logic here to filter observations assigned to current user
-          obs.id.contains('SOMY99809') || obs.id.contains('SOMY99811') || obs.id.contains('SOMY99813')
-          ).toList();
+          // Filter observations assigned to current user
+          filtered = filtered
+              .where((obs) =>
+                  // Add your logic here to filter observations assigned to current user
+                  obs.id.contains('SOMY99809') ||
+                  obs.id.contains('SOMY99811') ||
+                  obs.id.contains('SOMY99813'))
+              .toList();
           break;
       }
     }
 
     // Apply search filter
     if (searchQuery.value.isNotEmpty) {
-      filtered = filtered.where((obs) =>
-      obs.id.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          obs.title.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          obs.status.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          obs.priority.toLowerCase().contains(searchQuery.value.toLowerCase())
-      ).toList();
+      filtered = filtered
+          .where((obs) =>
+              obs.id.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
+              obs.title
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              obs.status
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              obs.priority
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()))
+          .toList();
     }
 
     filteredObservations.value = filtered;
@@ -133,11 +146,10 @@ class SafetyObservationController extends GetxController {
   }
 
   void onObservationSelected(SafetyObservationModel observation) {
-    Get.to(
-          () => SafetyObservationDetailsScreen(observation: observation),
+    Get.to(() => SafetyObservationDetailsScreen(observation: observation),
         transition: Transition.cupertino
-      // duration: Duration(milliseconds: 300),
-    );
+        // duration: Duration(milliseconds: 300),
+        );
   }
 
   Color getPriorityColor(String priority) {
@@ -168,8 +180,13 @@ class SafetyObservationController extends GetxController {
 
   List<String> get filterOptions => ['All', 'Assignor', 'Assignee'];
 
-  int get openCount => observations.where((obs) => obs.status.toLowerCase() == 'open').length;
-  int get closedCount => observations.where((obs) => obs.status.toLowerCase() == 'closed').length;
-  int get inProgressCount => observations.where((obs) => obs.status.toLowerCase() == 'in progress').length;
-  int get highPriorityCount => observations.where((obs) => obs.priority.toLowerCase() == 'high').length;
+  int get openCount =>
+      observations.where((obs) => obs.status.toLowerCase() == 'open').length;
+  int get closedCount =>
+      observations.where((obs) => obs.status.toLowerCase() == 'closed').length;
+  int get inProgressCount => observations
+      .where((obs) => obs.status.toLowerCase() == 'in progress')
+      .length;
+  int get highPriorityCount =>
+      observations.where((obs) => obs.priority.toLowerCase() == 'high').length;
 }

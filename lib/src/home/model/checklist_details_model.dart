@@ -12,7 +12,8 @@ class ChecklistDetailsModel {
   factory ChecklistDetailsModel.fromJson(Map<String, dynamic> json) {
     return ChecklistDetailsModel(
       meta: json['meta'] != null ? Meta.fromJson(json['meta']) : null,
-      summary: json['summary'] != null ? Summary.fromJson(json['summary']) : null,
+      summary:
+          json['summary'] != null ? Summary.fromJson(json['summary']) : null,
       tree: json['tree'] != null
           ? List<Tower>.from(json['tree'].map((x) => Tower.fromJson(x)))
           : null,
@@ -63,14 +64,13 @@ class Meta {
       projectIds: json['project_ids'] != null
           ? List<int>.from(json['project_ids'])
           : null,
-      stageIds: json['stage_ids'] != null
-          ? List<int>.from(json['stage_ids'])
-          : null,
+      stageIds:
+          json['stage_ids'] != null ? List<int>.from(json['stage_ids']) : null,
       buildingIds: json['building_ids'] != null
           ? List<int>.from(json['building_ids'])
           : null,
       unitIds:
-      json['unit_ids'] != null ? List<int>.from(json['unit_ids']) : null,
+          json['unit_ids'] != null ? List<int>.from(json['unit_ids']) : null,
       checklistIds: json['checklist_ids'] != null
           ? List<int>.from(json['checklist_ids'])
           : null,

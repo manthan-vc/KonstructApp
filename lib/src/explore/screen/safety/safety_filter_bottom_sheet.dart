@@ -67,9 +67,8 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
   // ─── Date Picker ──────────────────────────────────────────────
   Future<void> _pickDate({required bool isFrom}) async {
     final now = DateTime.now();
-    final initialDate = isFrom
-        ? (_tempFilter.fromDate ?? now)
-        : (_tempFilter.toDate ?? now);
+    final initialDate =
+        isFrom ? (_tempFilter.fromDate ?? now) : (_tempFilter.toDate ?? now);
 
     final picked = await showDatePicker(
       context: context,
@@ -143,8 +142,7 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
 
           // ── Header ──────────────────────────────────────────
           Padding(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Row(
               children: [
                 const Icon(
@@ -164,8 +162,8 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
                 if (_activeCount > 0) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: const Color(0xff3D5AFE),
                       borderRadius: BorderRadius.circular(100),
@@ -222,8 +220,7 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
           // ── Scrollable filter body ───────────────────────────
           Flexible(
             child: SingleChildScrollView(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -241,8 +238,8 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
                               : null,
                           onTap: () => _pickDate(isFrom: true),
                           onClear: _tempFilter.fromDate != null
-                              ? () => setState(
-                                  () => _tempFilter.fromDate = null)
+                              ? () =>
+                                  setState(() => _tempFilter.fromDate = null)
                               : null,
                         ),
                       ),
@@ -256,8 +253,7 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
                               : null,
                           onTap: () => _pickDate(isFrom: false),
                           onClear: _tempFilter.toDate != null
-                              ? () =>
-                              setState(() => _tempFilter.toDate = null)
+                              ? () => setState(() => _tempFilter.toDate = null)
                               : null,
                         ),
                       ),
@@ -306,8 +302,8 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
                         });
                       },
                       onClear: _tempFilter.contractorName != null
-                          ? () => setState(
-                              () => _tempFilter.contractorName = null)
+                          ? () =>
+                              setState(() => _tempFilter.contractorName = null)
                           : null,
                     ),
 
@@ -330,8 +326,8 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
                         });
                       },
                       onClear: _tempFilter.templateTitle != null
-                          ? () => setState(
-                              () => _tempFilter.templateTitle = null)
+                          ? () =>
+                              setState(() => _tempFilter.templateTitle = null)
                           : null,
                     ),
 
@@ -406,8 +402,8 @@ class _SafetyFilterBottomSheetState extends State<SafetyFilterBottomSheet> {
         return status
             .split("_")
             .map((w) => w.isEmpty
-            ? ""
-            : "${w[0].toUpperCase()}${w.substring(1).toLowerCase()}")
+                ? ""
+                : "${w[0].toUpperCase()}${w.substring(1).toLowerCase()}")
             .join(" ");
     }
   }
@@ -482,12 +478,9 @@ class _DatePickerTile extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding:
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: hasValue
-              ? const Color(0xffEEF3FF)
-              : const Color(0xffF8F9FD),
+          color: hasValue ? const Color(0xffEEF3FF) : const Color(0xffF8F9FD),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasValue
@@ -501,9 +494,7 @@ class _DatePickerTile extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: hasValue
-                  ? const Color(0xff3D5AFE)
-                  : Colors.grey.shade500,
+              color: hasValue ? const Color(0xff3D5AFE) : Colors.grey.shade500,
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -569,10 +560,11 @@ class _FilterChipTile extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding:
-        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.12) : const Color(0xffF8F9FD),
+          color: isSelected
+              ? color.withValues(alpha: 0.12)
+              : const Color(0xffF8F9FD),
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
             color: isSelected ? color : Colors.grey.shade200,
@@ -626,9 +618,7 @@ class _DropdownTile extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: hasValue
-            ? const Color(0xffEEF3FF)
-            : const Color(0xffF8F9FD),
+        color: hasValue ? const Color(0xffEEF3FF) : const Color(0xffF8F9FD),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: hasValue
@@ -642,9 +632,7 @@ class _DropdownTile extends StatelessWidget {
           Icon(
             icon,
             size: 18,
-            color: hasValue
-                ? const Color(0xff3D5AFE)
-                : Colors.grey.shade500,
+            color: hasValue ? const Color(0xff3D5AFE) : Colors.grey.shade500,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -671,10 +659,10 @@ class _DropdownTile extends StatelessWidget {
                 items: items
                     .map(
                       (item) => DropdownMenuItem<String>(
-                    value: item,
-                    child: Text(item),
-                  ),
-                )
+                        value: item,
+                        child: Text(item),
+                      ),
+                    )
                     .toList(),
                 onChanged: onChanged,
               ),

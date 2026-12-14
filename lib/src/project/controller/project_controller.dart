@@ -69,8 +69,6 @@ class ProjectController extends GetxController {
     }
   }
 
-
-
   Future<void> fetchProject() async {
     try {
       var allProjects = await LocalPreference.getAccessList() ?? [];
@@ -101,24 +99,20 @@ class ProjectController extends GetxController {
     }
   }
 
-
   var loadingPhases = false.obs;
 
-  Future<void> fetchPhase(String projectID) async{
+  Future<void> fetchPhase(String projectID) async {
     loadingPhases.value = true;
-    try{
+    try {
       String url = "${ApplicationUrl.phaseByProject}$projectID/";
       final response = await getHttp(url);
-      if(response.statusCode==200){
+      if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        towerChecklistPhase.value = (parsed as List).map((v) => PhaseModel.fromJson(v)).toList();
-      }else{
-
-      }
-    }catch(e){
-
-    }
-    finally {
+        towerChecklistPhase.value =
+            (parsed as List).map((v) => PhaseModel.fromJson(v)).toList();
+      } else {}
+    } catch (e) {
+    } finally {
       loadingPhases.value = false;
     }
   }
@@ -170,7 +164,8 @@ class ProjectController extends GetxController {
           log('fetchProjectStatuses: Flat $flatId statuses: $statuses');
 
           // Determine status priority: work_in_progress/in_progress > completed > other
-          if (statuses.contains('work_in_progress') || statuses.contains('in_progress')) {
+          if (statuses.contains('work_in_progress') ||
+              statuses.contains('in_progress')) {
             floorStatusMap[flatId] = 'in_progress';
             log('fetchProjectStatuses: Flat $flatId set to in_progress');
           } else if (statuses.isNotEmpty &&
@@ -209,11 +204,13 @@ class ProjectController extends GetxController {
   Future<void> fetchTower(String projectID) async {
     try {
       loadingTowers.value = true;
-      String url = "${ApplicationUrl.towerByProject}buildings/by_project/$projectID/";
+      String url =
+          "${ApplicationUrl.towerByProject}buildings/by_project/$projectID/";
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        final towers = (parsed as List).map((v) => TowerModel.fromJson(v)).toList();
+        final towers =
+            (parsed as List).map((v) => TowerModel.fromJson(v)).toList();
         towerList.value = towers;
 
         // Save to Hive
@@ -241,7 +238,8 @@ class ProjectController extends GetxController {
   }
 
   Future<void> fetchLevel(String towerID) async {
-    if ((towerFloors[towerID]?.isNotEmpty ?? false) || loadingFloors[towerID] == true) {
+    if ((towerFloors[towerID]?.isNotEmpty ?? false) ||
+        loadingFloors[towerID] == true) {
       return;
     }
 
@@ -257,9 +255,8 @@ class ProjectController extends GetxController {
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        final levels = (parsed as List)
-            .map((v) => FlatLevelModel.fromJson(v))
-            .toList();
+        final levels =
+            (parsed as List).map((v) => FlatLevelModel.fromJson(v)).toList();
         towerFloors[towerID] = levels;
 
         // Save to Hive
@@ -284,7 +281,8 @@ class ProjectController extends GetxController {
 
   void _loadOfflineTowers() {
     try {
-      final box = Hive.box<TowerModel>('towersBox'); // assume box is already opened!
+      final box =
+          Hive.box<TowerModel>('towersBox'); // assume box is already opened!
       towerList.value = box.values.toList();
       log("Loaded ${towerList.length} towers from offline storage");
 
@@ -303,13 +301,15 @@ class ProjectController extends GetxController {
 
   Future<bool> _loadOfflineFloors(String towerID) async {
     try {
-      final box = Hive.box<List>('towerFloorsBox'); // assume box is already opened!
+      final box =
+          Hive.box<List>('towerFloorsBox'); // assume box is already opened!
 
       // Direct hit with string key
       if (box.containsKey(towerID)) {
         final floorsRaw = box.get(towerID);
         if (floorsRaw != null) {
-          List<FlatLevelModel> floors = (floorsRaw as List).map<FlatLevelModel>((item) {
+          List<FlatLevelModel> floors =
+              (floorsRaw as List).map<FlatLevelModel>((item) {
             if (item is FlatLevelModel) {
               return item;
             } else if (item is Map) {
@@ -330,13 +330,15 @@ class ProjectController extends GetxController {
         if (k.toString() == towerID) {
           final floorsRaw = box.get(k);
           if (floorsRaw != null) {
-            List<FlatLevelModel> floors = (floorsRaw as List).map<FlatLevelModel>((item) {
+            List<FlatLevelModel> floors =
+                (floorsRaw as List).map<FlatLevelModel>((item) {
               if (item is FlatLevelModel) {
                 return item;
               } else if (item is Map) {
                 return FlatLevelModel.fromJson(Map<String, dynamic>.from(item));
               } else {
-                throw Exception("Unexpected floor item type ${item.runtimeType}");
+                throw Exception(
+                    "Unexpected floor item type ${item.runtimeType}");
               }
             }).toList();
 
@@ -355,11 +357,13 @@ class ProjectController extends GetxController {
 
   Future<void> _loadAllOfflineFloors() async {
     try {
-      final box = Hive.box<List>('towerFloorsBox'); // assume box is already opened!
+      final box =
+          Hive.box<List>('towerFloorsBox'); // assume box is already opened!
       for (final key in box.keys) {
         final floorsRaw = box.get(key);
         if (floorsRaw != null) {
-          List<FlatLevelModel> floors = (floorsRaw as List).map<FlatLevelModel>((item) {
+          List<FlatLevelModel> floors =
+              (floorsRaw as List).map<FlatLevelModel>((item) {
             if (item is FlatLevelModel) {
               return item;
             } else if (item is Map) {
@@ -393,8 +397,10 @@ class ProjectController extends GetxController {
 
   Future<void> clearOfflineData() async {
     try {
-      final towersBox = Hive.box<TowerModel>('towersBox'); // assume already opened
-      final floorsBox = Hive.box<List>('towerFloorsBox'); // assume already opened
+      final towersBox =
+          Hive.box<TowerModel>('towersBox'); // assume already opened
+      final floorsBox =
+          Hive.box<List>('towerFloorsBox'); // assume already opened
       await towersBox.clear();
       await floorsBox.clear();
       towerList.clear();
@@ -404,9 +410,6 @@ class ProjectController extends GetxController {
       log("Error clearing offline data: $e");
     }
   }
-
-
-
 
   //Tower Controller
 
@@ -450,8 +453,8 @@ class ProjectController extends GetxController {
 
     // Prepare files (if any)
     final files = images[itemId] ?? [];
-    List<String> fileFieldNames =
-    List.filled(files.length, 'checker_media_multi'); // all files use same field name
+    List<String> fileFieldNames = List.filled(
+        files.length, 'checker_media_multi'); // all files use same field name
 
     try {
       String url = ApplicationUrl.submitSchedule;
@@ -472,7 +475,8 @@ class ProjectController extends GetxController {
         remarks.remove(itemId);
         images.remove(itemId); // clear uploaded images
       } else {
-        showToastDialog(msg: "Failed to submit. Status: ${response.statusCode}");
+        showToastDialog(
+            msg: "Failed to submit. Status: ${response.statusCode}");
       }
     } catch (e) {
       showToastDialog(msg: "Error: ${e.toString()}");
@@ -499,8 +503,8 @@ class ProjectController extends GetxController {
 
       // Prepare files
       List<File> files = images[itemId] ?? [];
-      List<String> fileFieldNames =
-      List.filled(files.length, 'maker_media_multi'); // all files use same field name
+      List<String> fileFieldNames = List.filled(
+          files.length, 'maker_media_multi'); // all files use same field name
 
       // Use your custom API call
       var response = await postHttpTokenAttchement(
@@ -533,8 +537,6 @@ class ProjectController extends GetxController {
     selectedOptionIds.remove(itemId);
   }
 
-
-
   var role = "".obs;
 
   Future<void> fetchTowerChecklistData({
@@ -543,7 +545,7 @@ class ProjectController extends GetxController {
     required String buildingId,
     required String phaseId,
   }) async {
-      final key = towerId.toString();
+    final key = towerId.toString();
     try {
       role.value = await LocalPreference.getRole();
       towerNotificationLoading[key] = true;
@@ -560,8 +562,11 @@ class ProjectController extends GetxController {
 
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
-        if(role.value.trim().toLowerCase() == "intializer" || role.value.trim().toLowerCase() == "maker"){
-          initializerList.value = (jsonData['results'] as List).map((e) => Checklist.fromJson(e)).toList();
+        if (role.value.trim().toLowerCase() == "intializer" ||
+            role.value.trim().toLowerCase() == "maker") {
+          initializerList.value = (jsonData['results'] as List)
+              .map((e) => Checklist.fromJson(e))
+              .toList();
         }
         final model = CheckListModelCSM.fromJson(jsonData);
         towerChecklistResponse[key] = model;
@@ -589,10 +594,12 @@ class ProjectController extends GetxController {
   var initializerList = <Checklist>[].obs;
   final RxSet<String> initializedChecklistIds = <String>{}.obs;
 
-  Future<void> fetchInitializerData(String projectID,String towerID, String phaseID, String levelID) async {
+  Future<void> fetchInitializerData(
+      String projectID, String towerID, String phaseID, String levelID) async {
     try {
       final role = await LocalPreference.getRole();
-      final response = await getHttp("${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=$role&phase_id=$phaseID&level_id=$levelID");
+      final response = await getHttp(
+          "${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=$role&phase_id=$phaseID&level_id=$levelID");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -601,7 +608,6 @@ class ProjectController extends GetxController {
       print(e);
     }
   }
-
 
   Future<void> initializeChecklist(String checklistId) async {
     try {
@@ -624,13 +630,12 @@ class ProjectController extends GetxController {
     }
   }
 
-
   var initContext = Rxn<InitContextModel>();
 
   Future<void> fetchInitConTText(
       {required String projectID,
-        required String phaseID,
-        required String towerID}) async {
+      required String phaseID,
+      required String towerID}) async {
     try {
       String url =
           "${ApplicationUrl.baseUrlCheckList}init-context/?project_id=$projectID&phase_id=$phaseID&building_id=$towerID&tower_id=$towerID";
@@ -638,7 +643,7 @@ class ProjectController extends GetxController {
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         initContext.value = InitContextModel.fromJson(parsed);
-        if(initContext.value?.message == "Template found"){
+        if (initContext.value?.message == "Template found") {
           await createLiveCheckList(
             projectID: projectID,
             purposeID: initContext.value?.purposeId.toString() ?? "",
@@ -662,29 +667,25 @@ class ProjectController extends GetxController {
     required String stageID,
     required String buildingID,
   }) async {
-    try{
-      String url = "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
+    try {
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
       final body = {
-        "building_id":buildingID,
-        "flat_id":null,
-        "level_id":null,
-        "phase_id":phaseID,
-        "project_id":projectID,
-        "purpose_id":purposeID,
-        "room_id":null,
-        "stage_id":stageID,
-        "tower_id":buildingID,
-        "zone_id":null};
+        "building_id": buildingID,
+        "flat_id": null,
+        "level_id": null,
+        "phase_id": phaseID,
+        "project_id": projectID,
+        "purpose_id": purposeID,
+        "room_id": null,
+        "stage_id": stageID,
+        "tower_id": buildingID,
+        "zone_id": null
+      };
       final response = await postHttpToken(url, jsonEncode(body));
-      if(response.statusCode==201){
-
-      }else{
-
-      }
-    }catch(e){
-
-    }
-
+      if (response.statusCode == 201) {
+      } else {}
+    } catch (e) {}
   }
 
   Future<void> initializeChecklistItem({
@@ -704,7 +705,7 @@ class ProjectController extends GetxController {
         showToastDialog(msg: "Question Initialized");
 
         final checklistIndex = initializerList.indexWhere(
-              (c) => c.id.toString() == checklistId,
+          (c) => c.id.toString() == checklistId,
         );
 
         if (checklistIndex != -1) {

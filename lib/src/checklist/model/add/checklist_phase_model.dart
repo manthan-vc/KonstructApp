@@ -8,17 +8,17 @@ class ChecklistPhaseModel {
 
   ChecklistPhaseModel(
       {this.id,
-        this.project,
-        this.purpose,
-        this.name,
-        this.isActive,
-        this.sequence});
+      this.project,
+      this.purpose,
+      this.name,
+      this.isActive,
+      this.sequence});
 
   ChecklistPhaseModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     project = json['project'];
     purpose =
-    json['purpose'] != null ? Purpose.fromJson(json['purpose']) : null;
+        json['purpose'] != null ? Purpose.fromJson(json['purpose']) : null;
     name = json['name'];
     isActive = json['is_active'];
     sequence = json['sequence'];
@@ -77,17 +77,16 @@ class Name {
 
   Name(
       {this.id,
-        this.clientId,
-        this.purpose1,
-        this.assignedBy,
-        this.assignedAt});
+      this.clientId,
+      this.purpose1,
+      this.assignedBy,
+      this.assignedAt});
 
   Name.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     clientId = json['client_id'];
-    purpose1 = json['purpose'] != null
-        ? Purpose1.fromJson(json['purpose'])
-        : null;
+    purpose1 =
+        json['purpose'] != null ? Purpose1.fromJson(json['purpose']) : null;
     assignedBy = json['assigned_by'];
     assignedAt = json['assigned_at'];
   }

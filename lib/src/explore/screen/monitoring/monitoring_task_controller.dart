@@ -109,8 +109,7 @@ class MonitoringTaskController extends GetxController {
           taskCount,
           (i) => 'Task ${i + 1} - Verify and confirm as per specification.',
         );
-    tasks.value =
-        descriptions.map((d) => TaskState(description: d)).toList();
+    tasks.value = descriptions.map((d) => TaskState(description: d)).toList();
   }
 
   void toggleTask(int index) {

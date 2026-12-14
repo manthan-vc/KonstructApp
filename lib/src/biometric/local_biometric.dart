@@ -42,7 +42,7 @@ class AuthService {
       // Check if any authentication method is available
       final bool canCheck = await _localAuth.canCheckBiometrics;
       final List<BiometricType> availableBiometrics =
-      await _localAuth.getAvailableBiometrics();
+          await _localAuth.getAvailableBiometrics();
 
       // If device has no biometrics and can't check biometrics,
       // it likely has no device credentials set up
@@ -74,7 +74,7 @@ class AuthService {
 
       final bool canCheck = await _localAuth.canCheckBiometrics;
       final List<BiometricType> availableBiometrics =
-      await _localAuth.getAvailableBiometrics();
+          await _localAuth.getAvailableBiometrics();
 
       return canCheck || availableBiometrics.isNotEmpty;
     } catch (e) {

@@ -37,11 +37,7 @@ class TbtDetailsController extends GetxController {
   ];
 
   // Induction Given options
-  final inductionOptions = [
-    'Yes',
-    'No',
-    'Pending'
-  ];
+  final inductionOptions = ['Yes', 'No', 'Pending'];
 
   @override
   void onInit() {
@@ -120,7 +116,8 @@ class TbtDetailsController extends GetxController {
           TextButton(
             onPressed: () {
               // Add logic to add reviewer from text field
-              selectedReviewers.add('Sample Reviewer ${selectedReviewers.length + 1}');
+              selectedReviewers
+                  .add('Sample Reviewer ${selectedReviewers.length + 1}');
               Get.back();
             },
             child: const TText('Add'),

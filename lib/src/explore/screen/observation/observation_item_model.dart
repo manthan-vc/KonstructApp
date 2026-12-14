@@ -112,8 +112,7 @@ class ObservationItemModel {
         itemJson['assigned_to_users'];
 
     final rawActionLogs = itemJson['action_logs'] ?? itemJson['logs'];
-    final rawStatusHistory =
-        itemJson['status_history'] ?? itemJson['history'];
+    final rawStatusHistory = itemJson['status_history'] ?? itemJson['history'];
 
     final itemId = itemJson['id'] is int
         ? itemJson['id'] as int
@@ -305,7 +304,8 @@ class ObservationHeader {
       itemCount: json['item_count'] is int
           ? json['item_count'] as int
           : int.tryParse(json['item_count']?.toString() ?? ''),
-      overallStatus: json['overall_status']?.toString() ?? json['status']?.toString(),
+      overallStatus:
+          json['overall_status']?.toString() ?? json['status']?.toString(),
     );
   }
 }
@@ -407,7 +407,8 @@ class ObservationAssignment {
           ? json['assigned_by_id'] as int
           : int.tryParse(json['assigned_by_id']?.toString() ?? ''),
       assignedByName: json['assigned_by_name']?.toString(),
-      assignedAt: json['assigned_at']?.toString() ?? json['created_at']?.toString(),
+      assignedAt:
+          json['assigned_at']?.toString() ?? json['created_at']?.toString(),
       isActive: json['is_active'] == true || json['is_active'] == 1,
       isSkipped: json['is_skipped'] == true || json['is_skipped'] == 1,
       skippedAt: json['skipped_at']?.toString(),

@@ -458,12 +458,12 @@ class _UnitTile extends StatelessWidget {
         ),
         boxShadow: selected
             ? [
-          BoxShadow(
-            color: const Color(0xFF0B5ED7).withValues(alpha: 0.22),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ]
+                BoxShadow(
+                  color: const Color(0xFF0B5ED7).withValues(alpha: 0.22),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
             : null,
       ),
       child: Column(
@@ -754,8 +754,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-    selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
+    final color = selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

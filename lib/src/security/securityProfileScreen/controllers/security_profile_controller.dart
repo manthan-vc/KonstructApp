@@ -10,13 +10,13 @@ import '../../../../constant/application_url.dart';
 import '../../../profile/model/profile_model.dart';
 import '../../../profile/model/updated_image_model.dart';
 
-class SecurityProfileController extends GetxController{
+class SecurityProfileController extends GetxController {
   RxInt userID = 0.obs;
   RxInt org = 0.obs;
   RxString userName = ''.obs;
-  RxString email= ''.obs;
-  RxString mobile= ''.obs;
-  RxString time= ''.obs;
+  RxString email = ''.obs;
+  RxString mobile = ''.obs;
+  RxString time = ''.obs;
   RxBool hasAccess = false.obs;
   RxBool isClient = false.obs;
   RxBool isManager = false.obs;
@@ -27,7 +27,7 @@ class SecurityProfileController extends GetxController{
   final RxBool isUploadingFace = false.obs;
   final Rxn<File> selectedProfilePhoto = Rxn<File>();
 
-  void fetchLoginDetails() async{
+  void fetchLoginDetails() async {
     userID.value = await LocalPreference.getUserID();
     userName.value = await LocalPreference.getUserName();
     email.value = await LocalPreference.getEmail();
@@ -64,7 +64,8 @@ class SecurityProfileController extends GetxController{
         final uploadImageModel = UploadImageModel.fromJson(responseData);
 
         // Update profile image in both state and local storage
-        if (uploadImageModel.photoUrl != null && uploadImageModel.photoUrl!.isNotEmpty) {
+        if (uploadImageModel.photoUrl != null &&
+            uploadImageModel.photoUrl!.isNotEmpty) {
           profileImage.value = uploadImageModel.photoUrl!;
           await LocalPreference.setProfileImage(uploadImageModel.photoUrl!);
         }

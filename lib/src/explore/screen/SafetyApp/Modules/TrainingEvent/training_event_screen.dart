@@ -12,7 +12,8 @@ class TrainingEventScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TrainingEventController controller = Get.put(TrainingEventController());
+    final TrainingEventController controller =
+        Get.put(TrainingEventController());
     final padding = MediaQuery.of(context).size.width * 0.04;
 
     return DefaultTabController(
@@ -65,7 +66,8 @@ class TrainingEventScreen extends StatelessWidget {
                       ),
                       child: TabBar(
                         onTap: (index) {
-                          String tabName = ["TBT Training", "Training & Events"][index];
+                          String tabName =
+                              ["TBT Training", "Training & Events"][index];
                           controller.updateSelectedTab(tabName);
                         },
                         indicator: BoxDecoration(
@@ -105,7 +107,8 @@ class TrainingEventScreen extends StatelessWidget {
                         ),
                         child: TabBar(
                           onTap: (index) {
-                            String filterName = ["All", "Maker", "Reviewer"][index];
+                            String filterName =
+                                ["All", "Maker", "Reviewer"][index];
                             controller.updateFilter(filterName);
                           },
                           indicator: BoxDecoration(
@@ -148,14 +151,16 @@ class TrainingEventScreen extends StatelessWidget {
                               controller: controller.searchController,
                               onChanged: controller.updateSearchQuery,
                               decoration: InputDecoration(
-                                prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                                prefixIcon:
+                                    Icon(Icons.search, color: Colors.grey[600]),
                                 hintText: 'Search',
                                 hintStyle: TextStyle(
                                   color: Colors.grey[600],
                                   fontFamily: "Inter",
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                                contentPadding: EdgeInsets.symmetric(
+                                    vertical: 15, horizontal: 10),
                               ),
                             ),
                           ),
@@ -165,11 +170,13 @@ class TrainingEventScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: ColorConstant.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.3)),
                           ),
                           child: TextButton.icon(
                             onPressed: () {},
-                            icon: Icon(Icons.tune, color: ColorConstant.primary),
+                            icon:
+                                Icon(Icons.tune, color: ColorConstant.primary),
                             label: TText(
                               "Filter",
                               style: TextStyle(
@@ -233,10 +240,12 @@ class TrainingEventScreen extends StatelessWidget {
             onPressed: () {
               if (tabValue == "TBT Training") {
                 // Navigate to Create Toolbox Training Screen
-                Get.to(() => const CreateToolboxTrainingScreen(), transition: Transition.cupertino);
+                Get.to(() => const CreateToolboxTrainingScreen(),
+                    transition: Transition.cupertino);
               } else {
                 // Navigate to Create Training Event Screen
-                Get.to(() => const CreateTrainingEventScreen(), transition: Transition.cupertino);
+                Get.to(() => const CreateTrainingEventScreen(),
+                    transition: Transition.cupertino);
               }
             },
             child: Icon(Icons.add, color: Colors.white),
@@ -247,7 +256,8 @@ class TrainingEventScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEventCard(TrainingEventModel event, TrainingEventController controller) {
+  Widget _buildEventCard(
+      TrainingEventModel event, TrainingEventController controller) {
     return GestureDetector(
       onTap: () => controller.onEventSelected(event),
       child: Container(
@@ -256,10 +266,10 @@ class TrainingEventScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorConstant.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withValues(alpha:0.05),
+              color: Colors.grey.withValues(alpha: 0.05),
               spreadRadius: 1,
               blurRadius: 3,
               offset: const Offset(0, 1),
@@ -286,7 +296,9 @@ class TrainingEventScreen extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: controller.getStatusColor(event.status).withValues(alpha:0.1),
+                    color: controller
+                        .getStatusColor(event.status)
+                        .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: TText(
@@ -303,7 +315,8 @@ class TrainingEventScreen extends StatelessWidget {
             ),
             SizedBox(height: 4),
             Obx(() {
-              if (controller.selectedFilter.value == 'Maker' || controller.selectedFilter.value == 'All') {
+              if (controller.selectedFilter.value == 'Maker' ||
+                  controller.selectedFilter.value == 'All') {
                 return TText(
                   "Maker : ${event.maker}",
                   style: TextStyle(

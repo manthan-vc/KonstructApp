@@ -86,7 +86,7 @@ class _CreatePermitScreenState extends State<CreatePermitScreen>
                   style: TextStyle(
                     color: _isSubmitValid()
                         ? ColorConstant.white
-                        : ColorConstant.white.withValues(alpha:0.5),
+                        : ColorConstant.white.withValues(alpha: 0.5),
                     fontFamily: "Inter",
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -166,7 +166,8 @@ class _CreatePermitScreenState extends State<CreatePermitScreen>
               Expanded(
                 child: PageView(
                   controller: pageController,
-                  physics: const NeverScrollableScrollPhysics(), // This disables slide navigation
+                  physics:
+                      const NeverScrollableScrollPhysics(), // This disables slide navigation
                   onPageChanged: (index) {
                     _tabController.animateTo(index);
                     setState(() {});
@@ -189,7 +190,8 @@ class _CreatePermitScreenState extends State<CreatePermitScreen>
   // Check if user can navigate to a specific tab
   bool _canNavigateToTab(int index) {
     if (index == 0) return true; // Always can go to first tab
-    return _isStepCompleted(index - 1); // Can only go to next if previous is completed
+    return _isStepCompleted(
+        index - 1); // Can only go to next if previous is completed
   }
 
   // Check if current step can move to next - Update this when controllers are added
@@ -241,11 +243,14 @@ class _CreatePermitScreenState extends State<CreatePermitScreen>
   bool _isStepCompleted(int step) {
     switch (step) {
       case 0:
-        return true && _tabController.index > 0; // Replace with controller validation
+        return true &&
+            _tabController.index > 0; // Replace with controller validation
       case 1:
-        return true && _tabController.index > 1; // Replace with controller validation
+        return true &&
+            _tabController.index > 1; // Replace with controller validation
       case 2:
-        return true && _tabController.index > 2; // Replace with controller validation
+        return true &&
+            _tabController.index > 2; // Replace with controller validation
       case 3:
         return false;
       default:

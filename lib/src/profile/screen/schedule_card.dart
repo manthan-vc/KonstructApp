@@ -8,7 +8,7 @@ class ScheduleCard extends StatelessWidget {
   final String title;
   final String stage;
   final String startDate; // String from API
-  final String endDate;   // String from API
+  final String endDate; // String from API
 
   const ScheduleCard({
     super.key,
@@ -27,8 +27,7 @@ class ScheduleCard extends StatelessWidget {
   int get passedDays =>
       DateTime.now().difference(_startDate).inDays.clamp(0, totalDays);
 
-  double get progress =>
-      totalDays <= 0 ? 1 : passedDays / totalDays;
+  double get progress => totalDays <= 0 ? 1 : passedDays / totalDays;
 
   String get statusText {
     final daysLeft = _endDate.difference(DateTime.now()).inDays;
@@ -176,6 +175,7 @@ class ScheduleCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
+
                 /// Progress bar
                 Row(
                   children: [

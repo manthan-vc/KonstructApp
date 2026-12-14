@@ -103,10 +103,14 @@ class TrainingEventController extends GetxController {
     // Filter by tab
     if (selectedTab.value == 'TBT Training') {
       // Filter only TBT events
-      filtered = filtered.where((event) => event.title.toLowerCase().contains('tbt')).toList();
+      filtered = filtered
+          .where((event) => event.title.toLowerCase().contains('tbt'))
+          .toList();
     } else if (selectedTab.value == 'Training & Events') {
       // Filter training & events (non-TBT)
-      filtered = filtered.where((event) => !event.title.toLowerCase().contains('tbt')).toList();
+      filtered = filtered
+          .where((event) => !event.title.toLowerCase().contains('tbt'))
+          .toList();
     }
 
     // Filter by status or other filters if needed
@@ -120,12 +124,21 @@ class TrainingEventController extends GetxController {
     }
 
     if (searchQuery.value.isNotEmpty) {
-      filtered = filtered.where((event) =>
-      event.title.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          event.maker.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          event.reviewer.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          event.location.toLowerCase().contains(searchQuery.value.toLowerCase())
-      ).toList();
+      filtered = filtered
+          .where((event) =>
+              event.title
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              event.maker
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              event.reviewer
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              event.location
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()))
+          .toList();
     }
 
     return filtered;
@@ -136,11 +149,10 @@ class TrainingEventController extends GetxController {
   }
 
   void onEventSelected(TrainingEventModel event) {
-    Get.to(
-          () => TrainingEventDetailsScreen(event: event),
+    Get.to(() => TrainingEventDetailsScreen(event: event),
         transition: Transition.cupertino
-      // duration: Duration(milliseconds: 300),
-    );
+        // duration: Duration(milliseconds: 300),
+        );
   }
 
   Color getStatusColor(String status) {

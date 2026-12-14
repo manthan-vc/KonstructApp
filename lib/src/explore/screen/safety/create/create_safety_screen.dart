@@ -207,8 +207,7 @@ class CreateSafetyScreen extends StatelessWidget {
                                   controller.selectedContractorID.value.isEmpty
                                       ? null
                                       : controller.selectedContractorID.value,
-                              decoration:
-                                  _inputDecoration(label: fieldLabel),
+                              decoration: _inputDecoration(label: fieldLabel),
                               items: controller.contractorList.map((c) {
                                 return DropdownMenuItem<String>(
                                   value: c.name,
@@ -232,8 +231,7 @@ class CreateSafetyScreen extends StatelessWidget {
                           TextField(
                             controller: controller.getHeaderController(key),
                             readOnly: !editable,
-                            decoration:
-                                _inputDecoration(label: fieldLabel),
+                            decoration: _inputDecoration(label: fieldLabel),
                           ),
                           const SizedBox(height: 14),
                         ],

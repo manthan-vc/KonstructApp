@@ -33,7 +33,6 @@ class ChecklistItem {
   }
 }
 
-
 extension on OptionModel {
   Map<String, dynamic> toJson() {
     return {

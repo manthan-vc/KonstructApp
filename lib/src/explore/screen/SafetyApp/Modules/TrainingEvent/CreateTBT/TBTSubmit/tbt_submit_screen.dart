@@ -49,7 +49,7 @@ class TbtSubmitScreen extends StatelessWidget {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha:0.1),
+              color: Colors.green.withValues(alpha: 0.1),
               shape: BoxShape.circle,
               border: Border.all(color: Colors.green, width: 3),
             ),
@@ -154,7 +154,10 @@ class TbtSubmitScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [ColorConstant.primary, ColorConstant.primary.withValues(alpha:0.8)],
+          colors: [
+            ColorConstant.primary,
+            ColorConstant.primary.withValues(alpha: 0.8)
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -226,7 +229,7 @@ class TbtSubmitScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -260,20 +263,29 @@ class TbtSubmitScreen extends StatelessWidget {
           const Divider(),
 
           // Only show the 6 key points from TBT Details
-          _buildDetailRow('Search Activity', controller.tbtDetails['searchActivity'] ?? '-'),
-          _buildDetailRow('Work Permit', controller.tbtDetails['workPermit'] ?? '-'),
-          _buildDetailRow('Training Name', controller.tbtDetails['trainingName'] ?? '-'),
-          _buildDetailRow('Training Details', controller.tbtDetails['trainingDetails'] ?? '-', isMultiline: true),
-          _buildDetailRow('Induction Given', controller.tbtDetails['inductionGiven'] ?? '-'),
+          _buildDetailRow('Search Activity',
+              controller.tbtDetails['searchActivity'] ?? '-'),
+          _buildDetailRow(
+              'Work Permit', controller.tbtDetails['workPermit'] ?? '-'),
+          _buildDetailRow(
+              'Training Name', controller.tbtDetails['trainingName'] ?? '-'),
+          _buildDetailRow('Training Details',
+              controller.tbtDetails['trainingDetails'] ?? '-',
+              isMultiline: true),
+          _buildDetailRow('Induction Given',
+              controller.tbtDetails['inductionGiven'] ?? '-'),
 
-          if (controller.tbtDetails['reviewers'] != null && (controller.tbtDetails['reviewers'] as List).isNotEmpty)
-            _buildDetailRow('Reviewers', (controller.tbtDetails['reviewers'] as List).join(', ')),
+          if (controller.tbtDetails['reviewers'] != null &&
+              (controller.tbtDetails['reviewers'] as List).isNotEmpty)
+            _buildDetailRow('Reviewers',
+                (controller.tbtDetails['reviewers'] as List).join(', ')),
         ],
       ),
     );
   }
 
-  Widget _buildDetailRow(String label, String value, {bool isMultiline = false}) {
+  Widget _buildDetailRow(String label, String value,
+      {bool isMultiline = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -322,8 +334,8 @@ class TbtSubmitScreen extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: controller.isFormValid
-                ? Colors.green.withValues(alpha:0.1)
-                : Colors.orange.withValues(alpha:0.1),
+                ? Colors.green.withValues(alpha: 0.1)
+                : Colors.orange.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: controller.isFormValid ? Colors.green : Colors.orange,
@@ -376,37 +388,37 @@ class TbtSubmitScreen extends StatelessWidget {
             ),
             child: controller.isSubmitting.value
                 ? const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                ),
-                SizedBox(width: 12),
-                TText(
-                  'Submitting TBT...',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: "Inter",
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            )
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      TText(
+                        'Submitting TBT...',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: "Inter",
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  )
                 : const TText(
-              'SUBMIT TBT',
-              style: TextStyle(
-                color: Colors.white,
-                fontFamily: "Inter",
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
-            ),
+                    'SUBMIT TBT',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: "Inter",
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
           ),
         ),
       ],

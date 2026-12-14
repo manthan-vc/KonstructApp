@@ -27,11 +27,9 @@ class _InAppBrowserState extends State<InAppBrowser> {
               widget.webUrl,
             ),
           ),
-
           onWebViewCreated: (controller) {
             webController = controller;
           },
-
           onLoadStop: (controller, url) async {
             if (injected) return;
             injected = true;

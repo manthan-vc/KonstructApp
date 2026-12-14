@@ -32,4 +32,3 @@ class RefreshModel {
     return data;
   }
 }
-

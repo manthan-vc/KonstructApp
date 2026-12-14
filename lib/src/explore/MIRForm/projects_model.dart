@@ -24,8 +24,6 @@ class ProjectModel {
   }
 }
 
-
-
 class Projects {
   final int id;
   final String name;
@@ -63,7 +61,9 @@ class Projects {
       image: json['image'] ?? '',
       createdBy: json['created_by'] ?? 0,
       buildings: json['buildings'] != null
-          ? (json['buildings'] as List).map((b) => Building.fromJson(b)).toList()
+          ? (json['buildings'] as List)
+              .map((b) => Building.fromJson(b))
+              .toList()
           : [],
       skipSupervisory: json['skip_supervisory'] ?? false,
       checklistRepoetory: json['checklist_repoetory'] ?? false,

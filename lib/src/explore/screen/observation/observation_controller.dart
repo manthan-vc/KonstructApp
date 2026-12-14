@@ -6,8 +6,10 @@ import 'observation_model.dart';
 
 class ObservationController extends GetxController {
   final RxList<ObservationModel> allObservations = <ObservationModel>[].obs;
-  final RxList<ObservationModel> filteredObservations = <ObservationModel>[].obs;
-  final RxList<LocationObservationCount> locationCounts = <LocationObservationCount>[].obs;
+  final RxList<ObservationModel> filteredObservations =
+      <ObservationModel>[].obs;
+  final RxList<LocationObservationCount> locationCounts =
+      <LocationObservationCount>[].obs;
   final RxString selectedLocation = ''.obs;
   final RxString selectedFilter = 'All'.obs;
   final RxString searchQuery = ''.obs;
@@ -118,21 +120,30 @@ class ObservationController extends GetxController {
 
     for (var obs in allObservations) {
       if (!counts.containsKey(obs.location)) {
-        counts[obs.location] = {'pending': 0, 'completed': 0, 'verified': 0, 'reopened': 0};
+        counts[obs.location] = {
+          'pending': 0,
+          'completed': 0,
+          'verified': 0,
+          'reopened': 0
+        };
       }
 
       switch (obs.status) {
         case ObservationStatus.pending:
-          counts[obs.location]!['pending'] = (counts[obs.location]!['pending'] ?? 0) + 1;
+          counts[obs.location]!['pending'] =
+              (counts[obs.location]!['pending'] ?? 0) + 1;
           break;
         case ObservationStatus.completed:
-          counts[obs.location]!['completed'] = (counts[obs.location]!['completed'] ?? 0) + 1;
+          counts[obs.location]!['completed'] =
+              (counts[obs.location]!['completed'] ?? 0) + 1;
           break;
         case ObservationStatus.verified:
-          counts[obs.location]!['verified'] = (counts[obs.location]!['verified'] ?? 0) + 1;
+          counts[obs.location]!['verified'] =
+              (counts[obs.location]!['verified'] ?? 0) + 1;
           break;
         case ObservationStatus.reopened:
-          counts[obs.location]!['reopened'] = (counts[obs.location]!['reopened'] ?? 0) + 1;
+          counts[obs.location]!['reopened'] =
+              (counts[obs.location]!['reopened'] ?? 0) + 1;
           break;
       }
     }
@@ -184,16 +195,24 @@ class ObservationController extends GetxController {
   }
 
   void applyFilters() {
-    List<ObservationModel> filtered = allObservations.where((obs) => obs.location == selectedLocation.value).toList();
+    List<ObservationModel> filtered = allObservations
+        .where((obs) => obs.location == selectedLocation.value)
+        .toList();
 
     if (selectedFilter.value != 'All') {
-      filtered = filtered.where((obs) => obs.statusString == selectedFilter.value).toList();
+      filtered = filtered
+          .where((obs) => obs.statusString == selectedFilter.value)
+          .toList();
     }
 
     if (searchQuery.value.isNotEmpty) {
-      filtered = filtered.where((obs) =>
-      obs.title.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          obs.id.toLowerCase().contains(searchQuery.value.toLowerCase())).toList();
+      filtered = filtered
+          .where((obs) =>
+              obs.title
+                  .toLowerCase()
+                  .contains(searchQuery.value.toLowerCase()) ||
+              obs.id.toLowerCase().contains(searchQuery.value.toLowerCase()))
+          .toList();
     }
 
     filteredObservations.value = filtered;
@@ -207,7 +226,8 @@ class ObservationController extends GetxController {
   }
 
   void viewObservation(ObservationModel observation) {
-    Get.to(() => ObservationDetailsScreen(observation: observation), transition: Transition.cupertino);
+    Get.to(() => ObservationDetailsScreen(observation: observation),
+        transition: Transition.cupertino);
   }
 
   void clearLocationFilter() {

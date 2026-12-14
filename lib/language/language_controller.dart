@@ -10,7 +10,7 @@ class LanguageGetxController extends GetxController {
   final RxBool isLoading = false.obs;
 
   final OnDeviceTranslatorModelManager _modelManager =
-  OnDeviceTranslatorModelManager();
+      OnDeviceTranslatorModelManager();
 
   OnDeviceTranslator? _translator;
 
@@ -44,9 +44,9 @@ class LanguageGetxController extends GetxController {
   }
 
   Future<void> changeLanguage(
-      TranslateLanguage language, {
-        BuildContext? context,
-      }) async {
+    TranslateLanguage language, {
+    BuildContext? context,
+  }) async {
     try {
       isLoading.value = true;
 

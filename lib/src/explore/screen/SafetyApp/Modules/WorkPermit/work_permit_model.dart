@@ -1,10 +1,4 @@
-enum WorkPermitType {
-  hot,
-  cold,
-  electrical,
-  confined,
-  heightWork
-}
+enum WorkPermitType { hot, cold, electrical, confined, heightWork }
 
 enum WorkPermitStatus {
   pending,
@@ -107,14 +101,14 @@ class WorkPermitModel {
       id: json['id'],
       title: json['title'],
       type: WorkPermitType.values.firstWhere(
-            (e) => e.toString() == json['type'],
+        (e) => e.toString() == json['type'],
       ),
       location: json['location'],
       contractor: json['contractor'],
       date: DateTime.parse(json['date']),
       duration: json['duration'],
       status: WorkPermitStatus.values.firstWhere(
-            (e) => e.toString() == json['status'],
+        (e) => e.toString() == json['status'],
       ),
       description: json['description'],
       hazards: json['hazards'],

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/checklist/controller/check_list_controller.dart';
-import 'package:konstruct/src/checklist/model/check_list_model_csm.dart' as regular;
+import 'package:konstruct/src/checklist/model/check_list_model_csm.dart'
+    as regular;
 import '../../../../widget/custom_text_t.dart';
 
 class AvailableToMeScreen extends StatefulWidget {
@@ -27,8 +28,11 @@ class AvailableToMeScreen extends StatefulWidget {
 }
 
 class _AvailableToMeScreenState extends State<AvailableToMeScreen>
-    with TickerProviderStateMixin, AutomaticKeepAliveClientMixin<AvailableToMeScreen> {
-  final CheckListController checkListController = Get.find<CheckListController>();
+    with
+        TickerProviderStateMixin,
+        AutomaticKeepAliveClientMixin<AvailableToMeScreen> {
+  final CheckListController checkListController =
+      Get.find<CheckListController>();
 
   @override
   bool get wantKeepAlive => true;
@@ -37,12 +41,11 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       checkListController.init(
-        projectId: widget.projectId,
-        flatID: widget.flatID,
-        levelID: widget.levelID,
-        phaseID: widget.phaseID,
-        towerID: widget.towerID
-      );
+          projectId: widget.projectId,
+          flatID: widget.flatID,
+          levelID: widget.levelID,
+          phaseID: widget.phaseID,
+          towerID: widget.towerID);
     });
     super.initState();
   }
@@ -149,7 +152,8 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
             } else {
               // Convert Map to regular.Checklist for navigation
               try {
-                final converted = regular.Checklist.fromJson(Map<String, dynamic>.from(checklist as Map));
+                final converted = regular.Checklist.fromJson(
+                    Map<String, dynamic>.from(checklist as Map));
                 checkListController.navigateToChecklistQuestion(converted);
               } catch (e) {
                 log('Error navigating to checklist: $e');
@@ -323,7 +327,8 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
 
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
-        if (notification.metrics.pixels >= notification.metrics.maxScrollExtent - 200 &&
+        if (notification.metrics.pixels >=
+                notification.metrics.maxScrollExtent - 200 &&
             !checkListController.isLoadingMoreAvailable.value) {
           checkListController.loadMoreAvailable();
         }
@@ -369,43 +374,43 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
       // FILTER by status: exclude not_started, created, completed
       final userGeneratedFromArray = checkListController.userGeneratedChecklists
           .where((item) {
-        try {
-          final map = Map<String, dynamic>.from(item as Map);
-          final status = (map['status'] ?? '').toString().toLowerCase();
-          // Include active and completed user-generated checklists
-          // Exclude: not_started, created
-          return status != 'not_started' &&
-              status != 'created' &&
-              status.isNotEmpty;
-        } catch (e) {
-          log('Error filtering user-generated checklist: $e');
-          return false;
-        }
-      })
+            try {
+              final map = Map<String, dynamic>.from(item as Map);
+              final status = (map['status'] ?? '').toString().toLowerCase();
+              // Include active and completed user-generated checklists
+              // Exclude: not_started, created
+              return status != 'not_started' &&
+                  status != 'created' &&
+                  status.isNotEmpty;
+            } catch (e) {
+              log('Error filtering user-generated checklist: $e');
+              return false;
+            }
+          })
           .map((item) {
-        try {
-          final map = Map<String, dynamic>.from(item as Map);
-          return regular.Checklist.fromJson(map);
-        } catch (e) {
-          log('Error parsing user-generated checklist: $e');
-          return null;
-        }
-      })
+            try {
+              final map = Map<String, dynamic>.from(item as Map);
+              return regular.Checklist.fromJson(map);
+            } catch (e) {
+              log('Error parsing user-generated checklist: $e');
+              return null;
+            }
+          })
           .whereType<regular.Checklist>() // Filter out nulls
           .toList();
 
       // 3. From tracked_checklists (submitted checklists that should remain visible in this list)
       final trackedFromArray = checkListController.trackedChecklists
           .map((item) {
-        try {
-          if (item is regular.Checklist) return item;
-          final map = Map<String, dynamic>.from(item as Map);
-          return regular.Checklist.fromJson(map);
-        } catch (e) {
-          log('Error parsing tracked checklist: $e');
-          return null;
-        }
-      })
+            try {
+              if (item is regular.Checklist) return item;
+              final map = Map<String, dynamic>.from(item as Map);
+              return regular.Checklist.fromJson(map);
+            } catch (e) {
+              log('Error parsing tracked checklist: $e');
+              return null;
+            }
+          })
           .whereType<regular.Checklist>()
           .toList();
 
@@ -471,7 +476,8 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
       }
 
       // Match room IDs against roomTypeList to get proper room names
-      final filteredRoomTypes = checkListController.roomTypeList.where((roomType) {
+      final filteredRoomTypes =
+          checkListController.roomTypeList.where((roomType) {
         if (roomType.id == null) return false;
         final list = roomChecklistsMap[roomType.id];
         return list != null && list.isNotEmpty;
@@ -569,7 +575,8 @@ class _AvailableToMeScreenState extends State<AvailableToMeScreen>
                     children: [
                       // Roomless user-generated checklists tab (if exists)
                       if (hasUserGenerated)
-                        _buildRoomTab('My Checklists', unassignedUserChecklists),
+                        _buildRoomTab(
+                            'My Checklists', unassignedUserChecklists),
                       // Room-based tabs
                       ...filteredRoomTypes.map((roomType) {
                         final roomChecklists =

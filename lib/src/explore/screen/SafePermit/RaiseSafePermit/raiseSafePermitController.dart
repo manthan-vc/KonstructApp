@@ -317,20 +317,20 @@ class RaiseSafePermitController extends GetxController {
         }
       }
       final orgIdVal = orgId != 0 ? orgId : 201;
-      final projIdVal =
-          (projectId != null && projectId != 0) ? projectId : 174;
+      final projIdVal = (projectId != null && projectId != 0) ? projectId : 174;
 
       final url =
           "${ApplicationUrl.baseUrlUser}contractors/?org_id=$orgIdVal&project_id=$projIdVal";
-      debugPrint("Fetching Contractors in RaiseSafePermitController from URL: $url");
+      debugPrint(
+          "Fetching Contractors in RaiseSafePermitController from URL: $url");
 
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         if (parsed is List) {
           final list = parsed
-              .map((v) =>
-                  ContractorModel.fromJson(Map<String, dynamic>.from(v)))
+              .map(
+                  (v) => ContractorModel.fromJson(Map<String, dynamic>.from(v)))
               .toList();
           contractorList.assignAll(list);
           debugPrint(
@@ -859,9 +859,8 @@ class RaiseSafePermitController extends GetxController {
           selectedContractor.value == 'Internal' ||
           selectedContractor.value.isEmpty) {
         contractorSelection = 'Internal';
-        effectiveContractor = contractorName.value.isNotEmpty
-            ? contractorName.value
-            : 'Internal';
+        effectiveContractor =
+            contractorName.value.isNotEmpty ? contractorName.value : 'Internal';
       } else {
         contractorSelection = selectedContractor.value;
         effectiveContractor = selectedContractor.value;
@@ -1132,7 +1131,8 @@ class RaiseSafePermitController extends GetxController {
 
         // Refresh Permit List in SafePermitController
         if (Get.isRegistered<SafePermitController>()) {
-          Get.find<SafePermitController>().refreshPermits(refreshWorkflow: true, isSilent: true);
+          Get.find<SafePermitController>()
+              .refreshPermits(refreshWorkflow: true, isSilent: true);
         }
 
         if (context.mounted) {

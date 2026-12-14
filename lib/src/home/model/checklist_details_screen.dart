@@ -62,55 +62,56 @@ class ChecklistDetailsScreen extends StatelessWidget {
                         child: _buildDropdown(
                           label: "Project",
                           child: Obx(() => DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              isExpanded: true,
-                              isDense: true,
-                              value: controller.selectedProject.value?.projectId
-                                  .toString(),
-                              hint: const TText(
-                                "Select Project",
-                                style: TextStyle(
-                                  color: Color(0xFF94A3B8),
-                                  fontSize: 13.5,
-                                ),
-                              ),
-                              icon: const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: Color(0xFF475569),
-                                size: 20,
-                              ),
-                              dropdownColor: Colors.white,
-                              style: const TextStyle(
-                                color: Color(0xFF0F172A),
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: "Inter",
-                              ),
-                              items: controller.accessList.map((project) {
-                                return DropdownMenuItem(
-                                  value: project.projectId.toString(),
-                                  child: TText(
-                                    project.projectName ?? "",
-                                    style: const TextStyle(
-                                      color: Color(0xFF0F172A),
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  isDense: true,
+                                  value: controller
+                                      .selectedProject.value?.projectId
+                                      .toString(),
+                                  hint: const TText(
+                                    "Select Project",
+                                    style: TextStyle(
+                                      color: Color(0xFF94A3B8),
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
                                     ),
-                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                );
-                              }).toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  final project =
-                                      controller.accessList.firstWhere(
-                                    (p) => p.projectId.toString() == value,
-                                  );
-                                  controller.updateSelectedProject(project);
-                                }
-                              },
-                            ),
-                          )),
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: Color(0xFF475569),
+                                    size: 20,
+                                  ),
+                                  dropdownColor: Colors.white,
+                                  style: const TextStyle(
+                                    color: Color(0xFF0F172A),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: "Inter",
+                                  ),
+                                  items: controller.accessList.map((project) {
+                                    return DropdownMenuItem(
+                                      value: project.projectId.toString(),
+                                      child: TText(
+                                        project.projectName ?? "",
+                                        style: const TextStyle(
+                                          color: Color(0xFF0F172A),
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      final project =
+                                          controller.accessList.firstWhere(
+                                        (p) => p.projectId.toString() == value,
+                                      );
+                                      controller.updateSelectedProject(project);
+                                    }
+                                  },
+                                ),
+                              )),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -121,10 +122,12 @@ class ChecklistDetailsScreen extends StatelessWidget {
                           height: 44,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: ColorConstant.primary.withValues(alpha: 0.08),
+                            color:
+                                ColorConstant.primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: ColorConstant.primary.withValues(alpha: 0.25),
+                              color:
+                                  ColorConstant.primary.withValues(alpha: 0.25),
                             ),
                           ),
                           child: Row(
@@ -137,17 +140,17 @@ class ChecklistDetailsScreen extends StatelessWidget {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Obx(() => TText(
-                                  controller.role.value.isNotEmpty
-                                      ? controller.role.value.toUpperCase()
-                                      : "Role",
-                                  style: const TextStyle(
-                                    color: ColorConstant.primary,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    fontFamily: "Inter",
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                )),
+                                      controller.role.value.isNotEmpty
+                                          ? controller.role.value.toUpperCase()
+                                          : "Role",
+                                      style: const TextStyle(
+                                        color: ColorConstant.primary,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: "Inter",
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    )),
                               ),
                             ],
                           ),
@@ -558,7 +561,8 @@ class ChecklistDetailsScreen extends StatelessWidget {
   }
 
   // Units grid - 3 columns
-  Widget _buildUnitsGrid(List<Unit> units, ChecklistDetailsController controller) {
+  Widget _buildUnitsGrid(
+      List<Unit> units, ChecklistDetailsController controller) {
     return GridView.builder(
       padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -576,7 +580,8 @@ class ChecklistDetailsScreen extends StatelessWidget {
   }
 
   // Tower section with expandable floors
-  Widget _buildTowerSection(Tower tower, ChecklistDetailsController controller) {
+  Widget _buildTowerSection(
+      Tower tower, ChecklistDetailsController controller) {
     return Obx(() {
       final isExpanded = controller.expandedTowerId.value == tower.towerId;
       return Column(
@@ -636,16 +641,19 @@ class ChecklistDetailsScreen extends StatelessWidget {
           ),
           // Floors List (expandable)
           if (isExpanded)
-            ...?tower.floors?.map((floor) => _buildFloorItem(floor, tower, controller)),
+            ...?tower.floors
+                ?.map((floor) => _buildFloorItem(floor, tower, controller)),
         ],
       );
     });
   }
 
   // Individual floor item
-  Widget _buildFloorItem(Floor floor, Tower tower, ChecklistDetailsController controller) {
+  Widget _buildFloorItem(
+      Floor floor, Tower tower, ChecklistDetailsController controller) {
     return Obx(() {
-      final isSelected = controller.selectedFloor.value?.floorId == floor.floorId;
+      final isSelected =
+          controller.selectedFloor.value?.floorId == floor.floorId;
       final unitCount = floor.units?.length ?? 0;
       return InkWell(
         onTap: () {
@@ -722,9 +730,9 @@ class ChecklistDetailsScreen extends StatelessWidget {
         onTap: () {
           // Navigate to unit details
           Get.to(() => CheckListScreen(
-            projectId: controller.projectId.value,
-            flatID: unit.unitId.toString(),
-          ));
+                projectId: controller.projectId.value,
+                flatID: unit.unitId.toString(),
+              ));
         },
         child: Container(
           decoration: BoxDecoration(

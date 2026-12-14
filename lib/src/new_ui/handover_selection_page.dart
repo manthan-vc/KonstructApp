@@ -104,7 +104,7 @@ class HandoverSelectionPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       ...items.map(
-                            (e) => Padding(
+                        (e) => Padding(
                           padding: const EdgeInsets.only(bottom: 14),
                           child: _HandoverCard(item: e),
                         ),

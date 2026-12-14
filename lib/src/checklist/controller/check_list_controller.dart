@@ -9,8 +9,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
-import 'package:konstruct/src/checklist/model/check_list_model_csm.dart' as regular;
-import 'package:konstruct/src/checklist/model/checklist_model_intializer.dart' as intializer;
+import 'package:konstruct/src/checklist/model/check_list_model_csm.dart'
+    as regular;
+import 'package:konstruct/src/checklist/model/checklist_model_intializer.dart'
+    as intializer;
 import 'package:konstruct/src/checklist/model/checklist_status_model.dart';
 import 'package:konstruct/src/checklist/model/rooms_model.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -57,9 +59,12 @@ class CheckListController extends GetxController {
   static const String _pendingQuestionBox = 'pendingQuestionSubmissions';
 
   // ===== Offline download progress (per unit) =====
-  final RxMap<String, double> unitDownloadProgress = <String, double>{}.obs; // key => 0..1
-  final RxSet<String> unitDownloading = <String>{}.obs; // keys currently downloading
-  final RxSet<String> unitDownloaded = <String>{}.obs; // keys verified as cached
+  final RxMap<String, double> unitDownloadProgress =
+      <String, double>{}.obs; // key => 0..1
+  final RxSet<String> unitDownloading =
+      <String>{}.obs; // keys currently downloading
+  final RxSet<String> unitDownloaded =
+      <String>{}.obs; // keys verified as cached
 
   // Pagination next URLs (server provides full URLs)
   String? _nextAssignedUrl;
@@ -72,9 +77,12 @@ class CheckListController extends GetxController {
   }
 
   // Prefetch all assigned pages for the current unit and update cache after each page
-  Future<void> _prefetchAllAssignedAndCache(String projectId, String flatId) async {
+  Future<void> _prefetchAllAssignedAndCache(
+      String projectId, String flatId) async {
     int guard = 0; // prevent infinite loops
-    while (_nextAssignedUrl != null && _nextAssignedUrl!.isNotEmpty && guard < 100) {
+    while (_nextAssignedUrl != null &&
+        _nextAssignedUrl!.isNotEmpty &&
+        guard < 100) {
       guard++;
       log('Prefetch assigned page $guard -> $_nextAssignedUrl');
       await loadMoreAssigned();
@@ -87,9 +95,12 @@ class CheckListController extends GetxController {
   }
 
   // Prefetch all available pages for the current unit and update cache after each page
-  Future<void> _prefetchAllAvailableAndCache(String projectId, String flatId) async {
+  Future<void> _prefetchAllAvailableAndCache(
+      String projectId, String flatId) async {
     int guard = 0; // prevent infinite loops
-    while (_nextAvailableUrl != null && _nextAvailableUrl!.isNotEmpty && guard < 100) {
+    while (_nextAvailableUrl != null &&
+        _nextAvailableUrl!.isNotEmpty &&
+        guard < 100) {
       guard++;
       log('Prefetch available page $guard -> $_nextAvailableUrl');
       await loadMoreAvailable();
@@ -103,7 +114,9 @@ class CheckListController extends GetxController {
   // Public method to prefetch all remaining assigned pages (for Initialize All feature)
   Future<void> prefetchAllAssignedPages() async {
     int guard = 0;
-    while (_nextAssignedUrl != null && _nextAssignedUrl!.isNotEmpty && guard < 100) {
+    while (_nextAssignedUrl != null &&
+        _nextAssignedUrl!.isNotEmpty &&
+        guard < 100) {
       guard++;
       log('Prefetching assigned page $guard for Initialize All');
       await loadMoreAssigned();
@@ -115,7 +128,8 @@ class CheckListController extends GetxController {
 
   // Sync pending questions with progress callback
   Future<void> syncPendingQuestionSubmissionsWithProgress(
-      void Function(int processed, int total, int success, int fail) onProgress) async {
+      void Function(int processed, int total, int success, int fail)
+          onProgress) async {
     int success = 0;
     int fail = 0;
     final clearedKeys = <String>{};
@@ -135,45 +149,59 @@ class CheckListController extends GetxController {
         final comment = entry['comment']?.toString();
         final proj = entry['projectId']?.toString();
         final flat = entry['flatId']?.toString();
-        final rawMediaPaths = (entry['mediaPaths'] as List?)?.cast<String>() ?? <String>[];
+        final rawMediaPaths =
+            (entry['mediaPaths'] as List?)?.cast<String>() ?? <String>[];
         // Filter only existing files and compress before upload
         final existingFiles = <File>[];
         for (final p in rawMediaPaths) {
           final f = File(p);
           if (await f.exists()) {
-            existingFiles.add(await _compressFileIfNeeded(f, maxBytes: 200 * 1024));
+            existingFiles
+                .add(await _compressFileIfNeeded(f, maxBytes: 200 * 1024));
           }
         }
         bool ok = false;
         if (qid != null) {
           if (role == 'MAKER') {
             if (existingFiles.length > 1) {
-              ok = await markAsDoneMaker(qid, makerRemarks: comment, makerMediaList: existingFiles);
+              ok = await markAsDoneMaker(qid,
+                  makerRemarks: comment, makerMediaList: existingFiles);
             } else {
               File? single;
               if (existingFiles.isNotEmpty) single = existingFiles.last;
-              ok = await markAsDoneMaker(qid, makerRemarks: comment, makerMedia: single);
+              ok = await markAsDoneMaker(qid,
+                  makerRemarks: comment, makerMedia: single);
             }
           } else {
             if (optionId != null) {
               if (existingFiles.length > 1) {
-                ok = await submitAnswer(qid, optionId, comment ?? '', inspectorPhotos: existingFiles);
+                ok = await submitAnswer(qid, optionId, comment ?? '',
+                    inspectorPhotos: existingFiles);
               } else {
                 File? single;
                 if (existingFiles.isNotEmpty) single = existingFiles.last;
-                ok = await submitAnswer(qid, optionId, comment ?? '', inspectorPhoto: single);
+                ok = await submitAnswer(qid, optionId, comment ?? '',
+                    inspectorPhoto: single);
               }
             }
           }
         }
         if (ok) {
           success++;
-          await removePendingQuestionSubmission(qid ?? -1, projectIdOverride: proj, flatIdOverride: flat);
-          try { await _cleanupFiles(rawMediaPaths); } catch (_) {}
-          if (proj != null && proj.isNotEmpty && flat != null && flat.isNotEmpty) {
+          await removePendingQuestionSubmission(qid ?? -1,
+              projectIdOverride: proj, flatIdOverride: flat);
+          try {
+            await _cleanupFiles(rawMediaPaths);
+          } catch (_) {}
+          if (proj != null &&
+              proj.isNotEmpty &&
+              flat != null &&
+              flat.isNotEmpty) {
             final key = '${proj}_${flat}';
             if (!clearedKeys.contains(key)) {
-              try { await clearChecklistCacheFor(proj, flat); } catch (_) {}
+              try {
+                await clearChecklistCacheFor(proj, flat);
+              } catch (_) {}
               clearedKeys.add(key);
             }
           }
@@ -191,7 +219,8 @@ class CheckListController extends GetxController {
 
   // Sync pending initializations with progress callback
   Future<void> syncPendingInitializationsWithProgress(
-      void Function(int processed, int total, int success, int fail) onProgress) async {
+      void Function(int processed, int total, int success, int fail)
+          onProgress) async {
     final online = await isOnline();
     final pending = await getAllPendingInitializations();
     final total = pending.length;
@@ -213,9 +242,15 @@ class CheckListController extends GetxController {
         }
         if (ok) {
           success++;
-          await markPendingInitializationSynced(checklistId ?? -1, projectIdOverride: proj, flatIdOverride: flat);
-          if (proj != null && proj.isNotEmpty && flat != null && flat.isNotEmpty) {
-            try { await clearChecklistCacheFor(proj, flat); } catch (_) {}
+          await markPendingInitializationSynced(checklistId ?? -1,
+              projectIdOverride: proj, flatIdOverride: flat);
+          if (proj != null &&
+              proj.isNotEmpty &&
+              flat != null &&
+              flat.isNotEmpty) {
+            try {
+              await clearChecklistCacheFor(proj, flat);
+            } catch (_) {}
           }
         } else {
           fail++;
@@ -239,11 +274,15 @@ class CheckListController extends GetxController {
       bool ok = false;
       if (assigned.containsKey(key)) {
         final raw = assigned.get(key);
-        if (raw is Map && (raw['data'] is List) && (raw['data'] as List).isNotEmpty) ok = true;
+        if (raw is Map &&
+            (raw['data'] is List) &&
+            (raw['data'] as List).isNotEmpty) ok = true;
       }
       if (!ok && available.containsKey(key)) {
         final raw = available.get(key);
-        if (raw is Map && (raw['data'] is List) && (raw['data'] as List).isNotEmpty) ok = true;
+        if (raw is Map &&
+            (raw['data'] is List) &&
+            (raw['data'] as List).isNotEmpty) ok = true;
       }
       if (ok) unitDownloaded.add(key);
       return ok;
@@ -252,7 +291,8 @@ class CheckListController extends GetxController {
     }
   }
 
-  Future<void> downloadUnitForOffline(String projectId, String flatId, String phaseID, String towerID, String levelID) async {
+  Future<void> downloadUnitForOffline(String projectId, String flatId,
+      String phaseID, String towerID, String levelID) async {
     final key = unitKey(projectId, flatId);
     if (unitDownloading.contains(key)) return; // already running
     unitDownloading.add(key);
@@ -283,9 +323,10 @@ class CheckListController extends GetxController {
       // Fetch assigned
       unitDownloadProgress[key] = 0.35;
       if (initUser) {
-        await fetchCheckListIntializer(projectId, flatId,phaseID,levelID,towerID);
+        await fetchCheckListIntializer(
+            projectId, flatId, phaseID, levelID, towerID);
       } else {
-        await fetchCheckList(projectId, flatId,phaseID,levelID,towerID);
+        await fetchCheckList(projectId, flatId, phaseID, levelID, towerID);
       }
 
       // Prefetch all remaining assigned pages and cache
@@ -295,9 +336,10 @@ class CheckListController extends GetxController {
       // Fetch available
       unitDownloadProgress[key] = 0.7;
       if (initUser) {
-        await fetchAvailableToMeIntializer(projectId, flatId, phaseID, levelID, towerID);
+        await fetchAvailableToMeIntializer(
+            projectId, flatId, phaseID, levelID, towerID);
       } else {
-        await fetchAvailableToMe(projectId, flatId,phaseID,levelID,towerID);
+        await fetchAvailableToMe(projectId, flatId, phaseID, levelID, towerID);
       }
 
       // Prefetch all remaining available pages and cache
@@ -307,7 +349,7 @@ class CheckListController extends GetxController {
       // Verify cache
       final ok = await isUnitCached(projectId, flatId);
       unitDownloadProgress[key] = ok ? 1.0 : 0.0;
-      if(!ok){
+      if (!ok) {
         showToastDialog(msg: "No Checklist Available");
       }
       if (ok) unitDownloaded.add(key);
@@ -323,10 +365,12 @@ class CheckListController extends GetxController {
   }
 
   // Check if a specific question is already queued as pending for current/specified unit
-  Future<bool> isQuestionSubmissionPending(int questionId, {String? projectIdOverride, String? flatIdOverride}) async {
+  Future<bool> isQuestionSubmissionPending(int questionId,
+      {String? projectIdOverride, String? flatIdOverride}) async {
     try {
       final box = await Hive.openBox(_pendingQuestionBox);
-      final key = _composePendingKey(questionId, projectIdOverride ?? projectId, flatIdOverride ?? flatId);
+      final key = _composePendingKey(
+          questionId, projectIdOverride ?? projectId, flatIdOverride ?? flatId);
       return box.containsKey(key);
     } catch (_) {
       return false;
@@ -342,7 +386,8 @@ class CheckListController extends GetxController {
         final v = box.get(k);
         if (v is Map) {
           final map = Map<String, dynamic>.from(v as Map);
-          if (map['projectId']?.toString() == (projectId ?? '') && map['flatId']?.toString() == (flatId ?? '')) {
+          if (map['projectId']?.toString() == (projectId ?? '') &&
+              map['flatId']?.toString() == (flatId ?? '')) {
             final qid = map['questionId'];
             if (qid is int) ids.add(qid);
           }
@@ -409,15 +454,18 @@ class CheckListController extends GetxController {
     return pending;
   }
 
-  Future<void> removePendingQuestionSubmission(int questionId, {String? projectIdOverride, String? flatIdOverride}) async {
+  Future<void> removePendingQuestionSubmission(int questionId,
+      {String? projectIdOverride, String? flatIdOverride}) async {
     try {
       final box = await Hive.openBox(_pendingQuestionBox);
-      final key = _composePendingKey(questionId, projectIdOverride ?? projectId, flatIdOverride ?? flatId);
+      final key = _composePendingKey(
+          questionId, projectIdOverride ?? projectId, flatIdOverride ?? flatId);
       await box.delete(key);
     } catch (e) {
       log('Error removing pending question submission: $e');
     }
   }
+
   /// Submit a single initialization (wrapper for batch processing)
   /// Called in parallel batches by SyncPendingChecklistController
   Future<void> submitSingleInitialization(Map<String, dynamic> item) async {
@@ -445,7 +493,8 @@ class CheckListController extends GetxController {
       final role = item['role']?.toString().toUpperCase() ?? '';
       final optionId = item['optionId'] as int?;
       final comment = item['comment']?.toString();
-      final rawMediaPaths = (item['mediaPaths'] as List?)?.cast<String>() ?? <String>[];
+      final rawMediaPaths =
+          (item['mediaPaths'] as List?)?.cast<String>() ?? <String>[];
 
       if (qid == null) {
         throw Exception('Invalid questionId in pending submission');
@@ -456,7 +505,8 @@ class CheckListController extends GetxController {
       for (final p in rawMediaPaths) {
         final f = File(p);
         if (await f.exists()) {
-          existingFiles.add(await _compressFileIfNeeded(f, maxBytes: 200 * 1024));
+          existingFiles
+              .add(await _compressFileIfNeeded(f, maxBytes: 200 * 1024));
         }
       }
 
@@ -552,45 +602,63 @@ class CheckListController extends GetxController {
         final comment = entry['comment']?.toString();
         final proj = entry['projectId']?.toString();
         final flat = entry['flatId']?.toString();
-        final rawMediaPaths = (entry['mediaPaths'] as List?)?.cast<String>() ?? <String>[];
+        final rawMediaPaths =
+            (entry['mediaPaths'] as List?)?.cast<String>() ?? <String>[];
         // Filter only existing files and compress before upload
         final existingFiles = <File>[];
         for (final p in rawMediaPaths) {
           final f = File(p);
           if (await f.exists()) {
-            existingFiles.add(await _compressFileIfNeeded(f, maxBytes: 200 * 1024));
+            existingFiles
+                .add(await _compressFileIfNeeded(f, maxBytes: 200 * 1024));
           }
         }
-        if (qid == null) { fail++; continue; }
+        if (qid == null) {
+          fail++;
+          continue;
+        }
 
         bool ok = false;
         if (role == 'MAKER') {
           // If multiple images, pass list; else single
           if (existingFiles.length > 1) {
-            ok = await markAsDoneMaker(qid, makerRemarks: comment, makerMediaList: existingFiles);
+            ok = await markAsDoneMaker(qid,
+                makerRemarks: comment, makerMediaList: existingFiles);
           } else {
             File? single;
             if (existingFiles.isNotEmpty) single = existingFiles.last;
-            ok = await markAsDoneMaker(qid, makerRemarks: comment, makerMedia: single);
+            ok = await markAsDoneMaker(qid,
+                makerRemarks: comment, makerMedia: single);
           }
         } else {
-          if (optionId == null) { fail++; continue; }
+          if (optionId == null) {
+            fail++;
+            continue;
+          }
           if (existingFiles.length > 1) {
-            ok = await submitAnswer(qid, optionId, comment ?? '', inspectorPhotos: existingFiles);
+            ok = await submitAnswer(qid, optionId, comment ?? '',
+                inspectorPhotos: existingFiles);
           } else {
             File? single;
             if (existingFiles.isNotEmpty) single = existingFiles.last;
-            ok = await submitAnswer(qid, optionId, comment ?? '', inspectorPhoto: single);
+            ok = await submitAnswer(qid, optionId, comment ?? '',
+                inspectorPhoto: single);
           }
         }
 
         if (ok) {
           success++;
-          await removePendingQuestionSubmission(qid, projectIdOverride: proj, flatIdOverride: flat);
+          await removePendingQuestionSubmission(qid,
+              projectIdOverride: proj, flatIdOverride: flat);
           // Cleanup persisted media files
-          try { await _cleanupFiles(rawMediaPaths); } catch (_) {}
+          try {
+            await _cleanupFiles(rawMediaPaths);
+          } catch (_) {}
           // Clear checklist caches for this unit once per run
-          if (proj != null && proj.isNotEmpty && flat != null && flat.isNotEmpty) {
+          if (proj != null &&
+              proj.isNotEmpty &&
+              flat != null &&
+              flat.isNotEmpty) {
             final key = '${proj}_${flat}';
             if (!clearedKeys.contains(key)) {
               try {
@@ -646,13 +714,15 @@ class CheckListController extends GetxController {
     }
   }
 
-  Future<File> _compressFileIfNeeded(File file, {int maxBytes = 200 * 1024}) async {
+  Future<File> _compressFileIfNeeded(File file,
+      {int maxBytes = 200 * 1024}) async {
     try {
       final size = await file.length();
       if (size <= maxBytes) return file;
 
       final dir = await getTemporaryDirectory();
-      final targetPath = '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final targetPath =
+          '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
       final compressedBytes = await FlutterImageCompress.compressWithFile(
         file.absolute.path,
         quality: 70,
@@ -662,7 +732,8 @@ class CheckListController extends GetxController {
         minWidth: 1280,
       );
       if (compressedBytes == null) return file;
-      final result = await File(targetPath).writeAsBytes(compressedBytes, flush: true);
+      final result =
+          await File(targetPath).writeAsBytes(compressedBytes, flush: true);
       final newSize = await result.length();
       return newSize <= size ? result : file;
     } catch (_) {
@@ -681,7 +752,8 @@ class CheckListController extends GetxController {
   }
 
   // Initialize checklist with offline support: if offline, queue as pending
-  Future<bool> initializeChecklist(int checklistId, {String? checklistName}) async {
+  Future<bool> initializeChecklist(int checklistId,
+      {String? checklistName}) async {
     final online = await isOnline();
     if (online) {
       return await startChecklist(checklistId);
@@ -693,13 +765,15 @@ class CheckListController extends GetxController {
   }
 
   // Remove only a specific checklist id from assigned cache for a given unit
-  Future<void> removeChecklistFromAssignedCache(String projectId, String flatId, int checklistId) async {
+  Future<void> removeChecklistFromAssignedCache(
+      String projectId, String flatId, int checklistId) async {
     try {
       final box = await Hive.openBox('assignedChecklistsBox');
       final key = "${projectId}_${flatId}";
       if (!box.containsKey(key)) return;
       final cachedDataRaw = box.get(key);
-      final cachedData = _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
+      final cachedData =
+          _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
       final data = List.from(cachedData['data'] as List);
 
       final updatedData = data.map((item) {
@@ -727,7 +801,8 @@ class CheckListController extends GetxController {
   }
 
   // Add an entry to pending initialization Hive box
-  Future<void> _addPendingInitialization(int checklistId, {String? checklistName}) async {
+  Future<void> _addPendingInitialization(int checklistId,
+      {String? checklistName}) async {
     try {
       final box = await Hive.openBox(_pendingInitBox);
       final entry = {
@@ -745,10 +820,12 @@ class CheckListController extends GetxController {
   }
 
   // Remove a pending initialization entry for current or specified unit
-  Future<void> removePendingInitialization(int checklistId, {String? projectIdOverride, String? flatIdOverride}) async {
+  Future<void> removePendingInitialization(int checklistId,
+      {String? projectIdOverride, String? flatIdOverride}) async {
     try {
       final box = await Hive.openBox(_pendingInitBox);
-      final key = _composePendingKey(checklistId, projectIdOverride ?? projectId, flatIdOverride ?? flatId);
+      final key = _composePendingKey(checklistId,
+          projectIdOverride ?? projectId, flatIdOverride ?? flatId);
       await box.delete(key);
     } catch (e) {
       log('Error removing pending initialization: $e');
@@ -765,8 +842,10 @@ class CheckListController extends GetxController {
     }
   }
 
-  String _pendingKey(int checklistId) => _composePendingKey(checklistId, projectId, flatId);
-  String _composePendingKey(int checklistId, String? proj, String? flat) => '${proj ?? ''}_${flat ?? ''}_$checklistId';
+  String _pendingKey(int checklistId) =>
+      _composePendingKey(checklistId, projectId, flatId);
+  String _composePendingKey(int checklistId, String? proj, String? flat) =>
+      '${proj ?? ''}_${flat ?? ''}_$checklistId';
 
   // Count total pending initializations across all units
   Future<int> getTotalPendingInitializations() async {
@@ -794,8 +873,10 @@ class CheckListController extends GetxController {
   }
 
   // After successful sync of a checklistId, remove from pending
-  Future<void> markPendingInitializationSynced(int checklistId, {String? projectIdOverride, String? flatIdOverride}) async {
-    await removePendingInitialization(checklistId, projectIdOverride: projectIdOverride, flatIdOverride: flatIdOverride);
+  Future<void> markPendingInitializationSynced(int checklistId,
+      {String? projectIdOverride, String? flatIdOverride}) async {
+    await removePendingInitialization(checklistId,
+        projectIdOverride: projectIdOverride, flatIdOverride: flatIdOverride);
   }
 
   // Utility: purge all pending initializations (use with caution)
@@ -849,13 +930,20 @@ class CheckListController extends GetxController {
   }
 
   // Prevent multiple initializations for the same project-flat
-  init({required String projectId, required String flatID,required String phaseID,required String towerID,required String levelID,}) async {
+  init({
+    required String projectId,
+    required String flatID,
+    required String phaseID,
+    required String towerID,
+    required String levelID,
+  }) async {
     final key = "${projectId}_${flatID}";
 
     // If already initialized for this project-flat combination, skip
     if (isInitialized.value && _currentKey == key) {
       // Only skip if we actually have non-empty data in either list
-      final hasData = (checkListData.isNotEmpty || availableToMeData.isNotEmpty);
+      final hasData =
+          (checkListData.isNotEmpty || availableToMeData.isNotEmpty);
       if (hasData) {
         log('Already initialized for $key with cached data, skipping...');
         return;
@@ -906,20 +994,26 @@ class CheckListController extends GetxController {
 
       // If no offline data OR lists are empty, fetch from API
       // if (!hasOfflineData || (checkListData.isEmpty && availableToMeData.isEmpty)) {
-        log('Forcing API fetch for $key (offline missing or empty).');
-        if (isIntializerUser) {
-          await fetchInitConTText(projectID: projectId,phaseID: phaseID,towerID: towerID,levelID: levelID,unitID: flatID);
-          await fetchCheckListIntializer(projectId, flatID,phaseID,levelID,towerID);
-          await fetchAvailableToMeIntializer(projectId, flatID,phaseID,levelID,towerID);
-        } else {
-          await fetchCheckList(projectId, flatID,phaseID,levelID,towerID);
-          await fetchAvailableToMe(projectId, flatID,phaseID,levelID,towerID);
-        }
+      log('Forcing API fetch for $key (offline missing or empty).');
+      if (isIntializerUser) {
+        await fetchInitConTText(
+            projectID: projectId,
+            phaseID: phaseID,
+            towerID: towerID,
+            levelID: levelID,
+            unitID: flatID);
+        await fetchCheckListIntializer(
+            projectId, flatID, phaseID, levelID, towerID);
+        await fetchAvailableToMeIntializer(
+            projectId, flatID, phaseID, levelID, towerID);
+      } else {
+        await fetchCheckList(projectId, flatID, phaseID, levelID, towerID);
+        await fetchAvailableToMe(projectId, flatID, phaseID, levelID, towerID);
+      }
       // }
 
       isInitialized.value = true;
       log('Successfully initialized for $key');
-
     } catch (e, stackTrace) {
       log('Checklist Init Error: $e\n$stackTrace');
       errorMessageAvailable.value = 'Failed to load data.';
@@ -964,7 +1058,8 @@ class CheckListController extends GetxController {
   }
 
   // Cache available checklists after successful API fetch
-  Future<void> _cacheAvailableChecklists(String projectId, String flatId) async {
+  Future<void> _cacheAvailableChecklists(
+      String projectId, String flatId) async {
     try {
       final box = await Hive.openBox('availableChecklistsBox');
       final key = "${projectId}_${flatId}";
@@ -1022,11 +1117,13 @@ class CheckListController extends GetxController {
 
       if (box.containsKey('roomTypes')) {
         final cachedDataRaw = box.get('roomTypes');
-        final cachedData = _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
+        final cachedData =
+            _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
         final data = cachedData['data'] as List;
 
         roomTypeList.value = data.map((json) {
-          final convertedJson = _convertDynamicMap(json) as Map<String, dynamic>;
+          final convertedJson =
+              _convertDynamicMap(json) as Map<String, dynamic>;
           return RoomsModel.fromJson(convertedJson);
         }).toList();
 
@@ -1038,14 +1135,16 @@ class CheckListController extends GetxController {
   }
 
   // Load offline checklists for specific project-flat combination
-  Future<bool> _loadOfflineChecklistsForFlat(String projectId, String flatId) async {
+  Future<bool> _loadOfflineChecklistsForFlat(
+      String projectId, String flatId) async {
     try {
       final key = "${projectId}_${flatId}";
       await _loadOfflineAssignedForKey(key);
       await _loadOfflineAvailableForKey(key);
 
       // Only report true if at least one list actually has data
-      final hasAnyData = (checkListData.isNotEmpty || availableToMeData.isNotEmpty);
+      final hasAnyData =
+          (checkListData.isNotEmpty || availableToMeData.isNotEmpty);
       return hasAnyData;
     } catch (e) {
       log("Error loading offline checklists for $projectId-$flatId: $e");
@@ -1062,7 +1161,8 @@ class CheckListController extends GetxController {
         final cachedDataRaw = box.get(key);
 
         // Convert Map<dynamic, dynamic> to Map<String, dynamic>
-        final cachedData = _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
+        final cachedData =
+            _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
         final data = cachedData['data'] as List;
         _nextAssignedUrl = cachedData['nextUrl'];
 
@@ -1074,7 +1174,8 @@ class CheckListController extends GetxController {
           if (item['assignedToMe'] != null) {
             for (final checklistJson in (item['assignedToMe'] as List)) {
               // Convert each checklist map before parsing
-              final convertedJson = _convertDynamicMap(checklistJson) as Map<String, dynamic>;
+              final convertedJson =
+                  _convertDynamicMap(checklistJson) as Map<String, dynamic>;
               assignedList.add(regular.Checklist.fromJson(convertedJson));
             }
           }
@@ -1109,7 +1210,8 @@ class CheckListController extends GetxController {
         final cachedDataRaw = box.get(key);
 
         // Convert Map<dynamic, dynamic> to Map<String, dynamic>
-        final cachedData = _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
+        final cachedData =
+            _convertDynamicMap(cachedDataRaw) as Map<String, dynamic>;
         final data = cachedData['data'] as List;
         _nextAvailableUrl = cachedData['nextUrl'];
 
@@ -1120,7 +1222,8 @@ class CheckListController extends GetxController {
           if (item['availableForMe'] != null) {
             for (final checklistJson in (item['availableForMe'] as List)) {
               // Convert each checklist map before parsing
-              final convertedJson = _convertDynamicMap(checklistJson) as Map<String, dynamic>;
+              final convertedJson =
+                  _convertDynamicMap(checklistJson) as Map<String, dynamic>;
               availableList.add(regular.Checklist.fromJson(convertedJson));
             }
           }
@@ -1248,22 +1351,22 @@ class CheckListController extends GetxController {
       //   }
       // }
       final accessList = await LocalPreference.getRole();
-        if (accessList.trim().toLowerCase() == 'intializer') {
-          return true;
-        }
-        return false;
+      if (accessList.trim().toLowerCase() == 'intializer') {
+        return true;
+      }
+      return false;
     } catch (e) {
       log('Error checking Intializer role: $e');
       return false;
     }
   }
 
-
   // Method to handle navigation to checklist question screen with role check
   Future navigateToChecklistQuestion(regular.Checklist checklist) async {
     bool isInitializer = await isInitializerUser();
     if (isInitializer) {
-      showToastDialog(msg: "Intializer users cannot access checklist questions");
+      showToastDialog(
+          msg: "Intializer users cannot access checklist questions");
       return;
     }
 
@@ -1279,8 +1382,10 @@ class CheckListController extends GetxController {
       if (projectId != null && flatId != null) {
         try {
           await Future.wait([
-            fetchCheckList(projectId!, flatId!,phaseIDv!, levelIDv!, towerIDv!),
-            fetchAvailableToMe(projectId!, flatId!,phaseIDv!, levelIDv!, towerIDv!),
+            fetchCheckList(
+                projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!),
+            fetchAvailableToMe(
+                projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!),
           ]);
         } catch (_) {}
       }
@@ -1332,7 +1437,8 @@ class CheckListController extends GetxController {
         // Refresh both tabs' sources to be safe
         await Future.wait([
           fetchCheckList(projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!),
-          fetchAvailableToMe(projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!),
+          fetchAvailableToMe(
+              projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!),
         ]);
       }
     }
@@ -1349,7 +1455,8 @@ class CheckListController extends GetxController {
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        roomTypeList.value = (parsed as List).map((v) => RoomsModel.fromJson(v)).toList();
+        roomTypeList.value =
+            (parsed as List).map((v) => RoomsModel.fromJson(v)).toList();
 
         // Cache the room types
         await _cacheRoomTypes();
@@ -1364,13 +1471,8 @@ class CheckListController extends GetxController {
     }
   }
 
-  Future fetchCheckListIntializer(
-      String projectId,
-      String flatID,
-      String phaseID,
-      String levelID,
-      String towerID) async {
-
+  Future fetchCheckListIntializer(String projectId, String flatID,
+      String phaseID, String levelID, String towerID) async {
     final userRole = await LocalPreference.getRole();
     isLoading.value = true;
     errorMessage.value = '';
@@ -1390,15 +1492,13 @@ class CheckListController extends GetxController {
         final parsed = jsonDecode(response.body);
 
         intializer.CheckListModelIntializer checkListModel =
-        intializer.CheckListModelIntializer.fromJson(parsed);
+            intializer.CheckListModelIntializer.fromJson(parsed);
 
-        log(
-            'Intializer CheckListModel results count: ${checkListModel.results?.length}');
+        log('Intializer CheckListModel results count: ${checkListModel.results?.length}');
 
         // Pagination
-        _nextAssignedUrl =
-        checkListModel.next is String &&
-            (checkListModel.next as String).isNotEmpty
+        _nextAssignedUrl = checkListModel.next is String &&
+                (checkListModel.next as String).isNotEmpty
             ? checkListModel.next
             : null;
 
@@ -1406,38 +1506,37 @@ class CheckListController extends GetxController {
         Map<int, List<regular.Checklist>> groupedByRoom = {};
 
         for (var checklist in checkListModel.results ?? []) {
-
           final regChecklist = regular.Checklist(
             id: checklist.id,
 
             // ✅ SAFE items mapping
             items: (checklist.items is List)
                 ? (checklist.items as List)
-                .map((item) => regular.Items(
-              id: item.id,
+                    .map((item) => regular.Items(
+                          id: item.id,
 
-              // ✅ SAFE options mapping
-              options: (item.options is List)
-                  ? (item.options as List)
-                  .map((option) => regular.Options(
-                id: option.id,
-                name: option.name,
-                choice: option.choice,
-                checklistItem: option.checklistItem,
-              ))
-                  .toList()
-                  : null,
+                          // ✅ SAFE options mapping
+                          options: (item.options is List)
+                              ? (item.options as List)
+                                  .map((option) => regular.Options(
+                                        id: option.id,
+                                        name: option.name,
+                                        choice: option.choice,
+                                        checklistItem: option.checklistItem,
+                                      ))
+                                  .toList()
+                              : null,
 
-              roomId: item.roomId,
-              title: item.title,
-              description: item.description,
-              status: item.status,
-              ignoreNow: item.ignoreNow,
-              photoRequired: item.photoRequired,
-              checklist: item.checklist,
-              submissions: item.submissions,
-            ))
-                .toList()
+                          roomId: item.roomId,
+                          title: item.title,
+                          description: item.description,
+                          status: item.status,
+                          ignoreNow: item.ignoreNow,
+                          photoRequired: item.photoRequired,
+                          checklist: item.checklist,
+                          submissions: item.submissions,
+                        ))
+                    .toList()
                 : null,
 
             name: checklist.name,
@@ -1480,15 +1579,14 @@ class CheckListController extends GetxController {
 
         checkListData.value = assignedResults;
 
-        log(
-            'Final Intializer Assign To Me checkListData length: ${checkListData.length}');
+        log('Final Intializer Assign To Me checkListData length: ${checkListData.length}');
       } else {
         // API failed → try offline
         await _loadOfflineChecklistsForFlat(projectId, flatID);
 
         if (checkListData.isEmpty) {
           errorMessage.value =
-          'Failed to load Intializer Assign To Me checklist data. Status: ${response.statusCode}';
+              'Failed to load Intializer Assign To Me checklist data. Status: ${response.statusCode}';
 
           log('Intializer Error response: ${response.body}');
         }
@@ -1499,7 +1597,7 @@ class CheckListController extends GetxController {
 
       if (checkListData.isEmpty) {
         errorMessage.value =
-        'Error loading Intializer Assign To Me checklist data: $e';
+            'Error loading Intializer Assign To Me checklist data: $e';
 
         log('Intializer Exception caught: $e');
         log('Stack trace: $stackTrace');
@@ -1635,14 +1733,8 @@ class CheckListController extends GetxController {
   //   }
   // }
 
-
-  Future fetchAvailableToMeIntializer(
-      String projectId,
-      String flatID,
-      String phaseID,
-      String levelID,
-      String towerID) async {
-
+  Future fetchAvailableToMeIntializer(String projectId, String flatID,
+      String phaseID, String levelID, String towerID) async {
     errorMessageAvailable.value = '';
     final userRole = await LocalPreference.getRole();
 
@@ -1663,9 +1755,9 @@ class CheckListController extends GetxController {
         final model = intializer.CheckListModelIntializer.fromJson(parsed);
 
         _nextAvailableUrl =
-        model.next is String && (model.next as String).isNotEmpty
-            ? model.next
-            : null;
+            model.next is String && (model.next as String).isNotEmpty
+                ? model.next
+                : null;
 
         log('Results count: ${model.results?.length}');
 
@@ -1676,28 +1768,30 @@ class CheckListController extends GetxController {
 
         if (model.results != null) {
           for (var checklist in model.results!) {
-
             /// 🔁 Convert to regular model
             final regChecklist = regular.Checklist(
               id: checklist.id,
-              items: checklist.items?.map((item) => regular.Items(
-                id: item.id,
-                options: item.options?.map((option) =>
-                    regular.Options(
-                      id: option.id,
-                      name: option.name,
-                      choice: option.choice,
-                      checklistItem: option.checklistItem,
-                    )).toList(),
-                roomId: item.roomId,
-                title: item.title,
-                description: item.description,
-                status: item.status,
-                ignoreNow: item.ignoreNow,
-                photoRequired: item.photoRequired,
-                checklist: item.checklist,
-                submissions: item.submissions,
-              )).toList(),
+              items: checklist.items
+                  ?.map((item) => regular.Items(
+                        id: item.id,
+                        options: item.options
+                            ?.map((option) => regular.Options(
+                                  id: option.id,
+                                  name: option.name,
+                                  choice: option.choice,
+                                  checklistItem: option.checklistItem,
+                                ))
+                            .toList(),
+                        roomId: item.roomId,
+                        title: item.title,
+                        description: item.description,
+                        status: item.status,
+                        ignoreNow: item.ignoreNow,
+                        photoRequired: item.photoRequired,
+                        checklist: item.checklist,
+                        submissions: item.submissions,
+                      ))
+                  .toList(),
               name: checklist.name,
               description: checklist.description,
               status: checklist.status,
@@ -1756,33 +1850,33 @@ class CheckListController extends GetxController {
 
         if (availableToMeData.isEmpty) {
           errorMessageAvailable.value =
-          'Failed to load checklist data. Status: ${response.statusCode}';
+              'Failed to load checklist data. Status: ${response.statusCode}';
         }
       }
     } catch (e, stackTrace) {
       await _loadOfflineChecklistsForFlat(projectId, flatID);
 
       if (availableToMeData.isEmpty) {
-        errorMessageAvailable.value =
-        'Error loading checklist data: $e';
+        errorMessageAvailable.value = 'Error loading checklist data: $e';
         log('Exception: $e');
         log('Stack: $stackTrace');
       }
     }
   }
 
-
-
-  Future fetchCheckList(String projectId, String flatID,String phaseID,String levelID,String towerID) async {
+  Future fetchCheckList(String projectId, String flatID, String phaseID,
+      String levelID, String towerID) async {
     isLoading.value = true;
     final userRole = await LocalPreference.getRole();
     errorMessage.value = '';
     try {
-      String url = "${ApplicationUrl.checkList}project_id=$projectId&flat_id=$flatID&role_id=$userRole&phase_id=$phaseID&tower_id=$towerID&building_id=$towerID&level_id=$levelID";
+      String url =
+          "${ApplicationUrl.checkList}project_id=$projectId&flat_id=$flatID&role_id=$userRole&phase_id=$phaseID&tower_id=$towerID&building_id=$towerID&level_id=$levelID";
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        regular.CheckListModelCSM checkListModel = regular.CheckListModelCSM.fromJson(parsed);
+        regular.CheckListModelCSM checkListModel =
+            regular.CheckListModelCSM.fromJson(parsed);
         log('CheckListModel results count: ${checkListModel.results?.length}');
         log('=== DEBUG ROOM TYPES ===');
         for (var roomType in roomTypeList) {
@@ -1797,7 +1891,8 @@ class CheckListController extends GetxController {
         log('=== END DEBUG ===');
 
         // set next for pagination
-        _nextAssignedUrl = checkListModel.next is String && (checkListModel.next as String).isNotEmpty
+        _nextAssignedUrl = checkListModel.next is String &&
+                (checkListModel.next as String).isNotEmpty
             ? checkListModel.next
             : null;
 
@@ -1805,7 +1900,8 @@ class CheckListController extends GetxController {
         if (checkListModel.results != null) {
           for (var result in checkListModel.results!) {
             log('Room ${result.roomId}: assignedToMe=${result.assignedToMe?.length}, availableForMe=${result.availableForMe?.length}');
-            if (result.assignedToMe != null && result.assignedToMe!.isNotEmpty) {
+            if (result.assignedToMe != null &&
+                result.assignedToMe!.isNotEmpty) {
               assignedResults.add(result);
             }
           }
@@ -1823,7 +1919,8 @@ class CheckListController extends GetxController {
         // If API fails, try loading from cache
         await _loadOfflineChecklistsForFlat(projectId, flatID);
         if (checkListData.isEmpty) {
-          errorMessage.value = 'Failed to load Assign To Me checklist data. Status: ${response.statusCode}';
+          errorMessage.value =
+              'Failed to load Assign To Me checklist data. Status: ${response.statusCode}';
           log('Error response: ${response.body}');
         }
       }
@@ -1840,13 +1937,15 @@ class CheckListController extends GetxController {
     }
   }
 
-  Future fetchAvailableToMe(String projectId, String flatID,String phaseID,String levelID,String towerID) async {
+  Future fetchAvailableToMe(String projectId, String flatID, String phaseID,
+      String levelID, String towerID) async {
     // isLoadingAvailable.value = true;
     errorMessageAvailable.value = '';
     final userRole = await LocalPreference.getRole();
     try {
       // API call without status filter - returns both assigned_to_me and available_for_me
-      String url = "${ApplicationUrl.checkList}project_id=$projectId&flat_id=$flatID&role_id=$userRole&phase_id=$phaseID&tower_id=$towerID&building_id=$towerID&level_id=$levelID&limit=50&offset=0";
+      String url =
+          "${ApplicationUrl.checkList}project_id=$projectId&flat_id=$flatID&role_id=$userRole&phase_id=$phaseID&tower_id=$towerID&building_id=$towerID&level_id=$levelID&limit=50&offset=0";
       log('Fetching Available To Me checklist from URL: $url');
       final response = await getHttp(url);
       log('Available To Me Response status code: ${response.statusCode}');
@@ -1854,15 +1953,18 @@ class CheckListController extends GetxController {
 
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        regular.CheckListModelCSM checkListModel = regular.CheckListModelCSM.fromJson(parsed);
+        regular.CheckListModelCSM checkListModel =
+            regular.CheckListModelCSM.fromJson(parsed);
 
-        userGeneratedChecklists.assignAll(checkListModel.userGeneratedChecklists ?? []);
+        userGeneratedChecklists
+            .assignAll(checkListModel.userGeneratedChecklists ?? []);
         trackedChecklists.assignAll(checkListModel.trackedChecklists ?? []);
 
         log('Available To Me CheckListModel results count: ${checkListModel.results?.length}');
 
         // set next for pagination
-        _nextAvailableUrl = checkListModel.next is String && (checkListModel.next as String).isNotEmpty
+        _nextAvailableUrl = checkListModel.next is String &&
+                (checkListModel.next as String).isNotEmpty
             ? checkListModel.next
             : null;
 
@@ -1871,7 +1973,8 @@ class CheckListController extends GetxController {
         if (checkListModel.results != null) {
           for (var result in checkListModel.results!) {
             log('Room ${result.roomId}: assignedToMe=${result.assignedToMe?.length}, availableForMe=${result.availableForMe?.length}');
-            if (result.availableForMe != null && result.availableForMe!.isNotEmpty) {
+            if (result.availableForMe != null &&
+                result.availableForMe!.isNotEmpty) {
               availableResults.add(result);
             }
           }
@@ -1889,7 +1992,8 @@ class CheckListController extends GetxController {
         // If API fails, try loading from cache
         await _loadOfflineChecklistsForFlat(projectId, flatID);
         if (availableToMeData.isEmpty) {
-          errorMessageAvailable.value = 'Failed to load Available To Me checklist data. Status: ${response.statusCode}';
+          errorMessageAvailable.value =
+              'Failed to load Available To Me checklist data. Status: ${response.statusCode}';
           log('Available To Me Error response: ${response.body}');
         }
       }
@@ -1897,7 +2001,8 @@ class CheckListController extends GetxController {
       // On error, try loading from cache
       await _loadOfflineChecklistsForFlat(projectId, flatID);
       if (availableToMeData.isEmpty) {
-        errorMessageAvailable.value = 'Error loading Available To Me checklist data: $e';
+        errorMessageAvailable.value =
+            'Error loading Available To Me checklist data: $e';
         log('Available To Me Exception caught: $e');
         log('Stack trace: $stackTrace');
       }
@@ -2013,7 +2118,6 @@ class CheckListController extends GetxController {
   //   }
   // }
 
-
   Future loadMoreAssigned() async {
     if (_nextAssignedUrl == null ||
         _nextAssignedUrl!.isEmpty ||
@@ -2028,39 +2132,40 @@ class CheckListController extends GetxController {
         final parsed = jsonDecode(response.body);
 
         if (isIntializerUser) {
-          final model =
-          intializer.CheckListModelIntializer.fromJson(parsed);
+          final model = intializer.CheckListModelIntializer.fromJson(parsed);
 
           _nextAssignedUrl =
-          model.next is String && (model.next as String).isNotEmpty
-              ? model.next
-              : null;
+              model.next is String && (model.next as String).isNotEmpty
+                  ? model.next
+                  : null;
 
           final Map<int, List<regular.Checklist>> groupedByRoom = {};
 
           if (model.results != null) {
             for (var checklist in model.results!) {
-
               final regChecklist = regular.Checklist(
                 id: checklist.id,
-                items: checklist.items?.map((item) => regular.Items(
-                  id: item.id,
-                  options: item.options?.map((option) =>
-                      regular.Options(
-                        id: option.id,
-                        name: option.name,
-                        choice: option.choice,
-                        checklistItem: option.checklistItem,
-                      )).toList(),
-                  roomId: item.roomId,
-                  title: item.title,
-                  description: item.description,
-                  status: item.status,
-                  ignoreNow: item.ignoreNow,
-                  photoRequired: item.photoRequired,
-                  checklist: item.checklist,
-                  submissions: item.submissions,
-                )).toList(),
+                items: checklist.items
+                    ?.map((item) => regular.Items(
+                          id: item.id,
+                          options: item.options
+                              ?.map((option) => regular.Options(
+                                    id: option.id,
+                                    name: option.name,
+                                    choice: option.choice,
+                                    checklistItem: option.checklistItem,
+                                  ))
+                              .toList(),
+                          roomId: item.roomId,
+                          title: item.title,
+                          description: item.description,
+                          status: item.status,
+                          ignoreNow: item.ignoreNow,
+                          photoRequired: item.photoRequired,
+                          checklist: item.checklist,
+                          submissions: item.submissions,
+                        ))
+                    .toList(),
                 name: checklist.name,
                 description: checklist.description,
                 status: checklist.status,
@@ -2112,7 +2217,6 @@ class CheckListController extends GetxController {
       isLoadingMoreAssigned.value = false;
     }
   }
-
 
   // Load more for Available To Me
   // Future loadMoreAvailable() async {
@@ -2221,7 +2325,6 @@ class CheckListController extends GetxController {
   //   }
   // }
 
-
   Future loadMoreAvailable() async {
     if (_nextAvailableUrl == null ||
         _nextAvailableUrl!.isEmpty ||
@@ -2236,39 +2339,40 @@ class CheckListController extends GetxController {
         final parsed = jsonDecode(response.body);
 
         if (isIntializerUser) {
-          final model =
-          intializer.CheckListModelIntializer.fromJson(parsed);
+          final model = intializer.CheckListModelIntializer.fromJson(parsed);
 
           _nextAvailableUrl =
-          model.next is String && (model.next as String).isNotEmpty
-              ? model.next
-              : null;
+              model.next is String && (model.next as String).isNotEmpty
+                  ? model.next
+                  : null;
 
           final Map<int, List<regular.Checklist>> groupedByRoom = {};
 
           if (model.results != null) {
             for (var checklist in model.results!) {
-
               final regChecklist = regular.Checklist(
                 id: checklist.id,
-                items: checklist.items?.map((item) => regular.Items(
-                  id: item.id,
-                  options: item.options?.map((option) =>
-                      regular.Options(
-                        id: option.id,
-                        name: option.name,
-                        choice: option.choice,
-                        checklistItem: option.checklistItem,
-                      )).toList(),
-                  roomId: item.roomId,
-                  title: item.title,
-                  description: item.description,
-                  status: item.status,
-                  ignoreNow: item.ignoreNow,
-                  photoRequired: item.photoRequired,
-                  checklist: item.checklist,
-                  submissions: item.submissions,
-                )).toList(),
+                items: checklist.items
+                    ?.map((item) => regular.Items(
+                          id: item.id,
+                          options: item.options
+                              ?.map((option) => regular.Options(
+                                    id: option.id,
+                                    name: option.name,
+                                    choice: option.choice,
+                                    checklistItem: option.checklistItem,
+                                  ))
+                              .toList(),
+                          roomId: item.roomId,
+                          title: item.title,
+                          description: item.description,
+                          status: item.status,
+                          ignoreNow: item.ignoreNow,
+                          photoRequired: item.photoRequired,
+                          checklist: item.checklist,
+                          submissions: item.submissions,
+                        ))
+                    .toList(),
                 name: checklist.name,
                 description: checklist.description,
                 status: checklist.status,
@@ -2321,7 +2425,6 @@ class CheckListController extends GetxController {
     }
   }
 
-
   void _mergeAssigned(List<regular.Results> incoming) {
     final current = List<regular.Results>.from(checkListData);
     for (final inc in incoming) {
@@ -2365,42 +2468,54 @@ class CheckListController extends GetxController {
   // Prefetch helpers to improve initial UX: try to load more pages so that
   // (a) more categories (rooms) are visible immediately, and
   // (b) each room has up to [minPerRoom] items if available.
-  Future _prefetchAssignedInitial({int minPerRoom = 10, int maxPages = 5}) async {
+  Future _prefetchAssignedInitial(
+      {int minPerRoom = 10, int maxPages = 5}) async {
     int pages = 0;
     int lastRoomCount = checkListData.length;
 
-    while (pages < maxPages && _nextAssignedUrl != null && _nextAssignedUrl!.isNotEmpty) {
+    while (pages < maxPages &&
+        _nextAssignedUrl != null &&
+        _nextAssignedUrl!.isNotEmpty) {
       await loadMoreAssigned();
       pages++;
 
       // If no new rooms were added and all rooms meet threshold, stop early
       final currentRoomCount = checkListData.length;
-      if (currentRoomCount == lastRoomCount && !_hasRoomBelowThreshold(checkListData, minPerRoom, assigned: true)) {
+      if (currentRoomCount == lastRoomCount &&
+          !_hasRoomBelowThreshold(checkListData, minPerRoom, assigned: true)) {
         break;
       }
       lastRoomCount = currentRoomCount;
     }
   }
 
-  Future _prefetchAvailableInitial({int minPerRoom = 10, int maxPages = 5}) async {
+  Future _prefetchAvailableInitial(
+      {int minPerRoom = 10, int maxPages = 5}) async {
     int pages = 0;
     int lastRoomCount = availableToMeData.length;
 
-    while (pages < maxPages && _nextAvailableUrl != null && _nextAvailableUrl!.isNotEmpty) {
+    while (pages < maxPages &&
+        _nextAvailableUrl != null &&
+        _nextAvailableUrl!.isNotEmpty) {
       await loadMoreAvailable();
       pages++;
 
       final currentRoomCount = availableToMeData.length;
-      if (currentRoomCount == lastRoomCount && !_hasRoomBelowThreshold(availableToMeData, minPerRoom, assigned: false)) {
+      if (currentRoomCount == lastRoomCount &&
+          !_hasRoomBelowThreshold(availableToMeData, minPerRoom,
+              assigned: false)) {
         break;
       }
       lastRoomCount = currentRoomCount;
     }
   }
 
-  bool _hasRoomBelowThreshold(List<regular.Results> data, int minPerRoom, {required bool assigned}) {
+  bool _hasRoomBelowThreshold(List<regular.Results> data, int minPerRoom,
+      {required bool assigned}) {
     for (final r in data) {
-      final len = assigned ? (r.assignedToMe?.length ?? 0) : (r.availableForMe?.length ?? 0);
+      final len = assigned
+          ? (r.assignedToMe?.length ?? 0)
+          : (r.availableForMe?.length ?? 0);
       if (len > 0 && len < minPerRoom) return true;
     }
     return false;
@@ -2409,7 +2524,8 @@ class CheckListController extends GetxController {
   // Method to start/initialize a checklist
   Future<bool> startChecklist(int checklistId) async {
     try {
-      String url = '${ApplicationUrl.baseUrlCheckList}start-checklist/$checklistId/';
+      String url =
+          '${ApplicationUrl.baseUrlCheckList}start-checklist/$checklistId/';
       log('Starting checklist with URL: $url');
       final response = await postHttp(url, '{}');
       log('Start checklist response status: ${response.statusCode}');
@@ -2421,13 +2537,16 @@ class CheckListController extends GetxController {
         try {
           removeChecklistFromAssigned(checklistId);
           if (projectId != null && flatId != null) {
-            await removeChecklistFromAssignedCache(projectId!, flatId!, checklistId);
+            await removeChecklistFromAssignedCache(
+                projectId!, flatId!, checklistId);
             // Refresh Available To Me so the initialized checklist appears there
             try {
               if (isIntializerUser) {
-                await fetchAvailableToMeIntializer(projectId!, flatId!,phaseIDv!, levelIDv!, towerIDv!);
+                await fetchAvailableToMeIntializer(
+                    projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!);
               } else {
-                await fetchAvailableToMe(projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!);
+                await fetchAvailableToMe(
+                    projectId!, flatId!, phaseIDv!, levelIDv!, towerIDv!);
               }
             } catch (e) {
               log('Error refreshing Available To Me after start: $e');
@@ -2451,10 +2570,12 @@ class CheckListController extends GetxController {
   }
 
   // Method to submit answer for a question
-  Future<bool> submitAnswer(int questionId, int optionId, String comment, {File? inspectorPhoto, List<File>? inspectorPhotos}) async {
+  Future<bool> submitAnswer(int questionId, int optionId, String comment,
+      {File? inspectorPhoto, List<File>? inspectorPhotos}) async {
     final token = await ApiServices.accessToken();
     try {
-      String url = '${ApplicationUrl.baseUrlCheckList}Decsion-makeing-forSuer-Inspector/';
+      String url =
+          '${ApplicationUrl.baseUrlCheckList}Decsion-makeing-forSuer-Inspector/';
       final userRole = await LocalPreference.getRole();
       // Map field names based on role
       String remarkField = 'check_remark';
@@ -2472,7 +2593,8 @@ class CheckListController extends GetxController {
       }
 
       // If more than one image is provided, send JSON with base64 list as per requirement
-      final multiList = (inspectorPhotos ?? [])..removeWhere((f) => f.path.isEmpty);
+      final multiList = (inspectorPhotos ?? [])
+        ..removeWhere((f) => f.path.isEmpty);
       if (multiList.length > 1) {
         final mediaList = <String>[];
         for (final f in multiList) {
@@ -2480,7 +2602,8 @@ class CheckListController extends GetxController {
             final bytes = await f.readAsBytes();
             final b64 = base64Encode(bytes);
             final isPng = f.path.toLowerCase().endsWith('.png');
-            final prefix = isPng ? 'data:image/png;base64,' : 'data:image/jpeg;base64,';
+            final prefix =
+                isPng ? 'data:image/png;base64,' : 'data:image/jpeg;base64,';
             mediaList.add(prefix + b64);
           } catch (e) {
             log('Error encoding file ${f.path}: $e');
@@ -2527,7 +2650,8 @@ class CheckListController extends GetxController {
       request.fields[remarkField] = comment;
 
       if (inspectorPhoto != null) {
-        request.files.add(await http.MultipartFile.fromPath(photoField, inspectorPhoto.path));
+        request.files.add(
+            await http.MultipartFile.fromPath(photoField, inspectorPhoto.path));
       }
 
       var response = await request.send();
@@ -2547,11 +2671,11 @@ class CheckListController extends GetxController {
 
   // Call mark-as-done-maker API for MAKER role with optional remarks and media
   Future<bool> markAsDoneMaker(
-      int checklistItemId, {
-        String? makerRemarks,
-        File? makerMedia,
-        List<File>? makerMediaList,
-      }) async {
+    int checklistItemId, {
+    String? makerRemarks,
+    File? makerMedia,
+    List<File>? makerMediaList,
+  }) async {
     try {
       final token = await ApiServices.accessToken();
       final url = '${ApplicationUrl.baseUrlCheckList}done-maker/';
@@ -2564,7 +2688,8 @@ class CheckListController extends GetxController {
             final bytes = await f.readAsBytes();
             final b64 = base64Encode(bytes);
             final isPng = f.path.toLowerCase().endsWith('.png');
-            final prefix = isPng ? 'data:image/png;base64,' : 'data:image/jpeg;base64,';
+            final prefix =
+                isPng ? 'data:image/png;base64,' : 'data:image/jpeg;base64,';
             mediaList.add(prefix + b64);
           } catch (e) {
             log('Error encoding maker file ${f.path}: $e');
@@ -2573,7 +2698,8 @@ class CheckListController extends GetxController {
 
         final body = {
           'checklist_item_id': checklistItemId,
-          if (makerRemarks != null && makerRemarks.isNotEmpty) 'maker_remark': makerRemarks,
+          if (makerRemarks != null && makerRemarks.isNotEmpty)
+            'maker_remark': makerRemarks,
           'maker_media_multi': mediaList,
         };
 
@@ -2608,7 +2734,8 @@ class CheckListController extends GetxController {
       }
 
       if (makerMedia != null) {
-        request.files.add(await http.MultipartFile.fromPath('maker_media', makerMedia.path));
+        request.files.add(
+            await http.MultipartFile.fromPath('maker_media', makerMedia.path));
       }
 
       final response = await request.send();
@@ -2628,15 +2755,16 @@ class CheckListController extends GetxController {
   void removeChecklistFromAssigned(int checklistId) {
     final updatedResults = checkListData
         .map((result) {
-      final updatedAssigned = result.assignedToMe?.where((c) => c.id != checklistId).toList();
-      return result.copyWith(assignedToMe: updatedAssigned);
-    })
-        .where((result) => result.assignedToMe != null && result.assignedToMe!.isNotEmpty)
+          final updatedAssigned =
+              result.assignedToMe?.where((c) => c.id != checklistId).toList();
+          return result.copyWith(assignedToMe: updatedAssigned);
+        })
+        .where((result) =>
+            result.assignedToMe != null && result.assignedToMe!.isNotEmpty)
         .toList();
 
     checkListData.value = updatedResults;
   }
-
 
   var initContext = Rxn<InitContextModel>();
 
@@ -2645,28 +2773,29 @@ class CheckListController extends GetxController {
       required String phaseID,
       required String towerID,
       required String levelID,
-      required String unitID}) async{
-    try{
-      String url = "${ApplicationUrl.baseUrlCheckList}init-context/?project_id=$projectID&phase_id=$phaseID&building_id=$towerID&tower_id=$towerID&level_id=$levelID&flat_id=$unitID";
+      required String unitID}) async {
+    try {
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}init-context/?project_id=$projectID&phase_id=$phaseID&building_id=$towerID&tower_id=$towerID&level_id=$levelID&flat_id=$unitID";
       final response = await getHttp(url);
-      if(response.statusCode==200){
+      if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         initContext.value = InitContextModel.fromJson(parsed);
-        if(initContext.value?.message == "Template found"){
+        if (initContext.value?.message == "Template found") {
           await createLiveCheckList(
-              buildingID: initContext.value?.buildingId.toString() ?? "",
-              unitID: unitID,
-              levelID: levelID,
-              phaseID: phaseID,
-              projectID: projectID,
-              purposeID: initContext.value?.purposeId.toString() ?? "",
-              stageID: initContext.value?.stageId.toString() ?? "",
+            buildingID: initContext.value?.buildingId.toString() ?? "",
+            unitID: unitID,
+            levelID: levelID,
+            phaseID: phaseID,
+            projectID: projectID,
+            purposeID: initContext.value?.purposeId.toString() ?? "",
+            stageID: initContext.value?.stageId.toString() ?? "",
           );
         }
-      }else{
+      } else {
         log("${response.statusCode}");
       }
-    }catch(e){
+    } catch (e) {
       log(e.toString());
     }
   }
@@ -2680,54 +2809,46 @@ class CheckListController extends GetxController {
     required String purposeID,
     required String stageID,
   }) async {
-    try{
-      String url = "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
+    try {
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
       final body = {
-        "building_id":buildingID,
-        "flat_id":unitID,
-        "level_id":levelID,
-        "phase_id":phaseID,
-        "project_id":projectID,
-        "purpose_id":purposeID,
-        "stage_id":stageID,
-        "tower_id":buildingID,};
+        "building_id": buildingID,
+        "flat_id": unitID,
+        "level_id": levelID,
+        "phase_id": phaseID,
+        "project_id": projectID,
+        "purpose_id": purposeID,
+        "stage_id": stageID,
+        "tower_id": buildingID,
+      };
       final response = await postHttpToken(url, jsonEncode(body));
-      if(response.statusCode==201){
-
-      }else{
-
-      }
-    }catch(e){
-
-    }
-
+      if (response.statusCode == 201) {
+      } else {}
+    } catch (e) {}
   }
 
-
-
-   var floorData = Rxn<CheckListModelIntializer>();
-   var result =  <Checklist>[].obs;
-
+  var floorData = Rxn<CheckListModelIntializer>();
+  var result = <Checklist>[].obs;
 
   Future<void> fetchTransferChecklist(
       {required String projectID,
-        required String phaseID,
-        required String towerID,
-        required String levelID}) async{
-      try{
-        String url = "${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=intializer&phase_id=$phaseID&level_id=$levelID";
-        final response = await getHttp(url);
-        if(response.statusCode==200){
-          final parsed = jsonDecode(response.body);
-          floorData.value = CheckListModelIntializer.fromJson(parsed);
-          result.value = floorData.value?.results ?? [];
-        }else{
-          log("${response.statusCode}");
-        }
-      }catch(e){
-        log(e.toString());
+      required String phaseID,
+      required String towerID,
+      required String levelID}) async {
+    try {
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=intializer&phase_id=$phaseID&level_id=$levelID";
+      final response = await getHttp(url);
+      if (response.statusCode == 200) {
+        final parsed = jsonDecode(response.body);
+        floorData.value = CheckListModelIntializer.fromJson(parsed);
+        result.value = floorData.value?.results ?? [];
+      } else {
+        log("${response.statusCode}");
       }
+    } catch (e) {
+      log(e.toString());
+    }
   }
-
-
 }

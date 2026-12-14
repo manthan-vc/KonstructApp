@@ -102,7 +102,7 @@ class FloorLevelReportController extends GetxController {
         );
       } else {
         errorMessage.value =
-        'Failed to load report. Status: ${response.statusCode}';
+            'Failed to load report. Status: ${response.statusCode}';
       }
     } catch (e) {
       errorMessage.value = 'Failed to load report: $e';
@@ -126,14 +126,13 @@ class FloorLevelReportController extends GetxController {
       pdfBytes.value = null;
 
       final url = buildDownloadUrl(
-        levelId: levelId,
-        projectId: projectId,
-        towerId: towerId,
-        buildingId: buildingId,
-        roleId: roleId,
-        phaseId: phaseId,
-        checklistId: checklistId
-      );
+          levelId: levelId,
+          projectId: projectId,
+          towerId: towerId,
+          buildingId: buildingId,
+          roleId: roleId,
+          phaseId: phaseId,
+          checklistId: checklistId);
 
       final response = await getHttpBytes(url);
 
@@ -142,7 +141,7 @@ class FloorLevelReportController extends GetxController {
         return true;
       } else {
         errorMessage.value =
-        'Failed to preview report. Status: ${response.statusCode}';
+            'Failed to preview report. Status: ${response.statusCode}';
         return false;
       }
     } catch (e) {
@@ -225,10 +224,13 @@ class FloorLevelReportController extends GetxController {
     for (final stageObj in stages) {
       final stage = Map<String, dynamic>.from(stageObj as Map<String, dynamic>);
       final checklists = (stage['checklists'] as List?) ?? [];
-      final matchedChecklists = checklists.where((checklistObj) {
-        final checklist = checklistObj as Map<String, dynamic>;
-        return ((checklist['id'] ?? 0) as num).toInt() == selectedId;
-      }).map((e) => Map<String, dynamic>.from(e as Map<String, dynamic>)).toList();
+      final matchedChecklists = checklists
+          .where((checklistObj) {
+            final checklist = checklistObj as Map<String, dynamic>;
+            return ((checklist['id'] ?? 0) as num).toInt() == selectedId;
+          })
+          .map((e) => Map<String, dynamic>.from(e as Map<String, dynamic>))
+          .toList();
 
       if (matchedChecklists.isNotEmpty) {
         stage['checklists'] = matchedChecklists;
@@ -258,7 +260,7 @@ class FloorLevelReportController extends GetxController {
       for (final checklistObj in checklists) {
         final checklist = checklistObj as Map<String, dynamic>;
         final questionCounts =
-        checklist['question_counts'] as Map<String, dynamic>?;
+            checklist['question_counts'] as Map<String, dynamic>?;
         total += ((questionCounts?['total'] ?? 0) as num).toInt();
       }
     }
@@ -272,7 +274,7 @@ class FloorLevelReportController extends GetxController {
       for (final checklistObj in checklists) {
         final checklist = checklistObj as Map<String, dynamic>;
         final questionCounts =
-        checklist['question_counts'] as Map<String, dynamic>?;
+            checklist['question_counts'] as Map<String, dynamic>?;
         total += ((questionCounts?['completed'] ?? 0) as num).toInt();
       }
     }
@@ -295,7 +297,8 @@ class FloorLevelReportController extends GetxController {
 
       if (response.statusCode != 200) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: TText('Failed to load PDF (${response.statusCode})')),
+          SnackBar(
+              content: TText('Failed to load PDF (${response.statusCode})')),
         );
         return;
       }
@@ -303,8 +306,8 @@ class FloorLevelReportController extends GetxController {
       final dir = await getTemporaryDirectory();
       final fileName = uri.pathSegments.isNotEmpty
           ? uri.pathSegments.last.isNotEmpty
-          ? uri.pathSegments.last
-          : 'report.pdf'
+              ? uri.pathSegments.last
+              : 'report.pdf'
           : 'report.pdf';
 
       final filePath = '${dir.path}/$fileName';
@@ -313,10 +316,10 @@ class FloorLevelReportController extends GetxController {
       await file.writeAsBytes(response.bodyBytes, flush: true);
 
       Get.to(() => PdfViewerScreen(
-        filePath: filePath,
-        fileName: fileName,
-        isPreviewFile: true,
-      ));
+            filePath: filePath,
+            fileName: fileName,
+            isPreviewFile: true,
+          ));
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: TText('Error while loading PDF: $e')),

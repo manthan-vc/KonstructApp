@@ -129,9 +129,9 @@ class MarkAttendanceModel {
   @override
   int get hashCode {
     return action.hashCode ^
-    attendanceId.hashCode ^
-    checkInAt.hashCode ^
-    checkOutAt.hashCode ^
-    distance.hashCode;
+        attendanceId.hashCode ^
+        checkInAt.hashCode ^
+        checkOutAt.hashCode ^
+        distance.hashCode;
   }
 }

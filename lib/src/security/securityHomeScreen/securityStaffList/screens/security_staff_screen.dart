@@ -51,7 +51,7 @@ class SecurityStaffScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 const TText('No staff found',
                     style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ],
             ),
           );
@@ -108,15 +108,18 @@ class SecurityStaffScreen extends StatelessWidget {
             CircleAvatar(
               radius: 28,
               backgroundColor: ColorConstant.primary.withValues(alpha: 0.1),
-              backgroundImage: photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+              backgroundImage:
+                  photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
               child: photoUrl.isEmpty
                   ? TText(
-                staff.firstName.isNotEmpty ? staff.firstName[0].toUpperCase() : 'S',
-                style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: ColorConstant.primary),
-              )
+                      staff.firstName.isNotEmpty
+                          ? staff.firstName[0].toUpperCase()
+                          : 'S',
+                      style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: ColorConstant.primary),
+                    )
                   : null,
             ),
             const SizedBox(width: 12),
@@ -127,7 +130,8 @@ class SecurityStaffScreen extends StatelessWidget {
                 children: [
                   TText(
                     staff.fullName.isNotEmpty ? staff.fullName : staff.username,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   _infoRow(Icons.phone, staff.phoneNumber),
@@ -137,7 +141,8 @@ class SecurityStaffScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: ColorConstant.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
@@ -156,14 +161,18 @@ class SecurityStaffScreen extends StatelessWidget {
             // Check In/Out button
             Obx(() {
               final isCheckingIn = controller.checkingInMap[staff.id] ?? false;
-              final isCheckedIn = controller.checkedInStatusMap[staff.id] ?? false;
+              final isCheckedIn =
+                  controller.checkedInStatusMap[staff.id] ?? false;
 
               return ElevatedButton(
-                onPressed: isCheckingIn ? null : () => controller.markAttendance(staff),
+                onPressed: isCheckingIn
+                    ? null
+                    : () => controller.markAttendance(staff),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isCheckedIn ? Colors.red : Colors.green,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -174,13 +183,13 @@ class SecurityStaffScreen extends StatelessWidget {
                 ),
                 child: isCheckingIn
                     ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation(Colors.white),
-                  ),
-                )
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                        ),
+                      )
                     : TText(isCheckedIn ? 'Check Out' : 'Check In'),
               );
             }),

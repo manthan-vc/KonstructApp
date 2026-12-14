@@ -64,7 +64,8 @@ class ProfileController extends GetxController {
         final uploadImageModel = UploadImageModel.fromJson(responseData);
 
         // Update profile image in both state and local storage
-        if (uploadImageModel.photoUrl != null && uploadImageModel.photoUrl!.isNotEmpty) {
+        if (uploadImageModel.photoUrl != null &&
+            uploadImageModel.photoUrl!.isNotEmpty) {
           profileImage.value = uploadImageModel.photoUrl!;
           await LocalPreference.setProfileImage(uploadImageModel.photoUrl!);
         }

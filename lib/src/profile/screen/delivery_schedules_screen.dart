@@ -81,7 +81,7 @@ class DeliverySchedulesScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: ColorConstant.primary.withValues(alpha:0.1),
+                    color: ColorConstant.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -118,19 +118,19 @@ class DeliverySchedulesScreen extends StatelessWidget {
             child: ListView.builder(
               controller: controller.scrollController,
               padding: const EdgeInsets.all(20),
-              itemCount:
-              flatScheduleItems.length + (controller.hasMoreData.value ? 1 : 0),
+              itemCount: flatScheduleItems.length +
+                  (controller.hasMoreData.value ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == flatScheduleItems.length) {
                   return Obx(() => controller.isLoadingMore.value
                       ? Container(
-                    padding: const EdgeInsets.all(16),
-                    alignment: Alignment.center,
-                    child: const CircularProgressIndicator(
-                      valueColor:
-                      AlwaysStoppedAnimation(ColorConstant.primary),
-                    ),
-                  )
+                          padding: const EdgeInsets.all(16),
+                          alignment: Alignment.center,
+                          child: const CircularProgressIndicator(
+                            valueColor:
+                                AlwaysStoppedAnimation(ColorConstant.primary),
+                          ),
+                        )
                       : const SizedBox.shrink());
                 }
                 final item = flatScheduleItems[index];
@@ -147,11 +147,11 @@ class DeliverySchedulesScreen extends StatelessWidget {
   }
 
   Widget buildScheduleCard(
-      DeliverySchedulesController controller,
-      Schedule schedule,
-      Mapping? mapping,
-      Target? target,
-      ) {
+    DeliverySchedulesController controller,
+    Schedule schedule,
+    Mapping? mapping,
+    Target? target,
+  ) {
     final remainingDays = controller.calculateRemainingDays(schedule.endDate);
     final batchName = mapping?.mapping.meta.batch;
     String titleText = batchName ?? 'No batch assigned';
@@ -166,13 +166,13 @@ class DeliverySchedulesScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha:0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 2,
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
-        border: Border.all(color: Colors.grey.withValues(alpha:0.1), width: 1),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.1), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -184,9 +184,9 @@ class DeliverySchedulesScreen extends StatelessWidget {
               children: [
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: ColorConstant.primary.withValues(alpha:0.1),
+                    color: ColorConstant.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: TText(
@@ -201,9 +201,9 @@ class DeliverySchedulesScreen extends StatelessWidget {
                 if (schedule.assignees.isNotEmpty)
                   Container(
                     padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: ColorConstant.primary.withValues(alpha:0.1),
+                      color: ColorConstant.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -241,8 +241,7 @@ class DeliverySchedulesScreen extends StatelessWidget {
             infoRow(Icons.business,
                 '${schedule.phaseName} - ${schedule.stageName}'),
             const SizedBox(height: 6),
-            infoRow(
-                Icons.calendar_today,
+            infoRow(Icons.calendar_today,
                 '${controller.formatDate(schedule.startDate)} - ${controller.formatDate(schedule.endDate)}'),
             const SizedBox(height: 12),
             Row(
@@ -250,8 +249,9 @@ class DeliverySchedulesScreen extends StatelessWidget {
                 Icon(
                   Icons.timer,
                   size: 14,
-                  color:
-                  remainingDays < 7 ? ColorConstant.red : ColorConstant.grey,
+                  color: remainingDays < 7
+                      ? ColorConstant.red
+                      : ColorConstant.grey,
                 ),
                 const SizedBox(width: 6),
                 TText(
@@ -259,8 +259,9 @@ class DeliverySchedulesScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color:
-                    remainingDays < 7 ? ColorConstant.red : ColorConstant.grey,
+                    color: remainingDays < 7
+                        ? ColorConstant.red
+                        : ColorConstant.grey,
                   ),
                 ),
               ],
@@ -280,9 +281,9 @@ class DeliverySchedulesScreen extends StatelessWidget {
                     onPressed: () {
                       if (target != null) {
                         Get.to(() => CheckListScreen(
-                          projectId: schedule.project.toString(),
-                          flatID: target.flatId.toString(),
-                        ));
+                              projectId: schedule.project.toString(),
+                              flatID: target.flatId.toString(),
+                            ));
                       }
                     },
                     style: ElevatedButton.styleFrom(

@@ -32,10 +32,11 @@ class NcrDetailsController extends GetxController {
   // Checker verification form state
   final verificationStatusController = TextEditingController();
   final verificationImages = <File>[].obs;
-  Rxn<File> get verificationImage =>
-      Rxn<File>(verificationImages.isNotEmpty ? verificationImages.first : null);
+  Rxn<File> get verificationImage => Rxn<File>(
+      verificationImages.isNotEmpty ? verificationImages.first : null);
 
-  Future<File> compressImageIfNeeded(File file, {int maxBytes = 400 * 1024}) async {
+  Future<File> compressImageIfNeeded(File file,
+      {int maxBytes = 400 * 1024}) async {
     try {
       if (!await file.exists()) return file;
       final originalSize = await file.length();
@@ -115,7 +116,8 @@ class NcrDetailsController extends GetxController {
     if (ncrId <= 0) return;
     try {
       isPreviewingReport.value = true;
-      final url = "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
+      final url =
+          "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
       debugPrint("Previewing NCR Report from: $url");
 
       final response = await getHttp(url);
@@ -205,7 +207,8 @@ class NcrDetailsController extends GetxController {
     if (ncrId <= 0) return;
     try {
       isDownloadingReport.value = true;
-      final url = "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
+      final url =
+          "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
       debugPrint("Downloading NCR Report from: $url");
 
       final response = await getHttp(url);
@@ -307,8 +310,8 @@ class NcrDetailsController extends GetxController {
     isSubmitting.value = true;
     try {
       final token = await LocalPreference.getAccessToken();
-      final uri = Uri.parse(
-          "https://konstruct.world/checklists/ncr/$id/maker-submit/");
+      final uri =
+          Uri.parse("https://konstruct.world/checklists/ncr/$id/maker-submit/");
 
       final request = http.MultipartRequest("POST", uri)
         ..headers["Authorization"] = "Bearer $token"

@@ -26,29 +26,29 @@ class ManualChecklistModel {
 
   ManualChecklistModel(
       {this.id,
-        this.template,
-        this.templateName,
-        this.projectId,
-        this.projectName,
-        this.phaseId,
-        this.phaseName,
-        this.stageId,
-        this.stageName,
-        this.towerId,
-        this.towerName,
-        this.floorId,
-        this.floorName,
-        this.unitId,
-        this.unitName,
-        this.locationText,
-        this.status,
-        this.createdById,
-        this.createdAt,
-        this.totalQuestions,
-        this.completedQuestions,
-        this.pendingQuestions,
-        this.checklistDate,
-        this.checklistTime});
+      this.template,
+      this.templateName,
+      this.projectId,
+      this.projectName,
+      this.phaseId,
+      this.phaseName,
+      this.stageId,
+      this.stageName,
+      this.towerId,
+      this.towerName,
+      this.floorId,
+      this.floorName,
+      this.unitId,
+      this.unitName,
+      this.locationText,
+      this.status,
+      this.createdById,
+      this.createdAt,
+      this.totalQuestions,
+      this.completedQuestions,
+      this.pendingQuestions,
+      this.checklistDate,
+      this.checklistTime});
 
   ManualChecklistModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -60,8 +60,8 @@ class ManualChecklistModel {
         (json['project'] is Map
             ? json['project']['name']
             : (json['project'] is String ? json['project'] : null));
-    phaseId = json['phase_id'] ??
-        (json['phase'] is Map ? json['phase']['id'] : null);
+    phaseId =
+        json['phase_id'] ?? (json['phase'] is Map ? json['phase']['id'] : null);
     phaseName = json['phase_name'] ??
         (json['phase'] is Map
             ? json['phase']['name']

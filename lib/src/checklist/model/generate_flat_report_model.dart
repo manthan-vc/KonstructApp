@@ -35,8 +35,8 @@ class FlatReportResponse {
         reportDate: json["report_date"] ?? "",
         completion: Completion.fromJson(json["completion"]),
         filters: Filters.fromJson(json["filters"]),
-        rooms: List<Room>.from(
-            (json["rooms"] ?? []).map((x) => Room.fromJson(x))),
+        rooms:
+            List<Room>.from((json["rooms"] ?? []).map((x) => Room.fromJson(x))),
         questions: List<dynamic>.from(json["questions"] ?? []),
         stage: json["stage"],
         stages: List<dynamic>.from(json["stages"] ?? []),
@@ -70,17 +70,17 @@ class FlatInfo {
   });
 
   factory FlatInfo.fromJson(Map<String, dynamic> json) => FlatInfo(
-    id: json["id"],
-    project: json["project"],
-    building: json["building"],
-    level: json["level"],
-    flattype: json["flattype"],
-    number: json["number"] ?? "",
-    projectName: json["project_name"] ?? "",
-    buildingName: json["building_name"] ?? "",
-    levelName: json["level_name"] ?? "",
-    flattypeName: json["flattype_name"] ?? "",
-  );
+        id: json["id"],
+        project: json["project"],
+        building: json["building"],
+        level: json["level"],
+        flattype: json["flattype"],
+        number: json["number"] ?? "",
+        projectName: json["project_name"] ?? "",
+        buildingName: json["building_name"] ?? "",
+        levelName: json["level_name"] ?? "",
+        flattypeName: json["flattype_name"] ?? "",
+      );
 }
 
 class Summary {
@@ -97,11 +97,11 @@ class Summary {
   });
 
   factory Summary.fromJson(Map<String, dynamic> json) => Summary(
-    totalCheckpoints: json["total_checkpoints"] ?? 0,
-    pending: json["pending"] ?? 0,
-    completed: json["completed"] ?? 0,
-    rejected: json["rejected"] ?? 0,
-  );
+        totalCheckpoints: json["total_checkpoints"] ?? 0,
+        pending: json["pending"] ?? 0,
+        completed: json["completed"] ?? 0,
+        rejected: json["rejected"] ?? 0,
+      );
 }
 
 class Completion {
@@ -109,8 +109,8 @@ class Completion {
   Completion({required this.isCompleted});
 
   factory Completion.fromJson(Map<String, dynamic> json) => Completion(
-    isCompleted: json["is_completed"] ?? false,
-  );
+        isCompleted: json["is_completed"] ?? false,
+      );
 }
 
 class Filters {
@@ -137,16 +137,16 @@ class Filters {
   });
 
   factory Filters.fromJson(Map<String, dynamic> json) => Filters(
-    fromDate: json["from_date"],
-    toDate: json["to_date"],
-    decisionRole: json["decision_role"] ?? "",
-    outcome: json["outcome"] ?? "",
-    withPhotos: json["with_photos"] ?? false,
-    stageId: json["stage_id"],
-    stageName: json["stage_name"],
-    category: json["category"] ?? "",
-    categoryId: json["category_id"],
-  );
+        fromDate: json["from_date"],
+        toDate: json["to_date"],
+        decisionRole: json["decision_role"] ?? "",
+        outcome: json["outcome"] ?? "",
+        withPhotos: json["with_photos"] ?? false,
+        stageId: json["stage_id"],
+        stageName: json["stage_name"],
+        category: json["category"] ?? "",
+        categoryId: json["category_id"],
+      );
 }
 
 class Room {
@@ -159,7 +159,7 @@ class Room {
   });
 
   factory Room.fromJson(Map<String, dynamic> json) => Room(
-    id: json["id"],
-    name: json["name"] ?? "",
-  );
+        id: json["id"],
+        name: json["name"] ?? "",
+      );
 }

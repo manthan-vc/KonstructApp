@@ -11,7 +11,8 @@ class SafetyObservationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SafetyObservationController controller = Get.put(SafetyObservationController());
+    final SafetyObservationController controller =
+        Get.put(SafetyObservationController());
     final padding = MediaQuery.of(context).size.width * 0.04;
 
     return DefaultTabController(
@@ -64,7 +65,8 @@ class SafetyObservationScreen extends StatelessWidget {
                       ),
                       child: TabBar(
                         onTap: (index) {
-                          String filterName = ["All", "Assignor", "Assignee"][index];
+                          String filterName =
+                              ["All", "Assignor", "Assignee"][index];
                           controller.updateFilter(filterName);
                         },
                         indicator: BoxDecoration(
@@ -106,14 +108,16 @@ class SafetyObservationScreen extends StatelessWidget {
                               controller: controller.searchController,
                               onChanged: controller.updateSearchQuery,
                               decoration: InputDecoration(
-                                prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                                prefixIcon:
+                                    Icon(Icons.search, color: Colors.grey[600]),
                                 hintText: 'Search',
                                 hintStyle: TextStyle(
                                   color: Colors.grey[600],
                                   fontFamily: "Inter",
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                                contentPadding: EdgeInsets.symmetric(
+                                    vertical: 15, horizontal: 10),
                               ),
                             ),
                           ),
@@ -123,11 +127,13 @@ class SafetyObservationScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: ColorConstant.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.3)),
                           ),
                           child: TextButton.icon(
                             onPressed: () {},
-                            icon: Icon(Icons.tune, color: ColorConstant.primary),
+                            icon:
+                                Icon(Icons.tune, color: ColorConstant.primary),
                             label: TText(
                               "Filter",
                               style: TextStyle(
@@ -173,7 +179,8 @@ class SafetyObservationScreen extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: padding),
                         itemCount: controller.filteredObservations.length,
                         itemBuilder: (context, index) {
-                          final observation = controller.filteredObservations[index];
+                          final observation =
+                              controller.filteredObservations[index];
                           return _buildObservationCard(observation, controller);
                         },
                       ),
@@ -186,7 +193,8 @@ class SafetyObservationScreen extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
-            Get.to(() => CreateSafetyObservationScreen(),transition: Transition.cupertino);
+            Get.to(() => CreateSafetyObservationScreen(),
+                transition: Transition.cupertino);
           },
           child: Icon(Icons.add),
           backgroundColor: ColorConstant.primary,
@@ -195,7 +203,8 @@ class SafetyObservationScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildObservationCard(SafetyObservationModel observation, SafetyObservationController controller) {
+  Widget _buildObservationCard(SafetyObservationModel observation,
+      SafetyObservationController controller) {
     return GestureDetector(
       onTap: () => controller.onObservationSelected(observation),
       child: Container(
@@ -204,10 +213,10 @@ class SafetyObservationScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorConstant.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withValues(alpha:0.05),
+              color: Colors.grey.withValues(alpha: 0.05),
               spreadRadius: 1,
               blurRadius: 3,
               offset: const Offset(0, 1),
@@ -238,7 +247,9 @@ class SafetyObservationScreen extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: controller.getStatusColor(observation.status).withValues(alpha:0.1),
+                        color: controller
+                            .getStatusColor(observation.status)
+                            .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: TText(
@@ -280,7 +291,8 @@ class SafetyObservationScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
+                    Icon(Icons.calendar_today,
+                        size: 14, color: Colors.grey[600]),
                     SizedBox(width: 4),
                     TText(
                       observation.date,
@@ -309,7 +321,9 @@ class SafetyObservationScreen extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: controller.getPriorityColor(observation.priority).withValues(alpha:0.1),
+                    color: controller
+                        .getPriorityColor(observation.priority)
+                        .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: TText(

@@ -37,15 +37,14 @@ class HotoQuestionsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5FA),
       appBar: CustomAppBar(
-          title: "Questions",
+        title: "Questions",
         action: [
           Obx(() {
             final done = controller.submittedItemIds
                 .where((id) => items.any((i) => i.id == id))
                 .length;
             return Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: const Color(0xFFF4F5FA),
                 borderRadius: BorderRadius.circular(20),
@@ -60,8 +59,9 @@ class HotoQuestionsScreen extends StatelessWidget {
               ),
             );
           }),
-
-          const SizedBox(width: 15.0,)
+          const SizedBox(
+            width: 15.0,
+          )
         ],
       ),
       body: Column(
@@ -86,7 +86,6 @@ class HotoQuestionsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -97,7 +96,6 @@ class HotoQuestionsScreen extends StatelessWidget {
                 //     color: Color(0xFF8A8FA8),
                 //   ),
                 // ),
-
               ],
             ),
           ),
@@ -172,7 +170,7 @@ class HotoQuestionsScreen extends StatelessWidget {
         ),
         onPressed: () {
           Get.to(
-                () => TowerLevelReportScreen(
+            () => TowerLevelReportScreen(
               appbar: "Tower",
               towerId: towerID,
               phaseId: phaseID,
@@ -228,7 +226,7 @@ class HotoQuestionsScreen extends StatelessWidget {
   void _passAll(NewHotoController c, List<Items> items) {
     for (final item in items) {
       final passOption = item.options?.firstWhereOrNull(
-            (o) => (o.choice ?? "").toLowerCase() == "p",
+        (o) => (o.choice ?? "").toLowerCase() == "p",
       );
       if (passOption != null && item.id != null) {
         c.selectOption(itemId: item.id!, optionId: passOption.id!);
@@ -239,7 +237,7 @@ class HotoQuestionsScreen extends StatelessWidget {
   void _failAll(NewHotoController c, List<Items> items) {
     for (final item in items) {
       final failOption = item.options?.firstWhereOrNull(
-            (o) => (o.choice ?? "").toLowerCase() == "n",
+        (o) => (o.choice ?? "").toLowerCase() == "n",
       );
       if (failOption != null && item.id != null) {
         c.selectOption(itemId: item.id!, optionId: failOption.id!);
@@ -286,8 +284,7 @@ class _QuestionCardState extends State<_QuestionCard> {
     /// Checker & Supervisor can select options
     final showOptions = isChecker || isSupervisor;
 
-    final itemStatus =
-    (widget.item.status ?? "").trim().toLowerCase();
+    final itemStatus = (widget.item.status ?? "").trim().toLowerCase();
 
     final isCompleted = itemStatus == "completed";
 
@@ -307,42 +304,34 @@ class _QuestionCardState extends State<_QuestionCard> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Obx(() {
-          final selectedOptionId =
-          controller.selectedOptionId(widget.item.id!);
+          final selectedOptionId = controller.selectedOptionId(widget.item.id!);
 
-          final isOptionSelected =
-              selectedOptionId != null;
+          final isOptionSelected = selectedOptionId != null;
 
-          final images =
-              controller.images[widget.item.id] ?? [];
+          final images = controller.images[widget.item.id] ?? [];
 
           /// ======================================================
           /// QUESTION LEVEL SUBMIT CONDITIONS
           /// ======================================================
 
           final canMakerSubmit =
-              isMaker &&
-                  itemStatus == "pending_for_maker" &&
-                  !isCompleted;
+              isMaker && itemStatus == "pending_for_maker" && !isCompleted;
 
           final canCheckerSupervisorSubmit =
-              showOptions &&
-                  isOptionSelected &&
-                  !isCompleted;
+              showOptions && isOptionSelected && !isCompleted;
 
-          final canInitializerSubmit = isInitializer && (itemStatus == "not_started" || itemStatus == "pending" ||
-                      itemStatus == "in_progress") &&
-                  !isCompleted;
+          final canInitializerSubmit = isInitializer &&
+              (itemStatus == "not_started" ||
+                  itemStatus == "pending" ||
+                  itemStatus == "in_progress") &&
+              !isCompleted;
 
           return Column(
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// NUMBER
               TText(
-                widget.index
-                    .toString()
-                    .padLeft(2, '0'),
+                widget.index.toString().padLeft(2, '0'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -374,24 +363,24 @@ class _QuestionCardState extends State<_QuestionCard> {
                   color: isCompleted
                       ? Colors.green.shade50
                       : itemStatus == "submitted"
-                      ? Colors.blue.shade50
-                      : Colors.orange.shade50,
+                          ? Colors.blue.shade50
+                          : Colors.orange.shade50,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: TText(
                   isCompleted
                       ? "Completed"
                       : itemStatus == "submitted"
-                      ? "Moved To Next Role"
-                      : itemStatus.replaceAll("_", " ").toUpperCase(),
+                          ? "Moved To Next Role"
+                          : itemStatus.replaceAll("_", " ").toUpperCase(),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: isCompleted
                         ? Colors.green
                         : itemStatus == "submitted"
-                        ? Colors.blue
-                        : Colors.orange,
+                            ? Colors.blue
+                            : Colors.orange,
                   ),
                 ),
               ),
@@ -406,207 +395,131 @@ class _QuestionCardState extends State<_QuestionCard> {
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
-                  children:
-                  widget.item.options
-                      ?.map((option) {
-                    final isSelected =
-                        selectedOptionId ==
-                            option.id;
+                  children: widget.item.options?.map((option) {
+                        final isSelected = selectedOptionId == option.id;
 
-                    final choice =
-                    (option.choice ??
-                        "")
-                        .toLowerCase();
+                        final choice = (option.choice ?? "").toLowerCase();
 
-                    Color borderColor;
-                    Color bgColor;
-                    Color iconColor;
-                    Color textColor;
-                    IconData iconData;
+                        Color borderColor;
+                        Color bgColor;
+                        Color iconColor;
+                        Color textColor;
+                        IconData iconData;
 
-                    switch (choice) {
-                      case 'p':
-                        borderColor =
-                        isSelected
-                            ? const Color(
-                            0xFF22C55E)
-                            : const Color(
-                            0xFFE5E7EB);
+                        switch (choice) {
+                          case 'p':
+                            borderColor = isSelected
+                                ? const Color(0xFF22C55E)
+                                : const Color(0xFFE5E7EB);
 
-                        bgColor =
-                        isSelected
-                            ? const Color(
-                            0xFFEFFDF4)
-                            : Colors.white;
+                            bgColor = isSelected
+                                ? const Color(0xFFEFFDF4)
+                                : Colors.white;
 
-                        iconColor =
-                        isSelected
-                            ? const Color(
-                            0xFF22C55E)
-                            : const Color(
-                            0xFFD1D5DB);
+                            iconColor = isSelected
+                                ? const Color(0xFF22C55E)
+                                : const Color(0xFFD1D5DB);
 
-                        textColor =
-                        isSelected
-                            ? const Color(
-                            0xFF22C55E)
-                            : const Color(
-                            0xFF9CA3AF);
+                            textColor = isSelected
+                                ? const Color(0xFF22C55E)
+                                : const Color(0xFF9CA3AF);
 
-                        iconData =
-                        isSelected
-                            ? Icons
-                            .check_circle
-                            : Icons
-                            .check_circle_outline;
+                            iconData = isSelected
+                                ? Icons.check_circle
+                                : Icons.check_circle_outline;
 
-                        break;
+                            break;
 
-                      case 'n':
-                        borderColor =
-                        isSelected
-                            ? const Color(
-                            0xFFEF4444)
-                            : const Color(
-                            0xFFE5E7EB);
+                          case 'n':
+                            borderColor = isSelected
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFFE5E7EB);
 
-                        bgColor =
-                        isSelected
-                            ? const Color(
-                            0xFFFEF2F2)
-                            : Colors.white;
+                            bgColor = isSelected
+                                ? const Color(0xFFFEF2F2)
+                                : Colors.white;
 
-                        iconColor =
-                        isSelected
-                            ? const Color(
-                            0xFFEF4444)
-                            : const Color(
-                            0xFFD1D5DB);
+                            iconColor = isSelected
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFFD1D5DB);
 
-                        textColor =
-                        isSelected
-                            ? const Color(
-                            0xFFEF4444)
-                            : const Color(
-                            0xFF9CA3AF);
+                            textColor = isSelected
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFF9CA3AF);
 
-                        iconData =
-                        isSelected
-                            ? Icons.cancel
-                            : Icons
-                            .cancel_outlined;
+                            iconData = isSelected
+                                ? Icons.cancel
+                                : Icons.cancel_outlined;
 
-                        break;
+                            break;
 
-                      default:
-                        borderColor =
-                        isSelected
-                            ? const Color(
-                            0xFF8A8FA8)
-                            : const Color(
-                            0xFFE5E7EB);
+                          default:
+                            borderColor = isSelected
+                                ? const Color(0xFF8A8FA8)
+                                : const Color(0xFFE5E7EB);
 
-                        bgColor =
-                        isSelected
-                            ? const Color(
-                            0xFFF3F4F6)
-                            : Colors.white;
+                            bgColor = isSelected
+                                ? const Color(0xFFF3F4F6)
+                                : Colors.white;
 
-                        iconColor =
-                        isSelected
-                            ? const Color(
-                            0xFF6B7280)
-                            : const Color(
-                            0xFFD1D5DB);
+                            iconColor = isSelected
+                                ? const Color(0xFF6B7280)
+                                : const Color(0xFFD1D5DB);
 
-                        textColor =
-                        isSelected
-                            ? const Color(
-                            0xFF6B7280)
-                            : const Color(
-                            0xFF9CA3AF);
+                            textColor = isSelected
+                                ? const Color(0xFF6B7280)
+                                : const Color(0xFF9CA3AF);
 
-                        iconData = Icons
-                            .remove_circle_outline;
-                    }
+                            iconData = Icons.remove_circle_outline;
+                        }
 
-                    return GestureDetector(
-                      onTap:
-                      isCompleted
-                          ? null
-                          : () {
-                        controller
-                            .selectOption(
-                          itemId:
-                          widget
-                              .item
-                              .id!,
-                          optionId:
-                          option
-                              .id!,
-                        );
-                      },
-                      child:
-                      AnimatedContainer(
-                        duration:
-                        const Duration(
-                          milliseconds:
-                          200,
-                        ),
-                        padding:
-                        const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 14,
-                        ),
-                        decoration:
-                        BoxDecoration(
-                          color: bgColor,
-                          borderRadius:
-                          BorderRadius
-                              .circular(
-                              12),
-                          border: Border.all(
-                            color:
-                            borderColor,
-                            width:
-                            isSelected
-                                ? 2
-                                : 1,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize:
-                          MainAxisSize
-                              .min,
-                          children: [
-                            Icon(
-                              iconData,
-                              color:
-                              iconColor,
-                              size: 24,
+                        return GestureDetector(
+                          onTap: isCompleted
+                              ? null
+                              : () {
+                                  controller.selectOption(
+                                    itemId: widget.item.id!,
+                                    optionId: option.id!,
+                                  );
+                                },
+                          child: AnimatedContainer(
+                            duration: const Duration(
+                              milliseconds: 200,
                             ),
-                            const SizedBox(
-                                height: 4),
-                            TText(
-                              option.name ??
-                                  "",
-                              style:
-                              TextStyle(
-                                fontSize:
-                                13,
-                                fontWeight:
-                                FontWeight
-                                    .w600,
-                                color:
-                                textColor,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: bgColor,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: borderColor,
+                                width: isSelected ? 2 : 1,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    );
-                  })
-                      .toList() ??
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  iconData,
+                                  color: iconColor,
+                                  size: 24,
+                                ),
+                                const SizedBox(height: 4),
+                                TText(
+                                  option.name ?? "",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: textColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList() ??
                       [],
                 ),
 
@@ -614,42 +527,33 @@ class _QuestionCardState extends State<_QuestionCard> {
               /// EVIDENCE
               /// ======================================================
 
-              if (showOptions &&
-                  isOptionSelected) ...[
+              if (showOptions && isOptionSelected) ...[
                 const SizedBox(height: 10),
-
                 Row(
                   children: [
                     const TText(
                       "EVIDENCE REQUIRED",
                       style: TextStyle(
                         fontSize: 11,
-                        color:
-                        Color(0xFF8A8FA8),
+                        color: Color(0xFF8A8FA8),
                         letterSpacing: 0.4,
                       ),
                     ),
-
                     const Spacer(),
-
                     if ((widget.item.options
-                        ?.firstWhereOrNull(
-                          (o) =>
-                      o.id ==
-                          selectedOptionId,
-                    )
-                        ?.choice ??
-                        "")
-                        .toLowerCase() ==
+                                    ?.firstWhereOrNull(
+                                      (o) => o.id == selectedOptionId,
+                                    )
+                                    ?.choice ??
+                                "")
+                            .toLowerCase() ==
                         "n")
                       const TText(
                         "1 RAISED",
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight:
-                          FontWeight.w700,
-                          color:
-                          Color(0xFFEF4444),
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFEF4444),
                           letterSpacing: 0.4,
                         ),
                       ),
@@ -678,35 +582,28 @@ class _QuestionCardState extends State<_QuestionCard> {
                           Icon(
                             images.isNotEmpty
                                 ? Icons.image
-                                : Icons
-                                .add_photo_alternate_outlined,
+                                : Icons.add_photo_alternate_outlined,
                             size: 18,
-                            color: const Color(
-                                0xFF8A8FA8),
+                            color: const Color(0xFF8A8FA8),
                           ),
                           const SizedBox(width: 4),
                           TText(
                             images.isNotEmpty
                                 ? "${images.length} Image(s)"
                                 : "Add Image",
-                            style:
-                            const TextStyle(
+                            style: const TextStyle(
                               fontSize: 13,
-                              color: Color(
-                                  0xFF8A8FA8),
+                              color: Color(0xFF8A8FA8),
                             ),
                           ),
                         ],
                       ),
                     ),
-
                     const Spacer(),
-
                     GestureDetector(
                       onTap: () {
                         setState(() {
-                          showComment =
-                          !showComment;
+                          showComment = !showComment;
                         });
                       },
                       child: Row(
@@ -714,19 +611,16 @@ class _QuestionCardState extends State<_QuestionCard> {
                           Icon(
                             showComment
                                 ? Icons.comment
-                                : Icons
-                                .comment_outlined,
+                                : Icons.comment_outlined,
                             size: 18,
-                            color: const Color(
-                                0xFF8A8FA8),
+                            color: const Color(0xFF8A8FA8),
                           ),
                           const SizedBox(width: 4),
                           const TText(
                             "Add Comment",
                             style: TextStyle(
                               fontSize: 13,
-                              color: Color(
-                                  0xFF8A8FA8),
+                              color: Color(0xFF8A8FA8),
                             ),
                           ),
                         ],
@@ -738,9 +632,7 @@ class _QuestionCardState extends State<_QuestionCard> {
               /// COMMENT FIELD
               if (showComment)
                 Padding(
-                  padding:
-                  const EdgeInsets.only(
-                      top: 10),
+                  padding: const EdgeInsets.only(top: 10),
                   child: TextField(
                     key: ValueKey(widget.item.id),
                     onChanged: (v) {
@@ -749,21 +641,13 @@ class _QuestionCardState extends State<_QuestionCard> {
                         v,
                       );
                     },
-                    decoration:
-                    InputDecoration(
-                      hintText:
-                      "Enter your comment...",
+                    decoration: InputDecoration(
+                      hintText: "Enter your comment...",
                       filled: true,
-                      fillColor:
-                      const Color(
-                          0xFFF4F5FA),
-                      border:
-                      OutlineInputBorder(
-                        borderRadius:
-                        BorderRadius.circular(
-                            10),
-                        borderSide:
-                        BorderSide.none,
+                      fillColor: const Color(0xFFF4F5FA),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
@@ -776,15 +660,11 @@ class _QuestionCardState extends State<_QuestionCard> {
               /// Checker & Supervisor
               if (canCheckerSupervisorSubmit)
                 Padding(
-                  padding:
-                  const EdgeInsets.only(
-                      top: 12),
-                  child:
-                  CustomMaterialButton(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: CustomMaterialButton(
                     onPressed: () {
                       controller.submitAnswer(
-                        itemId:
-                        widget.item.id!,
+                        itemId: widget.item.id!,
                       );
                     },
                     title: "Submit",
@@ -827,16 +707,11 @@ class _QuestionCardState extends State<_QuestionCard> {
               /// Maker
               if (canMakerSubmit)
                 Padding(
-                  padding:
-                  const EdgeInsets.only(
-                      top: 12),
-                  child:
-                  CustomMaterialButton(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: CustomMaterialButton(
                     onPressed: () {
-                      controller
-                          .submitMakerAnswer(
-                        itemId:
-                        widget.item.id!,
+                      controller.submitMakerAnswer(
+                        itemId: widget.item.id!,
                       );
                     },
                     title: "Submit",
@@ -847,12 +722,9 @@ class _QuestionCardState extends State<_QuestionCard> {
               /// LOGS
               /// ======================================================
 
-              if (widget.item.submissions !=
-                  null &&
-                  widget.item.submissions!
-                      .isNotEmpty) ...[
+              if (widget.item.submissions != null &&
+                  widget.item.submissions!.isNotEmpty) ...[
                 const SizedBox(height: 10),
-
                 GestureDetector(
                   onTap: () {
                     setState(() {
@@ -860,19 +732,14 @@ class _QuestionCardState extends State<_QuestionCard> {
                     });
                   },
                   child: TText(
-                    showLogs
-                        ? "Hide Logs ▲"
-                        : "View Logs ▼",
+                    showLogs ? "Hide Logs ▲" : "View Logs ▼",
                     style: const TextStyle(
-                      color:
-                      Color(0xFF5B6BF8),
-                      fontWeight:
-                      FontWeight.w500,
+                      color: Color(0xFF5B6BF8),
+                      fontWeight: FontWeight.w500,
                       fontSize: 13,
                     ),
                   ),
                 ),
-
                 if (showLogs) _buildLogs(),
               ],
             ],
@@ -891,65 +758,52 @@ class _QuestionCardState extends State<_QuestionCard> {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
-        children:
-        widget.item.submissions!.map((sub) {
+        children: widget.item.submissions!.map((sub) {
           return Container(
-            margin:
-            const EdgeInsets.only(
-                bottom: 10),
-            padding:
-            const EdgeInsets.all(10),
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius:
-              BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (sub.sendMakerMediaMulti != null && sub.sendMakerMediaMulti!.isNotEmpty)
+                if (sub.sendMakerMediaMulti != null &&
+                    sub.sendMakerMediaMulti!.isNotEmpty)
                   _buildMediaGrid('Maker Photos:', sub.sendMakerMediaMulti!),
-                if (sub.sendSupervisorMediaMulti != null && sub.sendSupervisorMediaMulti!.isNotEmpty)
-                  _buildMediaGrid('Supervisor Photos:', sub.sendSupervisorMediaMulti!),
-                if (sub.sendCheckerMediaMulti != null && sub.sendCheckerMediaMulti!.isNotEmpty)
-                  _buildMediaGrid('Checker Photos:', sub.sendCheckerMediaMulti!),
-                _logRow(
-                    'Status:', sub.status),
+                if (sub.sendSupervisorMediaMulti != null &&
+                    sub.sendSupervisorMediaMulti!.isNotEmpty)
+                  _buildMediaGrid(
+                      'Supervisor Photos:', sub.sendSupervisorMediaMulti!),
+                if (sub.sendCheckerMediaMulti != null &&
+                    sub.sendCheckerMediaMulti!.isNotEmpty)
+                  _buildMediaGrid(
+                      'Checker Photos:', sub.sendCheckerMediaMulti!),
+                _logRow('Status:', sub.status),
                 _logRow(
                   'Attempts:',
                   sub.attempts?.toString(),
                 ),
-
-                if (sub.makerRemarks
-                    ?.isNotEmpty ??
-                    false)
+                if (sub.makerRemarks?.isNotEmpty ?? false)
                   _logRow(
                     'Maker Remarks:',
                     sub.makerRemarks,
                   ),
-
-                if (sub.supervisorRemarks
-                    ?.isNotEmpty ??
-                    false)
+                if (sub.supervisorRemarks?.isNotEmpty ?? false)
                   _logRow(
                     'Supervisor Remarks:',
                     sub.supervisorRemarks,
                   ),
-
-                if (sub.checkerRemarks
-                    ?.isNotEmpty ??
-                    false)
+                if (sub.checkerRemarks?.isNotEmpty ?? false)
                   _logRow(
                     'Checker Remarks:',
                     sub.checkerRemarks,
                   ),
-
                 if (sub.createdAt != null)
                   _logRow(
                     'Submitted At:',
-                    _formatDate(
-                        sub.createdAt!),
+                    _formatDate(sub.createdAt!),
                   ),
               ],
             ),
@@ -969,19 +823,19 @@ class _QuestionCardState extends State<_QuestionCard> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: urls.map((u) => GestureDetector(
-            onTap: () {
-              Get.to(() => PhotoViewScreen(imageUrl: u)); // u is image URL or file path string
-            },
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: CustomImageWidget(
-                  url: u,
-                  width: 72,
-                  height: 72,
-                  errorIconSize: 15.0),
-            ),
-          )).toList(),
+          children: urls
+              .map((u) => GestureDetector(
+                    onTap: () {
+                      Get.to(() => PhotoViewScreen(
+                          imageUrl: u)); // u is image URL or file path string
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: CustomImageWidget(
+                          url: u, width: 72, height: 72, errorIconSize: 15.0),
+                    ),
+                  ))
+              .toList(),
         ),
         const SizedBox(height: 8),
       ],
@@ -989,19 +843,17 @@ class _QuestionCardState extends State<_QuestionCard> {
   }
 
   Widget _logRow(
-      String label,
-      String? value,
-      ) {
+    String label,
+    String? value,
+  ) {
     if (value == null || value.isEmpty) {
       return const SizedBox();
     }
 
     return Padding(
-      padding:
-      const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Row(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TText(
             label,
@@ -1010,14 +862,11 @@ class _QuestionCardState extends State<_QuestionCard> {
               fontSize: 12,
             ),
           ),
-
           const SizedBox(width: 4),
-
           Expanded(
             child: TText(
               value,
-              style: const TextStyle(
-                  fontSize: 12),
+              style: const TextStyle(fontSize: 12),
             ),
           ),
         ],
@@ -1026,14 +875,13 @@ class _QuestionCardState extends State<_QuestionCard> {
   }
 
   TextStyle _subLabelStyle() => const TextStyle(
-    fontWeight: FontWeight.w600,
-    fontSize: 13,
-  );
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+      );
 
   String _formatDate(String d) {
     try {
-      final dt =
-      DateTime.parse(d).toLocal();
+      final dt = DateTime.parse(d).toLocal();
 
       return '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
     } catch (_) {
@@ -1042,40 +890,29 @@ class _QuestionCardState extends State<_QuestionCard> {
   }
 
   Future<void> _openCamera(
-      BuildContext context,
-      NewHotoController controller,
-      ) async {
+    BuildContext context,
+    NewHotoController controller,
+  ) async {
     try {
-      final path =
-      await Navigator.push<String>(
+      final path = await Navigator.push<String>(
         context,
         MaterialPageRoute(
           builder: (_) => Scaffold(
             appBar: AppBar(
-              title: const TText(
-                  "Capture Image"),
-              backgroundColor:
-              Colors.black,
-              foregroundColor:
-              Colors.white,
+              title: const TText("Capture Image"),
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
             ),
-            body:
-            CameraAwesomeBuilder.awesome(
-              saveConfig:
-              SaveConfig.photo(),
-              onMediaCaptureEvent:
-                  (event) {
-                if (event.status ==
-                    MediaCaptureStatus
-                        .success &&
+            body: CameraAwesomeBuilder.awesome(
+              saveConfig: SaveConfig.photo(),
+              onMediaCaptureEvent: (event) {
+                if (event.status == MediaCaptureStatus.success &&
                     event.isPicture) {
                   event.captureRequest.when(
                     single: (s) {
-                      final p =
-                          s.file?.path;
+                      final p = s.file?.path;
                       if (p != null) {
-                        Navigator.pop(
-                            context, p);
+                        Navigator.pop(context, p);
                       }
                     },
                     multiple: (_) {},
@@ -1087,21 +924,15 @@ class _QuestionCardState extends State<_QuestionCard> {
         ),
       );
 
-      if (path != null &&
-          path.isNotEmpty) {
-        final list =
-            controller.images[
-            widget.item.id] ??
-                [];
+      if (path != null && path.isNotEmpty) {
+        final list = controller.images[widget.item.id] ?? [];
 
         list.add(File(path));
 
-        controller.images[
-        widget.item.id ?? 0] = list;
+        controller.images[widget.item.id ?? 0] = list;
       }
     } catch (_) {
-      showToastDialog(
-          msg: "Camera failed");
+      showToastDialog(msg: "Camera failed");
     }
   }
 }

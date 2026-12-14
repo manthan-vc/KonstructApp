@@ -15,7 +15,7 @@ class SnaggingQuestionsPage extends StatelessWidget {
       const SnagQuestionData(
         number: '02',
         question:
-        'Verify surface finish and alignment of all exposed concrete surfaces as per project specs.',
+            'Verify surface finish and alignment of all exposed concrete surfaces as per project specs.',
         selectedAnswer: 'NO',
         showEvidence: true,
         evidenceLabel: 'EVIDENCE REQUIRED',
@@ -23,7 +23,8 @@ class SnaggingQuestionsPage extends StatelessWidget {
       ),
       const SnagQuestionData(
         number: '03',
-        question: 'Expansion joint fillers and sealants are properly installed.',
+        question:
+            'Expansion joint fillers and sealants are properly installed.',
         selectedAnswer: '',
       ),
     ];
@@ -94,7 +95,7 @@ class SnaggingQuestionsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         ...questions.map(
-                              (q) => Padding(
+                          (q) => Padding(
                             padding: const EdgeInsets.only(bottom: 14),
                             child: _SnagQuestionCard(data: q),
                           ),
@@ -455,8 +456,7 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-    selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
+    final color = selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -4,7 +4,6 @@ import 'package:image_painter/image_painter.dart';
 
 import 'custom_text_t.dart';
 
-
 class PhotoAnnotationScreen extends StatelessWidget {
   final String imagePath;
   PhotoAnnotationScreen({super.key, required this.imagePath});
@@ -54,5 +53,3 @@ class PhotoAnnotationScreen extends StatelessWidget {
     );
   }
 }
-
-

@@ -14,17 +14,17 @@ class InitContextModel {
 
   InitContextModel(
       {this.projectId,
-        this.purposeId,
-        this.phaseId,
-        this.stageId,
-        this.buildingId,
-        this.levelId,
-        this.flatId,
-        this.roomId,
-        this.mode,
-        this.items,
-        this.totalItems,
-        this.message});
+      this.purposeId,
+      this.phaseId,
+      this.stageId,
+      this.buildingId,
+      this.levelId,
+      this.flatId,
+      this.roomId,
+      this.mode,
+      this.items,
+      this.totalItems,
+      this.message});
 
   InitContextModel.fromJson(Map<String, dynamic> json) {
     projectId = json['project_id'];
@@ -82,17 +82,17 @@ class Items {
 
   Items(
       {this.type,
-        this.templateId,
-        this.templateVersion,
-        this.questionTargetType,
-        this.applicableScope,
-        this.roomWise,
-        this.mode,
-        this.roomChecklists,
-        this.totalTargetRooms,
-        this.existingCount,
-        this.missingCount,
-        this.helpText});
+      this.templateId,
+      this.templateVersion,
+      this.questionTargetType,
+      this.applicableScope,
+      this.roomWise,
+      this.mode,
+      this.roomChecklists,
+      this.totalTargetRooms,
+      this.existingCount,
+      this.missingCount,
+      this.helpText});
 
   Items.fromJson(Map<String, dynamic> json) {
     type = json['type'];
@@ -124,8 +124,7 @@ class Items {
     data['room_wise'] = roomWise;
     data['mode'] = mode;
     if (roomChecklists != null) {
-      data['room_checklists'] =
-          roomChecklists!.map((v) => v.toJson()).toList();
+      data['room_checklists'] = roomChecklists!.map((v) => v.toJson()).toList();
     }
     data['total_target_rooms'] = totalTargetRooms;
     data['existing_count'] = existingCount;
@@ -144,10 +143,10 @@ class RoomChecklists {
 
   RoomChecklists(
       {this.roomId,
-        this.exists,
-        this.checklistId,
-        this.checklistStatus,
-        this.initializedAt});
+      this.exists,
+      this.checklistId,
+      this.checklistStatus,
+      this.initializedAt});
 
   RoomChecklists.fromJson(Map<String, dynamic> json) {
     roomId = json['room_id'];

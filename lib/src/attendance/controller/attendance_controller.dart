@@ -52,9 +52,9 @@ class AttendanceController extends GetxController {
   void _updateDateTime() {
     final now = DateTime.now();
     currentTime.value =
-    '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     currentDate.value =
-    '${now.day.toString().padLeft(2, '0')} ${_getMonthName(now.month)} ${now.year}';
+        '${now.day.toString().padLeft(2, '0')} ${_getMonthName(now.month)} ${now.year}';
   }
 
   void _startTimeUpdate() {

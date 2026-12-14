@@ -6,7 +6,6 @@ import 'package:konstruct/src/login/model/token_model.dart';
 import '../sessions/local_preference.dart';
 
 class ApiServices {
-
   static Future<String> accessToken() async {
     final accessToken = await LocalPreference.getAccessToken();
     bool hasExpired = JwtDecoder.isExpired(accessToken);

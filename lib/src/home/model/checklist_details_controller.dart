@@ -77,8 +77,6 @@ class ChecklistDetailsController extends GetxController {
     }
   }
 
-
-
   Future<void> fetchProjects() async {
     try {
       isLoadingProjects.value = true;
@@ -123,7 +121,8 @@ class ChecklistDetailsController extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      final url = 'https://konstruct.world/checklists/dashboard/role-units/?project_id=${projectId.value}&role=${role.value}&detail=true';
+      final url =
+          'https://konstruct.world/checklists/dashboard/role-units/?project_id=${projectId.value}&role=${role.value}&detail=true';
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -135,7 +134,7 @@ class ChecklistDetailsController extends GetxController {
         }
       } else {
         errorMessage.value =
-        'Failed to load data. Status code: ${response.statusCode}';
+            'Failed to load data. Status code: ${response.statusCode}';
       }
     } catch (e) {
       errorMessage.value = 'Error: $e';
@@ -178,13 +177,13 @@ class ChecklistDetailsController extends GetxController {
     }
   }
 
-
   Future<void> updateActivity(String activity) async {
     selectedActivity.value = activity;
   }
 
   List<Tower> getFilteredTowers() {
-    if (checklistDetails.value == null || checklistDetails.value!.tree == null) {
+    if (checklistDetails.value == null ||
+        checklistDetails.value!.tree == null) {
       return [];
     }
 
@@ -193,33 +192,42 @@ class ChecklistDetailsController extends GetxController {
     }
 
     // Filter towers that have at least one floor with matching status units
-    return checklistDetails.value!.tree!.map((tower) {
-      var filteredFloors = tower.floors?.map((floor) {
-        var filteredUnits = floor.units
-            ?.where((unit) => unit.status == selectedStatus.value)
-            .toList() ?? [];
+    return checklistDetails.value!.tree!
+        .map((tower) {
+          var filteredFloors = tower.floors
+                  ?.map((floor) {
+                    var filteredUnits = floor.units
+                            ?.where(
+                                (unit) => unit.status == selectedStatus.value)
+                            .toList() ??
+                        [];
 
-        // Create new floor with filtered units - keep original Counts object
-        return Floor(
-          floorId: floor.floorId,
-          floor: floor.floor,
-          counts: floor.counts, // Keep original Counts object
-          units: filteredUnits,
-        );
-      }).where((floor) => floor.units!.isNotEmpty).toList() ?? [];
+                    // Create new floor with filtered units - keep original Counts object
+                    return Floor(
+                      floorId: floor.floorId,
+                      floor: floor.floor,
+                      counts: floor.counts, // Keep original Counts object
+                      units: filteredUnits,
+                    );
+                  })
+                  .where((floor) => floor.units!.isNotEmpty)
+                  .toList() ??
+              [];
 
-      // Create new tower with filtered floors
-      return Tower(
-        towerId: tower.towerId,
-        tower: tower.tower,
-        floors: filteredFloors,
-      );
-    }).where((tower) => tower.floors!.isNotEmpty).toList();
+          // Create new tower with filtered floors
+          return Tower(
+            towerId: tower.towerId,
+            tower: tower.tower,
+            floors: filteredFloors,
+          );
+        })
+        .where((tower) => tower.floors!.isNotEmpty)
+        .toList();
   }
 
-
   List<Floor> getFilteredFloors() {
-    if (checklistDetails.value == null || checklistDetails.value!.tree == null) {
+    if (checklistDetails.value == null ||
+        checklistDetails.value!.tree == null) {
       return [];
     }
 
@@ -230,20 +238,22 @@ class ChecklistDetailsController extends GetxController {
       }
     }
 
-
     if (selectedStatus.value.isNotEmpty) {
-      allFloors = allFloors.map((floor) {
-        var filteredUnits = floor.units
-            ?.where((unit) => unit.status == selectedStatus.value)
-            .toList() ??
-            [];
-        return Floor(
-          floorId: floor.floorId,
-          floor: floor.floor,
-          counts: floor.counts,
-          units: filteredUnits,
-        );
-      }).where((floor) => floor.units!.isNotEmpty).toList();
+      allFloors = allFloors
+          .map((floor) {
+            var filteredUnits = floor.units
+                    ?.where((unit) => unit.status == selectedStatus.value)
+                    .toList() ??
+                [];
+            return Floor(
+              floorId: floor.floorId,
+              floor: floor.floor,
+              counts: floor.counts,
+              units: filteredUnits,
+            );
+          })
+          .where((floor) => floor.units!.isNotEmpty)
+          .toList();
     }
 
     return allFloors;
@@ -264,7 +274,6 @@ class ChecklistDetailsController extends GetxController {
         return status;
     }
   }
-
 
   Color getStatusColor(String? status) {
     switch (status) {

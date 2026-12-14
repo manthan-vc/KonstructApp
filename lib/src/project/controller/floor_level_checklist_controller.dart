@@ -50,8 +50,8 @@ class FloorLevelChecklistController extends GetxController {
 
     // Prepare files (if any)
     final files = images[itemId] ?? [];
-    List<String> fileFieldNames =
-    List.filled(files.length, 'checker_media_multi'); // all files use same field name
+    List<String> fileFieldNames = List.filled(
+        files.length, 'checker_media_multi'); // all files use same field name
 
     try {
       String url = ApplicationUrl.submitSchedule;
@@ -72,7 +72,8 @@ class FloorLevelChecklistController extends GetxController {
         remarks.remove(itemId);
         images.remove(itemId); // clear uploaded images
       } else {
-        showToastDialog(msg: "Failed to submit. Status: ${response.statusCode}");
+        showToastDialog(
+            msg: "Failed to submit. Status: ${response.statusCode}");
       }
     } catch (e) {
       showToastDialog(msg: "Error: ${e.toString()}");
@@ -99,8 +100,8 @@ class FloorLevelChecklistController extends GetxController {
 
       // Prepare files
       List<File> files = images[itemId] ?? [];
-      List<String> fileFieldNames =
-      List.filled(files.length, 'maker_media_multi'); // all files use same field name
+      List<String> fileFieldNames = List.filled(
+          files.length, 'maker_media_multi'); // all files use same field name
 
       // Use your custom API call
       var response = await postHttpTokenAttchement(
@@ -162,8 +163,11 @@ class FloorLevelChecklistController extends GetxController {
 
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
-        if(role.value.trim().toLowerCase() == "intializer" || role.value.trim().toLowerCase() == "maker"){
-          initializerList.value = (jsonData['results'] as List).map((e) => Checklist.fromJson(e)).toList();
+        if (role.value.trim().toLowerCase() == "intializer" ||
+            role.value.trim().toLowerCase() == "maker") {
+          initializerList.value = (jsonData['results'] as List)
+              .map((e) => Checklist.fromJson(e))
+              .toList();
         }
         final model = CheckListModelCSM.fromJson(jsonData);
         floorChecklistResponse.value = model;
@@ -201,14 +205,14 @@ class FloorLevelChecklistController extends GetxController {
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         initContext.value = init.InitContextModel.fromJson(parsed);
-        if(initContext.value?.message == "Template found"){
+        if (initContext.value?.message == "Template found") {
           await createLiveCheckList(
-              buildingID: initContext.value?.buildingId.toString() ?? "",
-              levelID: levelID,
-              phaseID: phaseID,
-              projectID: projectID,
-              purposeID: initContext.value?.purposeId.toString() ?? "",
-              stageID: initContext.value?.stageId.toString() ?? "",
+            buildingID: initContext.value?.buildingId.toString() ?? "",
+            levelID: levelID,
+            phaseID: phaseID,
+            projectID: projectID,
+            purposeID: initContext.value?.purposeId.toString() ?? "",
+            stageID: initContext.value?.stageId.toString() ?? "",
           );
         }
       } else {
@@ -226,38 +230,34 @@ class FloorLevelChecklistController extends GetxController {
     required String stageID,
     required String buildingID,
     required String levelID,
-}) async {
-    try{
-      String url = "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
+  }) async {
+    try {
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
       final body = {
-        "building_id":buildingID,
-        "level_id":levelID,
-        "phase_id":phaseID,
-        "project_id":projectID,
-        "purpose_id":purposeID,
-        "stage_id":stageID,
-        "tower_id":buildingID};
+        "building_id": buildingID,
+        "level_id": levelID,
+        "phase_id": phaseID,
+        "project_id": projectID,
+        "purpose_id": purposeID,
+        "stage_id": stageID,
+        "tower_id": buildingID
+      };
       final response = await postHttpToken(url, jsonEncode(body));
-      if(response.statusCode==201){
-
-      }else{
-
-      }
-    }catch(e){
-
-    }
-
+      if (response.statusCode == 201) {
+      } else {}
+    } catch (e) {}
   }
-
-
 
   var initializerList = <Checklist>[].obs;
   final RxSet<String> initializedChecklistIds = <String>{}.obs;
 
-  Future<void> fetchInitializerData(String projectID,String towerID, String phaseID, String levelID) async {
+  Future<void> fetchInitializerData(
+      String projectID, String towerID, String phaseID, String levelID) async {
     try {
       final role = await LocalPreference.getRole();
-      final response = await getHttp("${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=$role&phase_id=$phaseID&level_id=$levelID");
+      final response = await getHttp(
+          "${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=$role&phase_id=$phaseID&level_id=$levelID");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -288,7 +288,6 @@ class FloorLevelChecklistController extends GetxController {
     }
   }
 
-
   Future<void> initializeChecklistItem({
     required String checklistId,
     required String itemId,
@@ -306,7 +305,7 @@ class FloorLevelChecklistController extends GetxController {
         showToastDialog(msg: "Question Initialized");
 
         final checklistIndex = initializerList.indexWhere(
-              (c) => c.id.toString() == checklistId,
+          (c) => c.id.toString() == checklistId,
         );
 
         if (checklistIndex != -1) {

@@ -17,7 +17,6 @@ import '../../../../widget/camera/custom_camera.dart';
 import '../../../../widget/custom_text_t.dart';
 import '../controllers/staff_profile_controller.dart';
 
-
 class StaffProfileScreen extends StatefulWidget {
   const StaffProfileScreen({super.key});
 
@@ -33,10 +32,11 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
     super.initState();
     staffProfileController.fetchLoginDetails();
   }
+
   Future<void> _handleProfilePhotoClick() async {
     try {
       final result = await Get.to<XFile>(
-            () => const CameraScreen(isFrontCamera: true),
+        () => const CameraScreen(isFrontCamera: true),
         transition: Transition.cupertino,
       );
 
@@ -96,15 +96,15 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha:0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: Colors.white.withValues(alpha:0.3),
+              color: Colors.white.withValues(alpha: 0.3),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha:0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -122,30 +122,34 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha:0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           width: 3,
                         ),
                       ),
                       child: Obx(() {
                         // Check if user has uploaded a new photo
-                        if (staffProfileController.selectedProfilePhoto.value != null) {
+                        if (staffProfileController.selectedProfilePhoto.value !=
+                            null) {
                           return CircleAvatar(
                             radius: 45,
                             backgroundImage: FileImage(
-                              staffProfileController.selectedProfilePhoto.value!,
+                              staffProfileController
+                                  .selectedProfilePhoto.value!,
                             ),
                           );
                         }
 
                         // Check if profile image exists from API
-                        if (staffProfileController.profileImage.value.isNotEmpty) {
+                        if (staffProfileController
+                            .profileImage.value.isNotEmpty) {
                           return CircleAvatar(
                             radius: 45,
                             backgroundImage: NetworkImage(
                               '${ApplicationUrl.baseUrl}${staffProfileController.profileImage.value}',
                             ),
                             onBackgroundImageError: (exception, stackTrace) {
-                              debugPrint('Error loading profile image: $exception');
+                              debugPrint(
+                                  'Error loading profile image: $exception');
                             },
                           );
                         }
@@ -153,7 +157,7 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
                         // Default fallback icon
                         return CircleAvatar(
                           radius: 45,
-                          backgroundColor: Colors.white.withValues(alpha:0.3),
+                          backgroundColor: Colors.white.withValues(alpha: 0.3),
                           child: const Icon(
                             Icons.person,
                             size: 45,
@@ -167,7 +171,8 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
                         return Positioned.fill(
                           child: CircleAvatar(
                             radius: 45,
-                            backgroundColor: Colors.black.withValues(alpha:0.5),
+                            backgroundColor:
+                                Colors.black.withValues(alpha: 0.5),
                             child: const CircularProgressIndicator(
                               color: Colors.white,
                               strokeWidth: 2,
@@ -207,68 +212,68 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Obx(() => TText(
-                      staffProfileController.userName.value.isNotEmpty
-                          ? staffProfileController.userName.value
-                          : 'Loading...',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black26,
-                            offset: Offset(1, 1),
-                            blurRadius: 3,
+                          staffProfileController.userName.value.isNotEmpty
+                              ? staffProfileController.userName.value
+                              : 'Loading...',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black26,
+                                offset: Offset(1, 1),
+                                blurRadius: 3,
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    )),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )),
                     const SizedBox(height: 6),
                     Obx(() => Row(
-                      children: [
-                        Icon(
-                          Icons.email_outlined,
-                          size: 16,
-                          color: Colors.white.withValues(alpha:0.9),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: TText(
-                            staffProfileController.email.value.isNotEmpty
-                                ? staffProfileController.email.value
-                                : 'Loading...',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha:0.95),
-                              fontSize: 14,
+                          children: [
+                            Icon(
+                              Icons.email_outlined,
+                              size: 16,
+                              color: Colors.white.withValues(alpha: 0.9),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    )),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: TText(
+                                staffProfileController.email.value.isNotEmpty
+                                    ? staffProfileController.email.value
+                                    : 'Loading...',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.95),
+                                  fontSize: 14,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        )),
                     const SizedBox(height: 4),
                     Obx(() => Row(
-                      children: [
-                        Icon(
-                          Icons.phone_outlined,
-                          size: 16,
-                          color: Colors.white.withValues(alpha:0.9),
-                        ),
-                        const SizedBox(width: 6),
-                        TText(
-                          staffProfileController.mobile.value.isNotEmpty
-                              ? staffProfileController.mobile.value
-                              : 'Loading...',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha:0.9),
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    )),
+                          children: [
+                            Icon(
+                              Icons.phone_outlined,
+                              size: 16,
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                            const SizedBox(width: 6),
+                            TText(
+                              staffProfileController.mobile.value.isNotEmpty
+                                  ? staffProfileController.mobile.value
+                                  : 'Loading...',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        )),
                   ],
                 ),
               ),
@@ -312,8 +317,8 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: staffProfileController.accessProject.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, index) =>
-                    _buildProjectItem(staffProfileController.accessProject[index]),
+                itemBuilder: (_, index) => _buildProjectItem(
+                    staffProfileController.accessProject[index]),
               );
             }),
           ],
@@ -386,11 +391,11 @@ class _staffProfileScreenState extends State<StaffProfileScreen> {
                 const SizedBox(height: 8),
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: roleColor.withValues(alpha:0.1),
+                    color: roleColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: roleColor.withValues(alpha:0.3)),
+                    border: Border.all(color: roleColor.withValues(alpha: 0.3)),
                   ),
                   child: TText(
                     role,

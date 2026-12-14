@@ -71,19 +71,19 @@ class _AddLabourScreenState extends State {
             ),
           if (selectedStep == 3)
             Obx(() => TextButton(
-              onPressed: _isSubmitValid() ? _submitForm : null,
-              child: TText(
-                "Submit",
-                style: TextStyle(
-                  color: _isSubmitValid()
-                      ? ColorConstant.white
-                      : ColorConstant.white.withValues(alpha:0.5),
-                  fontFamily: "Inter",
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            )),
+                  onPressed: _isSubmitValid() ? _submitForm : null,
+                  child: TText(
+                    "Submit",
+                    style: TextStyle(
+                      color: _isSubmitValid()
+                          ? ColorConstant.white
+                          : ColorConstant.white.withValues(alpha: 0.5),
+                      fontFamily: "Inter",
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )),
         ],
       ),
       body: SafeArea(
@@ -105,13 +105,14 @@ class _AddLabourScreenState extends State {
                   children: [
                     // Enhanced Tab Bar Container
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 8),
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha:0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -162,7 +163,8 @@ class _AddLabourScreenState extends State {
   }) {
     final isSelected = selectedStep == index;
     final isCompleted = _isStepCompleted(index);
-    final isAccessible = index == 0 || _isStepCompleted(index - 1) || isSelected;
+    final isAccessible =
+        index == 0 || _isStepCompleted(index - 1) || isSelected;
 
     return Expanded(
       child: GestureDetector(
@@ -186,8 +188,8 @@ class _AddLabourScreenState extends State {
                     color: isSelected
                         ? Colors.white
                         : isAccessible
-                        ? ColorConstant.primary
-                        : Colors.grey[400],
+                            ? ColorConstant.primary
+                            : Colors.grey[400],
                   ),
                   if (isCompleted && !isSelected)
                     Positioned(
@@ -220,8 +222,8 @@ class _AddLabourScreenState extends State {
                   color: isSelected
                       ? Colors.white
                       : isAccessible
-                      ? Colors.grey[700]
-                      : Colors.grey[400],
+                          ? Colors.grey[700]
+                          : Colors.grey[400],
                   fontFamily: "Inter",
                   height: 1.1,
                 ),
@@ -309,29 +311,29 @@ class _AddLabourScreenState extends State {
                 ),
                 const SizedBox(height: 40),
                 Obx(() => SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _isSubmitValid() ? _submitForm : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _isSubmitValid()
-                          ? ColorConstant.primary
-                          : ColorConstant.primary.withValues(alpha:0.5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _isSubmitValid() ? _submitForm : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isSubmitValid()
+                              ? ColorConstant.primary
+                              : ColorConstant.primary.withValues(alpha: 0.5),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                        ),
+                        child: const TText(
+                          "Submit Application",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: "Inter",
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
-                    child: const TText(
-                      "Submit Application",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: "Inter",
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                )),
+                    )),
               ],
             ),
           ),
@@ -400,7 +402,8 @@ class _AddLabourScreenState extends State {
   }
 
   void _goToStep(int step) {
-    bool canNavigate = step == 0 || _isStepCompleted(step - 1) || step == selectedStep;
+    bool canNavigate =
+        step == 0 || _isStepCompleted(step - 1) || step == selectedStep;
     if (canNavigate) {
       pageController.animateToPage(
         step,

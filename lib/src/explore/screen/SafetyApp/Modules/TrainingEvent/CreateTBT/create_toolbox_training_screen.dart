@@ -14,10 +14,12 @@ class CreateToolboxTrainingScreen extends StatefulWidget {
   const CreateToolboxTrainingScreen({super.key});
 
   @override
-  State<CreateToolboxTrainingScreen> createState() => _CreateToolboxTrainingScreenState();
+  State<CreateToolboxTrainingScreen> createState() =>
+      _CreateToolboxTrainingScreenState();
 }
 
-class _CreateToolboxTrainingScreenState extends State<CreateToolboxTrainingScreen>
+class _CreateToolboxTrainingScreenState
+    extends State<CreateToolboxTrainingScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   PageController pageController = PageController();
@@ -85,7 +87,7 @@ class _CreateToolboxTrainingScreenState extends State<CreateToolboxTrainingScree
                   style: TextStyle(
                     color: _isSubmitValid()
                         ? ColorConstant.white
-                        : ColorConstant.white.withValues(alpha:0.5),
+                        : ColorConstant.white.withValues(alpha: 0.5),
                     fontFamily: "Inter",
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -165,7 +167,8 @@ class _CreateToolboxTrainingScreenState extends State<CreateToolboxTrainingScree
               Expanded(
                 child: PageView(
                   controller: pageController,
-                  physics: const NeverScrollableScrollPhysics(), // This disables slide navigation
+                  physics:
+                      const NeverScrollableScrollPhysics(), // This disables slide navigation
                   onPageChanged: (index) {
                     _tabController.animateTo(index);
                     setState(() {});
@@ -188,7 +191,8 @@ class _CreateToolboxTrainingScreenState extends State<CreateToolboxTrainingScree
   // Check if user can navigate to a specific tab
   bool _canNavigateToTab(int index) {
     if (index == 0) return true; // Always can go to first tab
-    return _isStepCompleted(index - 1); // Can only go to next if previous is completed
+    return _isStepCompleted(
+        index - 1); // Can only go to next if previous is completed
   }
 
   // Check if current step can move to next - Update this when controllers are added
@@ -240,11 +244,14 @@ class _CreateToolboxTrainingScreenState extends State<CreateToolboxTrainingScree
   bool _isStepCompleted(int step) {
     switch (step) {
       case 0:
-        return true && _tabController.index > 0; // Replace with controller validation
+        return true &&
+            _tabController.index > 0; // Replace with controller validation
       case 1:
-        return true && _tabController.index > 1; // Replace with controller validation
+        return true &&
+            _tabController.index > 1; // Replace with controller validation
       case 2:
-        return true && _tabController.index > 2; // Replace with controller validation
+        return true &&
+            _tabController.index > 2; // Replace with controller validation
       case 3:
         return false;
       default:

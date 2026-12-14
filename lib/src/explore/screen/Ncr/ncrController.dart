@@ -67,8 +67,7 @@ class NcrController extends GetxController {
             status.contains('reject');
         if (!isResubmit) return false;
       } else if (filter == 'Closed') {
-        final isClosed =
-            status.contains('close') || status.contains('approve');
+        final isClosed = status.contains('close') || status.contains('approve');
         if (!isClosed) return false;
       }
 
@@ -110,7 +109,8 @@ class NcrController extends GetxController {
     try {
       final token = await LocalPreference.getAccessToken();
 
-      String url = "${ApplicationUrl.baseUrl}checklists/ncr/?page=1&page_size=50";
+      String url =
+          "${ApplicationUrl.baseUrl}checklists/ncr/?page=1&page_size=50";
 
       final singleRole = (await LocalPreference.getRole()).trim().toUpperCase();
       isMaker.value = singleRole.contains("MAKER");

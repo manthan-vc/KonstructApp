@@ -10,11 +10,14 @@ class SyncPendingChecklistScreen extends StatefulWidget {
   SyncPendingChecklistScreen({super.key});
 
   @override
-  State<SyncPendingChecklistScreen> createState() => _SyncPendingChecklistScreenState();
+  State<SyncPendingChecklistScreen> createState() =>
+      _SyncPendingChecklistScreenState();
 }
 
-class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen> {
-  final SyncPendingChecklistController controller = Get.put(SyncPendingChecklistController());
+class _SyncPendingChecklistScreenState
+    extends State<SyncPendingChecklistScreen> {
+  final SyncPendingChecklistController controller =
+      Get.put(SyncPendingChecklistController());
   bool? _isInitializer;
 
   @override
@@ -41,7 +44,7 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
         border: Border.all(color: Colors.grey[300]!),
         boxShadow: [
           BoxShadow(
-            color: ColorConstant.grey.withValues(alpha:0.1),
+            color: ColorConstant.grey.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -78,13 +81,13 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                 ),
                 const SizedBox(height: 8),
                 Obx(() => TText(
-                  '${controller.pendingChecklistInits.value}',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: ColorConstant.black,
-                  ),
-                )),
+                      '${controller.pendingChecklistInits.value}',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: ColorConstant.black,
+                      ),
+                    )),
               ],
             ),
           ),
@@ -95,8 +98,10 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
             final processed = controller.initsProcessed.value;
             final success = controller.initsSuccess.value;
             final fail = controller.initsFail.value;
-            final hasItems = controller.pendingChecklistInits.value > 0 || total > 0;
-            final progress = (total > 0) ? (processed / total).clamp(0.0, 1.0) : 0.0;
+            final hasItems =
+                controller.pendingChecklistInits.value > 0 || total > 0;
+            final progress =
+                (total > 0) ? (processed / total).clamp(0.0, 1.0) : 0.0;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,12 +111,13 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                     value: progress.isNaN ? null : progress,
                     minHeight: 8,
                     color: ColorConstant.primary,
-                    backgroundColor: ColorConstant.grey.withValues(alpha:0.2),
+                    backgroundColor: ColorConstant.grey.withValues(alpha: 0.2),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      TText('${(progress * 100).toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TText('${(progress * 100).toStringAsFixed(0)}%',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(width: 12),
                       TText('Success: $success'),
                       const SizedBox(width: 12),
@@ -122,7 +128,8 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                 ] else if (total > 0 && processed == total) ...[
                   Row(
                     children: [
-                      TText('Completed • Success: $success, Failed: $fail', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TText('Completed • Success: $success, Failed: $fail',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const Spacer(),
                       if (fail > 0)
                         TextButton(
@@ -136,17 +143,23 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                 Align(
                   alignment: Alignment.centerRight,
                   child: ElevatedButton.icon(
-                    onPressed: (!syncing && hasItems) ? controller.syncPendingInitializations : null,
+                    onPressed: (!syncing && hasItems)
+                        ? controller.syncPendingInitializations
+                        : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ColorConstant.primary,
-                      disabledBackgroundColor: ColorConstant.grey.withValues(alpha:0.3),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      disabledBackgroundColor:
+                          ColorConstant.grey.withValues(alpha: 0.3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     icon: const Icon(Icons.sync, color: Colors.white, size: 18),
                     label: TText(
                       syncing ? 'Syncing...' : 'Sync Pending',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -168,7 +181,7 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
         border: Border.all(color: Colors.grey[300]!),
         boxShadow: [
           BoxShadow(
-            color: ColorConstant.grey.withValues(alpha:0.1),
+            color: ColorConstant.grey.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -205,13 +218,13 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                 ),
                 const SizedBox(height: 8),
                 Obx(() => TText(
-                  '${controller.pendingQuestions.value}',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: ColorConstant.black,
-                  ),
-                )),
+                      '${controller.pendingQuestions.value}',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: ColorConstant.black,
+                      ),
+                    )),
               ],
             ),
           ),
@@ -223,7 +236,8 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
             final success = controller.quesSuccess.value;
             final fail = controller.quesFail.value;
             final hasItems = controller.pendingQuestions.value > 0 || total > 0;
-            final progress = (total > 0) ? (processed / total).clamp(0.0, 1.0) : 0.0;
+            final progress =
+                (total > 0) ? (processed / total).clamp(0.0, 1.0) : 0.0;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,12 +247,13 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                     value: progress.isNaN ? null : progress,
                     minHeight: 8,
                     color: ColorConstant.primary,
-                    backgroundColor: ColorConstant.grey.withValues(alpha:0.2),
+                    backgroundColor: ColorConstant.grey.withValues(alpha: 0.2),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      TText('${(progress * 100).toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TText('${(progress * 100).toStringAsFixed(0)}%',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(width: 12),
                       TText('Success: $success'),
                       const SizedBox(width: 12),
@@ -249,7 +264,8 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                 ] else if (total > 0 && processed == total) ...[
                   Row(
                     children: [
-                      TText('Completed • Success: $success, Failed: $fail', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TText('Completed • Success: $success, Failed: $fail',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const Spacer(),
                       if (fail > 0)
                         TextButton(
@@ -263,17 +279,23 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
                 Align(
                   alignment: Alignment.centerRight,
                   child: ElevatedButton.icon(
-                    onPressed: (!syncing && hasItems) ? controller.syncPendingQuestions : null,
+                    onPressed: (!syncing && hasItems)
+                        ? controller.syncPendingQuestions
+                        : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ColorConstant.primary,
-                      disabledBackgroundColor: ColorConstant.grey.withValues(alpha:0.3),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      disabledBackgroundColor:
+                          ColorConstant.grey.withValues(alpha: 0.3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     icon: const Icon(Icons.sync, color: Colors.white, size: 18),
                     label: TText(
                       syncing ? 'Syncing...' : 'Sync Questions',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -293,7 +315,7 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: ColorConstant.green.withValues(alpha:0.1),
+              color: ColorConstant.green.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -364,27 +386,29 @@ class _SyncPendingChecklistScreenState extends State<SyncPendingChecklistScreen>
           child: _isInitializer == null
               ? const Center(child: CircularProgressIndicator())
               : Obx(() {
-            final showInitCard = _isInitializer == true && controller.pendingChecklistInits.value >= 0;
-            final showQuestionCard = _isInitializer == false && controller.pendingQuestions.value >= 0;
+                  final showInitCard = _isInitializer == true &&
+                      controller.pendingChecklistInits.value >= 0;
+                  final showQuestionCard = _isInitializer == false &&
+                      controller.pendingQuestions.value >= 0;
 
-            // Determine if there is anything to show for this role
-            final hasAny = (_isInitializer == true
-                ? controller.pendingChecklistInits.value > 0
-                : controller.pendingQuestions.value > 0);
+                  // Determine if there is anything to show for this role
+                  final hasAny = (_isInitializer == true
+                      ? controller.pendingChecklistInits.value > 0
+                      : controller.pendingQuestions.value > 0);
 
-            if (!hasAny) {
-              return _buildEmptyState();
-            }
+                  if (!hasAny) {
+                    return _buildEmptyState();
+                  }
 
-            return SingleChildScrollView(
-              child: Column(
-                children: [
-                  if (showInitCard) _buildPendingChecklistCard(),
-                  if (showQuestionCard) _buildPendingQuestionsCard(),
-                ],
-              ),
-            );
-          }),
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        if (showInitCard) _buildPendingChecklistCard(),
+                        if (showQuestionCard) _buildPendingQuestionsCard(),
+                      ],
+                    ),
+                  );
+                }),
         ),
       ),
     );

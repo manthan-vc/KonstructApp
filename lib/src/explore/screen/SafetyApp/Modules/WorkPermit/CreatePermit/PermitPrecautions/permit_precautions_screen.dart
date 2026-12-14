@@ -54,13 +54,14 @@ class PermitPrecautionsScreen extends StatelessWidget {
   Widget _buildHazardsSection(PermitPrecautionsController controller) {
     return Container(
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.05),
+        color: ColorConstant.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.2)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.2)),
       ),
       child: ExpansionTile(
         initiallyExpanded: false,
-        leading: Icon(Icons.warning_amber_outlined, color: ColorConstant.primary),
+        leading:
+            Icon(Icons.warning_amber_outlined, color: ColorConstant.primary),
         title: const TText(
           'Hazards Identification',
           style: TextStyle(
@@ -75,34 +76,35 @@ class PermitPrecautionsScreen extends StatelessWidget {
               children: [
                 // Select All Option
                 Obx(() => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const TText(
-                    'Select All',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  value: controller.hazardsSelected.length == controller.hazardOptions.length,
-                  onChanged: (value) => controller.toggleAllHazards(),
-                  activeColor: ColorConstant.primary,
-                  controlAffinity: ListTileControlAffinity.leading,
-                )),
+                      contentPadding: EdgeInsets.zero,
+                      title: const TText(
+                        'Select All',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      value: controller.hazardsSelected.length ==
+                          controller.hazardOptions.length,
+                      onChanged: (value) => controller.toggleAllHazards(),
+                      activeColor: ColorConstant.primary,
+                      controlAffinity: ListTileControlAffinity.leading,
+                    )),
                 const Divider(),
 
                 // Individual Hazard Options
                 ...controller.hazardOptions.map((hazard) {
                   return Obx(() => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: TText(
-                      hazard,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    value: controller.hazardsSelected.contains(hazard),
-                    onChanged: (value) => controller.toggleHazard(hazard),
-                    activeColor: ColorConstant.primary,
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ));
+                        contentPadding: EdgeInsets.zero,
+                        title: TText(
+                          hazard,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        value: controller.hazardsSelected.contains(hazard),
+                        onChanged: (value) => controller.toggleHazard(hazard),
+                        activeColor: ColorConstant.primary,
+                        controlAffinity: ListTileControlAffinity.leading,
+                      ));
                 }).toList(),
               ],
             ),
@@ -115,9 +117,9 @@ class PermitPrecautionsScreen extends StatelessWidget {
   Widget _buildPrecautionsSection(PermitPrecautionsController controller) {
     return Container(
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.05),
+        color: ColorConstant.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.2)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.2)),
       ),
       child: ExpansionTile(
         initiallyExpanded: false,
@@ -136,34 +138,37 @@ class PermitPrecautionsScreen extends StatelessWidget {
               children: [
                 // Select All Option
                 Obx(() => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const TText(
-                    'Select All',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  value: controller.precautionsSelected.length == controller.precautionOptions.length,
-                  onChanged: (value) => controller.toggleAllPrecautions(),
-                  activeColor: ColorConstant.primary,
-                  controlAffinity: ListTileControlAffinity.leading,
-                )),
+                      contentPadding: EdgeInsets.zero,
+                      title: const TText(
+                        'Select All',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      value: controller.precautionsSelected.length ==
+                          controller.precautionOptions.length,
+                      onChanged: (value) => controller.toggleAllPrecautions(),
+                      activeColor: ColorConstant.primary,
+                      controlAffinity: ListTileControlAffinity.leading,
+                    )),
                 const Divider(),
 
                 // Individual Precaution Options
                 ...controller.precautionOptions.map((precaution) {
                   return Obx(() => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: TText(
-                      precaution,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    value: controller.precautionsSelected.contains(precaution),
-                    onChanged: (value) => controller.togglePrecaution(precaution),
-                    activeColor: ColorConstant.primary,
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ));
+                        contentPadding: EdgeInsets.zero,
+                        title: TText(
+                          precaution,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        value:
+                            controller.precautionsSelected.contains(precaution),
+                        onChanged: (value) =>
+                            controller.togglePrecaution(precaution),
+                        activeColor: ColorConstant.primary,
+                        controlAffinity: ListTileControlAffinity.leading,
+                      ));
                 }).toList(),
               ],
             ),
@@ -177,9 +182,9 @@ class PermitPrecautionsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.05),
+        color: ColorConstant.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.2)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -195,23 +200,26 @@ class PermitPrecautionsScreen extends StatelessWidget {
             ),
           ),
           Obx(() => ElevatedButton.icon(
-            onPressed: () => controller.showImagePickerOptions(),
-            icon: const Icon(Icons.camera_alt, size: 16),
-            label: TText(
-              controller.capturedImage.value != null ? "Captured" : "Capture",
-              style: const TextStyle(fontSize: 12),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: controller.capturedImage.value != null
-                  ? Colors.green
-                  : ColorConstant.primary,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-            ),
-          )),
+                onPressed: () => controller.showImagePickerOptions(),
+                icon: const Icon(Icons.camera_alt, size: 16),
+                label: TText(
+                  controller.capturedImage.value != null
+                      ? "Captured"
+                      : "Capture",
+                  style: const TextStyle(fontSize: 12),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: controller.capturedImage.value != null
+                      ? Colors.green
+                      : ColorConstant.primary,
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              )),
         ],
       ),
     );
@@ -220,9 +228,9 @@ class PermitPrecautionsScreen extends StatelessWidget {
   Widget _buildPPEsSection(PermitPrecautionsController controller) {
     return Container(
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.05),
+        color: ColorConstant.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.2)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.2)),
       ),
       child: ExpansionTile(
         initiallyExpanded: false,
@@ -241,34 +249,35 @@ class PermitPrecautionsScreen extends StatelessWidget {
               children: [
                 // Select All Option
                 Obx(() => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const TText(
-                    'Select All',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  value: controller.ppesSelected.length == controller.ppeOptions.length,
-                  onChanged: (value) => controller.toggleAllPPEs(),
-                  activeColor: ColorConstant.primary,
-                  controlAffinity: ListTileControlAffinity.leading,
-                )),
+                      contentPadding: EdgeInsets.zero,
+                      title: const TText(
+                        'Select All',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      value: controller.ppesSelected.length ==
+                          controller.ppeOptions.length,
+                      onChanged: (value) => controller.toggleAllPPEs(),
+                      activeColor: ColorConstant.primary,
+                      controlAffinity: ListTileControlAffinity.leading,
+                    )),
                 const Divider(),
 
                 // Individual PPE Options
                 ...controller.ppeOptions.map((ppe) {
                   return Obx(() => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: TText(
-                      ppe,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    value: controller.ppesSelected.contains(ppe),
-                    onChanged: (value) => controller.togglePPE(ppe),
-                    activeColor: ColorConstant.primary,
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ));
+                        contentPadding: EdgeInsets.zero,
+                        title: TText(
+                          ppe,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        value: controller.ppesSelected.contains(ppe),
+                        onChanged: (value) => controller.togglePPE(ppe),
+                        activeColor: ColorConstant.primary,
+                        controlAffinity: ListTileControlAffinity.leading,
+                      ));
                 }).toList(),
               ],
             ),
@@ -281,9 +290,9 @@ class PermitPrecautionsScreen extends StatelessWidget {
   Widget _buildToolsSection(PermitPrecautionsController controller) {
     return Container(
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.05),
+        color: ColorConstant.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.2)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.2)),
       ),
       child: ExpansionTile(
         initiallyExpanded: false,
@@ -302,34 +311,35 @@ class PermitPrecautionsScreen extends StatelessWidget {
               children: [
                 // Select All Option
                 Obx(() => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const TText(
-                    'Select All',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  value: controller.toolsSelected.length == controller.toolOptions.length,
-                  onChanged: (value) => controller.toggleAllTools(),
-                  activeColor: ColorConstant.primary,
-                  controlAffinity: ListTileControlAffinity.leading,
-                )),
+                      contentPadding: EdgeInsets.zero,
+                      title: const TText(
+                        'Select All',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      value: controller.toolsSelected.length ==
+                          controller.toolOptions.length,
+                      onChanged: (value) => controller.toggleAllTools(),
+                      activeColor: ColorConstant.primary,
+                      controlAffinity: ListTileControlAffinity.leading,
+                    )),
                 const Divider(),
 
                 // Individual Tool Options
                 ...controller.toolOptions.map((tool) {
                   return Obx(() => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: TText(
-                      tool,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    value: controller.toolsSelected.contains(tool),
-                    onChanged: (value) => controller.toggleTool(tool),
-                    activeColor: ColorConstant.primary,
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ));
+                        contentPadding: EdgeInsets.zero,
+                        title: TText(
+                          tool,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        value: controller.toolsSelected.contains(tool),
+                        onChanged: (value) => controller.toggleTool(tool),
+                        activeColor: ColorConstant.primary,
+                        controlAffinity: ListTileControlAffinity.leading,
+                      ));
                 }).toList(),
               ],
             ),
@@ -342,9 +352,9 @@ class PermitPrecautionsScreen extends StatelessWidget {
   Widget _buildCheckersSection(PermitPrecautionsController controller) {
     return Container(
       decoration: BoxDecoration(
-        color: ColorConstant.primary.withValues(alpha:0.05),
+        color: ColorConstant.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstant.primary.withValues(alpha:0.2)),
+        border: Border.all(color: ColorConstant.primary.withValues(alpha: 0.2)),
       ),
       child: ExpansionTile(
         initiallyExpanded: false,
@@ -364,16 +374,16 @@ class PermitPrecautionsScreen extends StatelessWidget {
                 // Individual Checker Options
                 ...controller.checkerOptions.map((checker) {
                   return Obx(() => CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: TText(
-                      checker,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    value: controller.checkersSelected.contains(checker),
-                    onChanged: (value) => controller.toggleChecker(checker),
-                    activeColor: ColorConstant.primary,
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ));
+                        contentPadding: EdgeInsets.zero,
+                        title: TText(
+                          checker,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        value: controller.checkersSelected.contains(checker),
+                        onChanged: (value) => controller.toggleChecker(checker),
+                        activeColor: ColorConstant.primary,
+                        controlAffinity: ListTileControlAffinity.leading,
+                      ));
                 }).toList(),
 
                 const SizedBox(height: 16),
@@ -390,10 +400,11 @@ class PermitPrecautionsScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     Obx(() => Switch(
-                      value: controller.setInSequence.value,
-                      onChanged: (value) => controller.toggleSequence(value),
-                      activeColor: ColorConstant.primary,
-                    )),
+                          value: controller.setInSequence.value,
+                          onChanged: (value) =>
+                              controller.toggleSequence(value),
+                          activeColor: ColorConstant.primary,
+                        )),
                   ],
                 ),
               ],

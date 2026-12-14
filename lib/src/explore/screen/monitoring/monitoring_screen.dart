@@ -141,8 +141,7 @@ class _ProjectCard extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
@@ -323,7 +322,8 @@ class _CircularPercentIndicator extends StatelessWidget {
               value: percent,
               strokeWidth: 5,
               backgroundColor: const Color(0xFFE0E0E0),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1A1A1A)),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFF1A1A1A)),
             ),
           ),
           TText(

@@ -185,8 +185,7 @@ class WebviewHelper {
               String extension = 'bin';
               if (header.contains('pdf')) {
                 extension = 'pdf';
-              } else if (header.contains('excel') ||
-                  header.contains('sheet')) {
+              } else if (header.contains('excel') || header.contains('sheet')) {
                 extension = 'xlsx';
               } else if (header.contains('word') ||
                   header.contains('document')) {

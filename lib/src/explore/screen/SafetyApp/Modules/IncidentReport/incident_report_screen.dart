@@ -11,7 +11,8 @@ class IncidentReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final IncidentReportController controller = Get.put(IncidentReportController());
+    final IncidentReportController controller =
+        Get.put(IncidentReportController());
     final padding = MediaQuery.of(context).size.width * 0.04;
 
     return DefaultTabController(
@@ -106,14 +107,16 @@ class IncidentReportScreen extends StatelessWidget {
                               controller: controller.searchController,
                               onChanged: controller.updateSearchQuery,
                               decoration: InputDecoration(
-                                prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                                prefixIcon:
+                                    Icon(Icons.search, color: Colors.grey[600]),
                                 hintText: 'Search',
                                 hintStyle: TextStyle(
                                   color: Colors.grey[600],
                                   fontFamily: "Inter",
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                                contentPadding: EdgeInsets.symmetric(
+                                    vertical: 15, horizontal: 10),
                               ),
                             ),
                           ),
@@ -123,11 +126,13 @@ class IncidentReportScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: ColorConstant.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.3)),
                           ),
                           child: TextButton.icon(
                             onPressed: () {},
-                            icon: Icon(Icons.tune, color: ColorConstant.primary),
+                            icon:
+                                Icon(Icons.tune, color: ColorConstant.primary),
                             label: TText(
                               "Filter",
                               style: TextStyle(
@@ -186,7 +191,8 @@ class IncidentReportScreen extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
-            Get.to(() => CreateIncidentReportScreen(),transition: Transition.cupertino);
+            Get.to(() => CreateIncidentReportScreen(),
+                transition: Transition.cupertino);
           },
           child: Icon(Icons.add),
           backgroundColor: ColorConstant.primary,
@@ -196,7 +202,8 @@ class IncidentReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildReportCard(IncidentReportModel report, IncidentReportController controller) {
+  Widget _buildReportCard(
+      IncidentReportModel report, IncidentReportController controller) {
     return GestureDetector(
       onTap: () => controller.onReportSelected(report),
       child: Container(
@@ -205,10 +212,10 @@ class IncidentReportScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorConstant.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withValues(alpha:0.05),
+              color: Colors.grey.withValues(alpha: 0.05),
               spreadRadius: 1,
               blurRadius: 3,
               offset: const Offset(0, 1),
@@ -262,7 +269,8 @@ class IncidentReportScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
+                    Icon(Icons.calendar_today,
+                        size: 14, color: Colors.grey[600]),
                     SizedBox(width: 4),
                     TText(
                       report.date,

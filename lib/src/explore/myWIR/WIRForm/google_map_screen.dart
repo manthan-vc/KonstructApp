@@ -297,7 +297,7 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
               zoomControlsEnabled: true,
               mapType: MapType.normal,
             ),
-        
+
             // Loading indicator
             if (_isLoading)
               Positioned(
@@ -335,7 +335,7 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
                   ),
                 ),
               ),
-        
+
             // Selected address display
             if (_selectedAddress.isNotEmpty && !_isLoading)
               Positioned(
@@ -377,7 +377,7 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
                   ),
                 ),
               ),
-        
+
             // Submit button
             Positioned(
               bottom: 30,

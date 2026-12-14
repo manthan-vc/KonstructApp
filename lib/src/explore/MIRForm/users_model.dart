@@ -10,13 +10,13 @@ class UserModel {
 
   UserModel(
       {this.id,
-        this.username,
-        this.firstName,
-        this.lastName,
-        this.email,
-        this.displayName,
-        this.roles,
-        this.role});
+      this.username,
+      this.firstName,
+      this.lastName,
+      this.email,
+      this.displayName,
+      this.roles,
+      this.role});
 
   UserModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

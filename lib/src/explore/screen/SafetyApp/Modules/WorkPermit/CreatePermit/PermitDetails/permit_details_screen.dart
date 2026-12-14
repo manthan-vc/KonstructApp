@@ -23,115 +23,115 @@ class PermitDetailsScreen extends StatelessWidget {
           _buildLabel("Category", isRequired: true),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Select Category",
-            value: controller.selectedCategory.value.isEmpty
-                ? null
-                : controller.selectedCategory.value,
-            items: controller.categoryOptions,
-            onChanged: (value) => controller.setCategory(value ?? ""),
-          )),
+                hint: "Select Category",
+                value: controller.selectedCategory.value.isEmpty
+                    ? null
+                    : controller.selectedCategory.value,
+                items: controller.categoryOptions,
+                onChanged: (value) => controller.setCategory(value ?? ""),
+              )),
           const SizedBox(height: 20),
 
           // Description of Work
           _buildLabel("Description of Work"),
           const SizedBox(height: 8),
           Obx(() => _buildTextArea(
-            hint: "Describe scope, location, tools, precautions",
-            maxLength: 500,
-            controller: controller.descriptionController,
-            errorText: controller.descriptionError.value.isEmpty
-                ? null
-                : controller.descriptionError.value,
-          )),
+                hint: "Describe scope, location, tools, precautions",
+                maxLength: 500,
+                controller: controller.descriptionController,
+                errorText: controller.descriptionError.value.isEmpty
+                    ? null
+                    : controller.descriptionError.value,
+              )),
           const SizedBox(height: 20),
 
           // Contractor Firm
           _buildLabel("Contractor Firm"),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Select Contractor",
-            value: controller.selectedContractor.value.isEmpty
-                ? null
-                : controller.selectedContractor.value,
-            items: controller.contractorOptions,
-            onChanged: (value) => controller.setContractor(value ?? ""),
-          )),
+                hint: "Select Contractor",
+                value: controller.selectedContractor.value.isEmpty
+                    ? null
+                    : controller.selectedContractor.value,
+                items: controller.contractorOptions,
+                onChanged: (value) => controller.setContractor(value ?? ""),
+              )),
           const SizedBox(height: 20),
 
           // Number of Worker
           _buildLabel("Number of Worker"),
           const SizedBox(height: 8),
           Obx(() => _buildTextField(
-            hint: "Enter number of Worker",
-            controller: controller.workerCountController,
-            keyboardType: TextInputType.number,
-            errorText: controller.workerCountError.value.isEmpty
-                ? null
-                : controller.workerCountError.value,
-          )),
+                hint: "Enter number of Worker",
+                controller: controller.workerCountController,
+                keyboardType: TextInputType.number,
+                errorText: controller.workerCountError.value.isEmpty
+                    ? null
+                    : controller.workerCountError.value,
+              )),
           const SizedBox(height: 20),
 
           // Attach Tool for Training
           _buildLabel("Attach Tool for Training"),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Attach Tool for Training",
-            value: controller.selectedTrainingTool.value.isEmpty
-                ? null
-                : controller.selectedTrainingTool.value,
-            items: controller.trainingToolOptions,
-            onChanged: (value) => controller.setTrainingTool(value ?? ""),
-          )),
+                hint: "Attach Tool for Training",
+                value: controller.selectedTrainingTool.value.isEmpty
+                    ? null
+                    : controller.selectedTrainingTool.value,
+                items: controller.trainingToolOptions,
+                onChanged: (value) => controller.setTrainingTool(value ?? ""),
+              )),
           const SizedBox(height: 20),
 
           // Name of Work Permit
           _buildLabel("Name of Work Permit"),
           const SizedBox(height: 8),
           Obx(() => _buildTextField(
-            hint: "Enter permit name",
-            controller: controller.permitNameController,
-            errorText: controller.permitNameError.value.isEmpty
-                ? null
-                : controller.permitNameError.value,
-          )),
+                hint: "Enter permit name",
+                controller: controller.permitNameController,
+                errorText: controller.permitNameError.value.isEmpty
+                    ? null
+                    : controller.permitNameError.value,
+              )),
           const SizedBox(height: 20),
 
           // Select Main Area of Permission
           _buildLabel("Select Main Area of Permission"),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Select Main Area of Permission",
-            value: controller.selectedMainArea.value.isEmpty
-                ? null
-                : controller.selectedMainArea.value,
-            items: controller.mainAreaOptions,
-            onChanged: (value) => controller.setMainArea(value ?? ""),
-          )),
+                hint: "Select Main Area of Permission",
+                value: controller.selectedMainArea.value.isEmpty
+                    ? null
+                    : controller.selectedMainArea.value,
+                items: controller.mainAreaOptions,
+                onChanged: (value) => controller.setMainArea(value ?? ""),
+              )),
           const SizedBox(height: 20),
 
           // Select Sub Area of Permission
           _buildLabel("Select Sub Area of Permission"),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Select Sub Area of Permission",
-            value: controller.selectedSubArea.value.isEmpty
-                ? null
-                : controller.selectedSubArea.value,
-            items: controller.subAreaOptions,
-            onChanged: (value) => controller.setSubArea(value ?? ""),
-          )),
+                hint: "Select Sub Area of Permission",
+                value: controller.selectedSubArea.value.isEmpty
+                    ? null
+                    : controller.selectedSubArea.value,
+                items: controller.subAreaOptions,
+                onChanged: (value) => controller.setSubArea(value ?? ""),
+              )),
           const SizedBox(height: 20),
 
           // Duration of Work
           _buildLabel("Duration of Work"),
           const SizedBox(height: 8),
           Obx(() => _buildTextField(
-            hint: "Duration of Work",
-            controller: controller.durationController,
-            errorText: controller.durationError.value.isEmpty
-                ? null
-                : controller.durationError.value,
-          )),
+                hint: "Duration of Work",
+                controller: controller.durationController,
+                errorText: controller.durationError.value.isEmpty
+                    ? null
+                    : controller.durationError.value,
+              )),
           const SizedBox(height: 8),
           TText(
             "Maximum permitted duration for a Work Permit is 24 hours as per system configuration",
@@ -147,13 +147,13 @@ class PermitDetailsScreen extends StatelessWidget {
           _buildLabel("Document Required"),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Document Required",
-            value: controller.selectedDocument.value.isEmpty
-                ? null
-                : controller.selectedDocument.value,
-            items: controller.documentOptions,
-            onChanged: (value) => controller.setDocument(value ?? ""),
-          )),
+                hint: "Document Required",
+                value: controller.selectedDocument.value.isEmpty
+                    ? null
+                    : controller.selectedDocument.value,
+                items: controller.documentOptions,
+                onChanged: (value) => controller.setDocument(value ?? ""),
+              )),
           const SizedBox(height: 40),
         ],
       ),
@@ -206,7 +206,7 @@ class PermitDetailsScreen extends StatelessWidget {
         ),
         errorText: errorText,
         filled: true,
-        fillColor: ColorConstant.primary.withValues(alpha:0.1),
+        fillColor: ColorConstant.primary.withValues(alpha: 0.1),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -256,7 +256,7 @@ class PermitDetailsScreen extends StatelessWidget {
         ),
         errorText: errorText,
         filled: true,
-        fillColor: ColorConstant.primary.withValues(alpha:0.1),
+        fillColor: ColorConstant.primary.withValues(alpha: 0.1),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -305,7 +305,7 @@ class PermitDetailsScreen extends StatelessWidget {
           fontSize: 14,
         ),
         filled: true,
-        fillColor: ColorConstant.primary.withValues(alpha:0.1),
+        fillColor: ColorConstant.primary.withValues(alpha: 0.1),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

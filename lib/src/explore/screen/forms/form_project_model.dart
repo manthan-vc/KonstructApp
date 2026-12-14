@@ -13,16 +13,16 @@ class FormProjectModel {
 
   FormProjectModel(
       {this.id,
-        this.name,
-        this.organizationId,
-        this.companyId,
-        this.entityId,
-        this.image,
-        this.createdBy,
-        this.buildings,
-        this.skipSupervisory,
-        this.checklistRepoetory,
-        this.makerToChechker});
+      this.name,
+      this.organizationId,
+      this.companyId,
+      this.entityId,
+      this.image,
+      this.createdBy,
+      this.buildings,
+      this.skipSupervisory,
+      this.checklistRepoetory,
+      this.makerToChechker});
 
   FormProjectModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

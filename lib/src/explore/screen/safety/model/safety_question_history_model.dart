@@ -10,7 +10,7 @@ class SafetyQuestionHistoryModel {
         ? Checklist.fromJson(json['checklist'])
         : null;
     summary =
-    json['summary'] != null ? Summary.fromJson(json['summary']) : null;
+        json['summary'] != null ? Summary.fromJson(json['summary']) : null;
     if (json['attempts'] != null) {
       attempts = <Attempts>[];
       json['attempts'].forEach((v) {
@@ -58,25 +58,25 @@ class Checklist {
 
   Checklist(
       {this.id,
-        this.name,
-        this.status,
-        this.projectId,
-        this.createdAt,
-        this.templateInstructionImage,
-        this.submittedAt,
-        this.reviewedAt,
-        this.makerCreatedAt,
-        this.checkerCreatedAt,
-        this.makerSignedAt,
-        this.checkerSignedAt,
-        this.reportHeaderMeta,
-        this.reportHeaderFields,
-        this.makerName,
-        this.checkerName,
-        this.makerSignature,
-        this.checkerSignature,
-        this.contractorCheckerSignoff,
-        this.internalCheckerSignoff});
+      this.name,
+      this.status,
+      this.projectId,
+      this.createdAt,
+      this.templateInstructionImage,
+      this.submittedAt,
+      this.reviewedAt,
+      this.makerCreatedAt,
+      this.checkerCreatedAt,
+      this.makerSignedAt,
+      this.checkerSignedAt,
+      this.reportHeaderMeta,
+      this.reportHeaderFields,
+      this.makerName,
+      this.checkerName,
+      this.makerSignature,
+      this.checkerSignature,
+      this.contractorCheckerSignoff,
+      this.internalCheckerSignoff});
 
   Checklist.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -193,17 +193,17 @@ class ReportHeaderMeta {
 
   ReportHeaderMeta(
       {this.formatNo,
-        this.revisionNo,
-        this.issuedDate,
-        this.revisionDate,
-        this.project,
-        this.inspectionReportNo,
-        this.nameOfContractor,
-        this.dateOfInspection,
-        this.makeModel,
-        this.identificationNo,
-        this.location,
-        this.nameOfOperator});
+      this.revisionNo,
+      this.issuedDate,
+      this.revisionDate,
+      this.project,
+      this.inspectionReportNo,
+      this.nameOfContractor,
+      this.dateOfInspection,
+      this.makeModel,
+      this.identificationNo,
+      this.location,
+      this.nameOfOperator});
 
   ReportHeaderMeta.fromJson(Map<String, dynamic> json) {
     formatNo = json['format_no'];
@@ -257,20 +257,20 @@ class ReportHeaderFields {
 
   ReportHeaderFields(
       {this.key,
-        this.label,
-        this.source,
-        this.inputType,
-        this.systemKey,
-        this.required,
-        this.editableByMaker,
-        this.rowIndex,
-        this.columnIndex,
-        this.orderIndex,
-        this.visibleInReport,
-        this.visibleInPreview,
-        this.validationConfig,
-        this.defaultValue,
-        this.value});
+      this.label,
+      this.source,
+      this.inputType,
+      this.systemKey,
+      this.required,
+      this.editableByMaker,
+      this.rowIndex,
+      this.columnIndex,
+      this.orderIndex,
+      this.visibleInReport,
+      this.visibleInPreview,
+      this.validationConfig,
+      this.defaultValue,
+      this.value});
 
   ReportHeaderFields.fromJson(Map<String, dynamic> json) {
     key = json['key'];
@@ -363,11 +363,11 @@ class Attempts {
 
   Attempts(
       {this.attemptNo,
-        this.makerRoundNo,
-        this.status,
-        this.submittedAt,
-        this.reviewedAt,
-        this.questions});
+      this.makerRoundNo,
+      this.status,
+      this.submittedAt,
+      this.reviewedAt,
+      this.questions});
 
   Attempts.fromJson(Map<String, dynamic> json) {
     attemptNo = json['attempt_no'];
@@ -410,26 +410,30 @@ class Questions {
 
   Questions(
       {this.itemId,
-        this.submissionId,
-        this.rowIndex,
-        this.question,
-        this.photoRequired,
-        this.status,
-        this.carriedForward,
-        this.maker,
-        this.checker});
+      this.submissionId,
+      this.rowIndex,
+      this.question,
+      this.photoRequired,
+      this.status,
+      this.carriedForward,
+      this.maker,
+      this.checker});
 
   Questions.fromJson(Map<String, dynamic> json) {
     itemId = json['item_id'];
     submissionId = json['submission_id'];
-    rowIndex = json['row_index'] ?? json['row_no'] ?? json['row'] ?? json['item_no'] ?? json['index'];
+    rowIndex = json['row_index'] ??
+        json['row_no'] ??
+        json['row'] ??
+        json['item_no'] ??
+        json['index'];
     question = json['question'];
     photoRequired = json['photo_required'];
     status = json['status'];
     carriedForward = json['carried_forward'];
     maker = json['maker'] != null ? Maker.fromJson(json['maker']) : null;
     checker =
-    json['checker'] != null ? Checker.fromJson(json['checker']) : null;
+        json['checker'] != null ? Checker.fromJson(json['checker']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -466,16 +470,16 @@ class Maker {
 
   Maker(
       {this.id,
-        this.roundNo,
-        this.actorRole,
-        this.actorId,
-        this.actorName,
-        this.action,
-        this.answer,
-        this.remarks,
-        this.photoUrl,
-        this.signatureUrl,
-        this.createdAt});
+      this.roundNo,
+      this.actorRole,
+      this.actorId,
+      this.actorName,
+      this.action,
+      this.answer,
+      this.remarks,
+      this.photoUrl,
+      this.signatureUrl,
+      this.createdAt});
 
   Maker.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -523,16 +527,16 @@ class Checker {
 
   Checker(
       {this.id,
-        this.roundNo,
-        this.actorRole,
-        this.actorId,
-        this.actorName,
-        this.action,
-        this.answer,
-        this.remarks,
-        this.photoUrl,
-        this.signatureUrl,
-        this.createdAt});
+      this.roundNo,
+      this.actorRole,
+      this.actorId,
+      this.actorName,
+      this.action,
+      this.answer,
+      this.remarks,
+      this.photoUrl,
+      this.signatureUrl,
+      this.createdAt});
 
   Checker.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -602,4 +606,3 @@ class Signoff {
     return data;
   }
 }
-

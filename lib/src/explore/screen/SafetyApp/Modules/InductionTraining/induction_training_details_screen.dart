@@ -15,7 +15,8 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final InductionTrainingController controller = Get.find<InductionTrainingController>();
+    final InductionTrainingController controller =
+        Get.find<InductionTrainingController>();
     final padding = MediaQuery.of(context).size.width * 0.04;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -66,16 +67,17 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                         children: [
                           CircleAvatar(
                             radius: 35,
-                            backgroundColor: Colors.white.withValues(alpha:0.2),
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.2),
                             backgroundImage: trainee.profileImage != null
                                 ? AssetImage(trainee.profileImage!)
                                 : null,
                             child: trainee.profileImage == null
                                 ? Icon(
-                              Icons.person,
-                              color: Colors.white,
-                              size: 40,
-                            )
+                                    Icons.person,
+                                    color: Colors.white,
+                                    size: 40,
+                                  )
                                 : null,
                           ),
                           SizedBox(width: 16),
@@ -96,9 +98,12 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                                 SizedBox(height: 4),
                                 // Role Badge
                                 Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: controller.getRoleColor(trainee.role).withValues(alpha:0.9),
+                                    color: controller
+                                        .getRoleColor(trainee.role)
+                                        .withValues(alpha: 0.9),
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: TText(
@@ -123,7 +128,7 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: "Inter",
                           fontSize: 16,
-                          color: Colors.white.withValues(alpha:0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -145,10 +150,11 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -198,10 +204,11 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -251,10 +258,11 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -274,8 +282,13 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: 12),
-                          ...['Safety Protocols', 'Emergency Procedures', 'PPE Guidelines', 'Site Rules & Regulations'].map(
-                                (module) => Padding(
+                          ...[
+                            'Safety Protocols',
+                            'Emergency Procedures',
+                            'PPE Guidelines',
+                            'Site Rules & Regulations'
+                          ].map(
+                            (module) => Padding(
                               padding: EdgeInsets.only(bottom: 8),
                               child: Row(
                                 children: [
@@ -453,7 +466,7 @@ class InductionTrainingDetailsScreen extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
+            color: ColorConstant.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(

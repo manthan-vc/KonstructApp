@@ -86,7 +86,7 @@ class DeliverySchedulesController extends GetxController {
   void _setupScrollListener() {
     scrollController.addListener(() {
       if (scrollController.position.pixels >=
-          scrollController.position.maxScrollExtent - 200 &&
+              scrollController.position.maxScrollExtent - 200 &&
           !isLoadingMore.value &&
           hasMoreData.value) {
         loadMoreSchedules();
@@ -198,9 +198,9 @@ class DeliverySchedulesController extends GetxController {
 
     if (image != null) {
       Get.to(() => EditImageScreen(
-        imageFile: File(image.path),
-        isSnagging: false,
-      ));
+            imageFile: File(image.path),
+            isSnagging: false,
+          ));
     }
   }
 
@@ -231,8 +231,18 @@ class DeliverySchedulesController extends GetxController {
 
   String _getMonth(int month) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return months[month - 1];
   }

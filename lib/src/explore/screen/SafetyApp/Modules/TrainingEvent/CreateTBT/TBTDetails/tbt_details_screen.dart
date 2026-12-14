@@ -24,26 +24,27 @@ class TbtDetailsScreen extends StatelessWidget {
           _buildLabel("Search Activity", isRequired: true),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Search Activity",
-            value: controller.selectedSearchActivity.value.isEmpty
-                ? null
-                : controller.selectedSearchActivity.value,
-            items: controller.searchActivities,
-            onChanged: (value) => controller.selectSearchActivity(value ?? ""),
-          )),
+                hint: "Search Activity",
+                value: controller.selectedSearchActivity.value.isEmpty
+                    ? null
+                    : controller.selectedSearchActivity.value,
+                items: controller.searchActivities,
+                onChanged: (value) =>
+                    controller.selectSearchActivity(value ?? ""),
+              )),
           const SizedBox(height: 20),
 
           // Attach Work Permit
           _buildLabel("Attach Work Permit"),
           const SizedBox(height: 8),
           Obx(() => _buildDropdownField(
-            hint: "Select work permit",
-            value: controller.selectedWorkPermit.value.isEmpty
-                ? null
-                : controller.selectedWorkPermit.value,
-            items: controller.workPermits,
-            onChanged: (value) => controller.selectWorkPermit(value ?? ""),
-          )),
+                hint: "Select work permit",
+                value: controller.selectedWorkPermit.value.isEmpty
+                    ? null
+                    : controller.selectedWorkPermit.value,
+                items: controller.workPermits,
+                onChanged: (value) => controller.selectWorkPermit(value ?? ""),
+              )),
           const SizedBox(height: 8),
           TText(
             "Linking a work permit will auto-fill the training name.",
@@ -59,24 +60,25 @@ class TbtDetailsScreen extends StatelessWidget {
           _buildLabel("Name of Toolbox Training"),
           const SizedBox(height: 8),
           Obx(() => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            decoration: BoxDecoration(
-              color: Colors.blue[50],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: TText(
-              controller.autoAssignedTrainingName.value.isEmpty
-                  ? "Auto - assigned from work permit"
-                  : controller.autoAssignedTrainingName.value,
-              style: TextStyle(
-                color: controller.autoAssignedTrainingName.value.isEmpty
-                    ? Colors.grey[600]
-                    : Colors.black,
-                fontFamily: "Inter",
-                fontSize: 14,
-              ),
-            ),
-          )),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                decoration: BoxDecoration(
+                  color: Colors.blue[50],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TText(
+                  controller.autoAssignedTrainingName.value.isEmpty
+                      ? "Auto - assigned from work permit"
+                      : controller.autoAssignedTrainingName.value,
+                  style: TextStyle(
+                    color: controller.autoAssignedTrainingName.value.isEmpty
+                        ? Colors.grey[600]
+                        : Colors.black,
+                    fontFamily: "Inter",
+                    fontSize: 14,
+                  ),
+                ),
+              )),
           const SizedBox(height: 20),
 
           // Details of Training
@@ -114,7 +116,8 @@ class TbtDetailsScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
             ),
           ),
@@ -122,37 +125,38 @@ class TbtDetailsScreen extends StatelessWidget {
           // Display selected reviewers
           Obx(() => controller.selectedReviewers.isNotEmpty
               ? Column(
-            children: [
-              const SizedBox(height: 16),
-              ...controller.selectedReviewers.map((reviewer) =>
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[100],
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TText(
-                            reviewer,
-                            style: const TextStyle(
-                              fontFamily: "Inter",
-                              fontSize: 14,
+                  children: [
+                    const SizedBox(height: 16),
+                    ...controller.selectedReviewers.map(
+                      (reviewer) => Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[100],
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TText(
+                                reviewer,
+                                style: const TextStyle(
+                                  fontFamily: "Inter",
+                                  fontSize: 14,
+                                ),
+                              ),
                             ),
-                          ),
+                            IconButton(
+                              onPressed: () =>
+                                  controller.removeReviewer(reviewer),
+                              icon: const Icon(Icons.close, size: 20),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          onPressed: () => controller.removeReviewer(reviewer),
-                          icon: const Icon(Icons.close, size: 20),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-              ),
-            ],
-          )
+                  ],
+                )
               : const SizedBox()),
           const SizedBox(height: 30),
 
@@ -160,13 +164,14 @@ class TbtDetailsScreen extends StatelessWidget {
           _buildSectionHeader("Induction Given"),
           const SizedBox(height: 16),
           Obx(() => _buildDropdownField(
-            hint: "Induction Given",
-            value: controller.selectedInductionGiven.value.isEmpty
-                ? null
-                : controller.selectedInductionGiven.value,
-            items: controller.inductionOptions,
-            onChanged: (value) => controller.selectInductionGiven(value ?? ""),
-          )),
+                hint: "Induction Given",
+                value: controller.selectedInductionGiven.value.isEmpty
+                    ? null
+                    : controller.selectedInductionGiven.value,
+                items: controller.inductionOptions,
+                onChanged: (value) =>
+                    controller.selectInductionGiven(value ?? ""),
+              )),
           const SizedBox(height: 40),
         ],
       ),
@@ -244,7 +249,7 @@ class TbtDetailsScreen extends StatelessWidget {
         ),
         errorText: errorText,
         filled: true,
-        fillColor: ColorConstant.primary.withValues(alpha:0.1),
+        fillColor: ColorConstant.primary.withValues(alpha: 0.1),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -293,7 +298,7 @@ class TbtDetailsScreen extends StatelessWidget {
           fontSize: 14,
         ),
         filled: true,
-        fillColor: ColorConstant.primary.withValues(alpha:0.1),
+        fillColor: ColorConstant.primary.withValues(alpha: 0.1),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

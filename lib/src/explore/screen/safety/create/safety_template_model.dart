@@ -19,22 +19,22 @@ class SafetyTemplateModel {
 
   SafetyTemplateModel(
       {this.id,
-        this.orgId,
-        this.projectId,
-        this.name,
-        this.title,
-        this.description,
-        this.templateCode,
-        this.version,
-        this.isLatest,
-        this.status,
-        this.category,
-        this.categoryName,
-        this.reportHeaderMeta,
-        this.reportLogo,
-        this.reportLogoRight,
-        this.workflowConfig,
-        this.rawJson});
+      this.orgId,
+      this.projectId,
+      this.name,
+      this.title,
+      this.description,
+      this.templateCode,
+      this.version,
+      this.isLatest,
+      this.status,
+      this.category,
+      this.categoryName,
+      this.reportHeaderMeta,
+      this.reportLogo,
+      this.reportLogoRight,
+      this.workflowConfig,
+      this.rawJson});
 
   SafetyTemplateModel.fromJson(Map<String, dynamic> json) {
     rawJson = json;
@@ -96,8 +96,7 @@ class SafetyTemplateModel {
     data['report_logo'] = reportLogo;
     data['report_logo_right'] = reportLogoRight;
     if (workflowConfig != null) {
-      data['workflow_config'] =
-          workflowConfig!.map((v) => v.toJson()).toList();
+      data['workflow_config'] = workflowConfig!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -120,18 +119,18 @@ class ReportHeaderMeta {
 
   ReportHeaderMeta(
       {this.formatNo,
-        this.revisionNo,
-        this.issuedDate,
-        this.revisionDate,
-        this.project,
-        this.inspectionReportPrefix,
-        this.inspectionReportNo,
-        this.dateOfInspection,
-        this.nameOfContractor,
-        this.makeModel,
-        this.location,
-        this.identificationNo,
-        this.nameOfOperator});
+      this.revisionNo,
+      this.issuedDate,
+      this.revisionDate,
+      this.project,
+      this.inspectionReportPrefix,
+      this.inspectionReportNo,
+      this.dateOfInspection,
+      this.nameOfContractor,
+      this.makeModel,
+      this.location,
+      this.identificationNo,
+      this.nameOfOperator});
 
   ReportHeaderMeta.fromJson(Map<String, dynamic> json) {
     formatNo = json['format_no'];

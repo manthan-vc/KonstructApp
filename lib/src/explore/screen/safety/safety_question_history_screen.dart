@@ -18,7 +18,8 @@ class SafetyQuestionHistoryScreen extends StatefulWidget {
   final String id;
 
   @override
-  State<SafetyQuestionHistoryScreen> createState() => _SafetyQuestionHistoryScreenState();
+  State<SafetyQuestionHistoryScreen> createState() =>
+      _SafetyQuestionHistoryScreenState();
 }
 
 class _SafetyQuestionHistoryScreenState
@@ -54,12 +55,17 @@ class _SafetyQuestionHistoryScreenState
 
         final history = controller.questionHistory.value;
 
-        if (history == null || history.attempts == null || history.attempts!.isEmpty) {
+        if (history == null ||
+            history.attempts == null ||
+            history.attempts!.isEmpty) {
           return const _HistoryEmptyView();
         }
 
         final itemGroups = _groupQuestionsByItem(history.attempts!);
-        final totalQuestionCount = itemGroups.fold<int>(0,(sum, g) => sum + g.questions.length,);
+        final totalQuestionCount = itemGroups.fold<int>(
+          0,
+          (sum, g) => sum + g.questions.length,
+        );
 
         return SingleChildScrollView(
           child: Column(
@@ -77,14 +83,13 @@ class _SafetyQuestionHistoryScreenState
                 _ChecklistHeaderCard(
                   fields: history.checklist!.reportHeaderFields!,
                 ),
-              if(history.checklist?.templateInstructionImage != null)
-                instructionImage(history.checklist?.templateInstructionImage ?? ""),
-
-              if(history.checklist?.templateInstructionImage != null)
+              if (history.checklist?.templateInstructionImage != null)
+                instructionImage(
+                    history.checklist?.templateInstructionImage ?? ""),
+              if (history.checklist?.templateInstructionImage != null)
                 const SizedBox(
                   height: 15.0,
                 ),
-
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -300,7 +305,8 @@ class _SignOffSection extends StatelessWidget {
   }
 
   String? get _checkerTimestamp {
-    if (data.checklist?.contractorCheckerSignoff?.signedAt?.isNotEmpty == true) {
+    if (data.checklist?.contractorCheckerSignoff?.signedAt?.isNotEmpty ==
+        true) {
       return data.checklist!.contractorCheckerSignoff!.signedAt;
     }
     if (data.checklist?.internalCheckerSignoff?.signedAt?.isNotEmpty == true) {
@@ -348,12 +354,15 @@ class _SignOffSection extends StatelessWidget {
         (checklist?.makerSignature?.isNotEmpty ?? false);
 
     final hasContractorChecker = checklist?.contractorCheckerSignoff != null &&
-        ((checklist?.contractorCheckerSignoff?.actorName?.isNotEmpty ?? false) ||
-            (checklist?.contractorCheckerSignoff?.signature?.isNotEmpty ?? false));
+        ((checklist?.contractorCheckerSignoff?.actorName?.isNotEmpty ??
+                false) ||
+            (checklist?.contractorCheckerSignoff?.signature?.isNotEmpty ??
+                false));
 
     final hasInternalChecker = checklist?.internalCheckerSignoff != null &&
         ((checklist?.internalCheckerSignoff?.actorName?.isNotEmpty ?? false) ||
-            (checklist?.internalCheckerSignoff?.signature?.isNotEmpty ?? false));
+            (checklist?.internalCheckerSignoff?.signature?.isNotEmpty ??
+                false));
 
     final hasStandardChecker = !hasContractorChecker &&
         !hasInternalChecker &&
@@ -393,19 +402,26 @@ class _SignOffSection extends StatelessWidget {
               signatureUrl: checklist?.makerSignature,
               timestamp: _makerTimestamp,
             ),
-            if (hasContractorChecker || hasInternalChecker || hasStandardChecker)
+            if (hasContractorChecker ||
+                hasInternalChecker ||
+                hasStandardChecker)
               const SizedBox(height: 12),
           ],
 
           /// CONTRACTOR CHECKER
           if (hasContractorChecker) ...[
             _signatureTile(
-              title: hasInternalChecker ? "CONTRACTOR VERIFIED BY" : "VERIFIED BY",
-              name: checklist?.contractorCheckerSignoff?.actorName ?? checklist?.checkerName ?? "-",
+              title:
+                  hasInternalChecker ? "CONTRACTOR VERIFIED BY" : "VERIFIED BY",
+              name: checklist?.contractorCheckerSignoff?.actorName ??
+                  checklist?.checkerName ??
+                  "-",
               color: const Color(0xff2563eb),
               icon: Icons.verified_user_outlined,
-              signatureUrl: checklist?.contractorCheckerSignoff?.signature ?? checklist?.checkerSignature,
-              timestamp: checklist?.contractorCheckerSignoff?.signedAt ?? _checkerTimestamp,
+              signatureUrl: checklist?.contractorCheckerSignoff?.signature ??
+                  checklist?.checkerSignature,
+              timestamp: checklist?.contractorCheckerSignoff?.signedAt ??
+                  _checkerTimestamp,
             ),
             if (hasInternalChecker) const SizedBox(height: 12),
           ],
@@ -413,12 +429,14 @@ class _SignOffSection extends StatelessWidget {
           /// INTERNAL CHECKER
           if (hasInternalChecker) ...[
             _signatureTile(
-              title: hasContractorChecker ? "INTERNAL VERIFIED BY" : "VERIFIED BY",
+              title:
+                  hasContractorChecker ? "INTERNAL VERIFIED BY" : "VERIFIED BY",
               name: checklist?.internalCheckerSignoff?.actorName ?? "-",
               color: const Color(0xff0284c7),
               icon: Icons.verified_user_outlined,
               signatureUrl: checklist?.internalCheckerSignoff?.signature,
-              timestamp: checklist?.internalCheckerSignoff?.signedAt ?? _checkerTimestamp,
+              timestamp: checklist?.internalCheckerSignoff?.signedAt ??
+                  _checkerTimestamp,
             ),
           ],
 
@@ -426,10 +444,13 @@ class _SignOffSection extends StatelessWidget {
           if (hasStandardChecker) ...[
             _signatureTile(
               title: "VERIFIED BY",
-              name: checklist?.effectiveCheckerName ?? checklist?.checkerName ?? "-",
+              name: checklist?.effectiveCheckerName ??
+                  checklist?.checkerName ??
+                  "-",
               color: const Color(0xff2563eb),
               icon: Icons.verified_user_outlined,
-              signatureUrl: checklist?.effectiveCheckerSignature ?? checklist?.checkerSignature,
+              signatureUrl: checklist?.effectiveCheckerSignature ??
+                  checklist?.checkerSignature,
               timestamp: _checkerTimestamp,
             ),
           ],
@@ -782,7 +803,8 @@ class _ItemHistoryCardState extends State<_ItemHistoryCard> {
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
-                        color: isExpanded ? Colors.white : const Color(0xFF374151),
+                        color:
+                            isExpanded ? Colors.white : const Color(0xFF374151),
                       ),
                     ),
                   ),
@@ -831,7 +853,9 @@ class _ItemHistoryCardState extends State<_ItemHistoryCard> {
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
-                  for (int qIndex = 0; qIndex < itemGroup.questions.length; qIndex++)
+                  for (int qIndex = 0;
+                      qIndex < itemGroup.questions.length;
+                      qIndex++)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _QuestionHistoryCard(
@@ -965,14 +989,20 @@ class _QuestionHistoryCard extends StatelessWidget {
           ),
 
           /// MAKER
-          if (latest.maker != null && ((latest.maker?.answer ?? "").isNotEmpty || (latest.maker?.remarks ?? "").isNotEmpty || (latest.maker?.photoUrl ?? "").isNotEmpty))
+          if (latest.maker != null &&
+              ((latest.maker?.answer ?? "").isNotEmpty ||
+                  (latest.maker?.remarks ?? "").isNotEmpty ||
+                  (latest.maker?.photoUrl ?? "").isNotEmpty))
             _latestActorView(
               title: "Maker",
               actor: latest.maker!,
             ),
 
           /// CHECKER
-          if (latest.checker != null && ((latest.checker?.answer ?? "").isNotEmpty || (latest.checker?.remarks ?? "").isNotEmpty || (latest.checker?.photoUrl ?? "").isNotEmpty))
+          if (latest.checker != null &&
+              ((latest.checker?.answer ?? "").isNotEmpty ||
+                  (latest.checker?.remarks ?? "").isNotEmpty ||
+                  (latest.checker?.photoUrl ?? "").isNotEmpty))
             _latestActorView(
               title: "Checker",
               actor: latest.checker!,
@@ -1284,7 +1314,7 @@ class _QuestionHistoryCard extends StatelessWidget {
     } else if (lower == "no" || lower == "not ok" || lower == "un fit") {
       bg = Colors.red.shade700;
       text = Colors.white;
-    }else if(lower == "n/a"){
+    } else if (lower == "n/a") {
       bg = const Color(0xFFFEF3C7);
       text = const Color(0xFFFF7A22);
     } else {

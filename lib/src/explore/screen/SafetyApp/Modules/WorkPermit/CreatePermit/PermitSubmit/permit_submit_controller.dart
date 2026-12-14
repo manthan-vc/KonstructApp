@@ -80,11 +80,16 @@ class PermitSubmitController extends GetxController {
       if (Get.isRegistered<PermitPrecautionsController>()) {
         final precautionsController = Get.find<PermitPrecautionsController>();
 
-        selectedHazards.assignAll(precautionsController.hazardsSelected.cast<String>());
-        selectedPrecautions.assignAll(precautionsController.precautionsSelected.cast<String>());
-        selectedPPEs.assignAll(precautionsController.ppesSelected.cast<String>());
-        selectedTools.assignAll(precautionsController.toolsSelected.cast<String>());
-        selectedCheckers.assignAll(precautionsController.checkersSelected.cast<String>());
+        selectedHazards
+            .assignAll(precautionsController.hazardsSelected.cast<String>());
+        selectedPrecautions.assignAll(
+            precautionsController.precautionsSelected.cast<String>());
+        selectedPPEs
+            .assignAll(precautionsController.ppesSelected.cast<String>());
+        selectedTools
+            .assignAll(precautionsController.toolsSelected.cast<String>());
+        selectedCheckers
+            .assignAll(precautionsController.checkersSelected.cast<String>());
 
         print('Precautions data loaded successfully');
       } else {
@@ -194,7 +199,6 @@ class PermitSubmitController extends GetxController {
       // Navigate back or to success screen
       await Future.delayed(const Duration(seconds: 1));
       Get.back();
-
     } catch (e) {
       Get.snackbar(
         "Error",
@@ -211,16 +215,25 @@ class PermitSubmitController extends GetxController {
   // Get permit summary for display
   Map<String, String> getPermitSummary() {
     return {
-      'Name of Work Permit': permitName.value.isEmpty ? 'Not specified' : permitName.value,
+      'Name of Work Permit':
+          permitName.value.isEmpty ? 'Not specified' : permitName.value,
       'Category': category.value.isEmpty ? 'Not selected' : category.value,
-      'Description': description.value.isEmpty ? 'No description provided' : description.value,
-      'Contractor Firm': contractorFirm.value.isEmpty ? 'Not selected' : contractorFirm.value,
-      'Number of Workers': numberOfWorkers.value.isEmpty ? '0' : numberOfWorkers.value,
+      'Description': description.value.isEmpty
+          ? 'No description provided'
+          : description.value,
+      'Contractor Firm':
+          contractorFirm.value.isEmpty ? 'Not selected' : contractorFirm.value,
+      'Number of Workers':
+          numberOfWorkers.value.isEmpty ? '0' : numberOfWorkers.value,
       'Main Area': mainArea.value.isEmpty ? 'Not selected' : mainArea.value,
       'Sub Area': subArea.value.isEmpty ? 'Not selected' : subArea.value,
-      'Duration': duration.value.isEmpty ? 'Not specified' : '${duration.value} hours',
-      'Document Required': documentRequired.value.isEmpty ? 'Not selected' : documentRequired.value,
-      'Training Tool': trainingTool.value.isEmpty ? 'Not selected' : trainingTool.value,
+      'Duration':
+          duration.value.isEmpty ? 'Not specified' : '${duration.value} hours',
+      'Document Required': documentRequired.value.isEmpty
+          ? 'Not selected'
+          : documentRequired.value,
+      'Training Tool':
+          trainingTool.value.isEmpty ? 'Not selected' : trainingTool.value,
     };
   }
 

@@ -236,9 +236,8 @@ class FirebaseApi {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       final notification = message.notification;
       final String? title = notification?.title ?? message.data['title'];
-      final String? body = notification?.body ??
-          message.data['body'] ??
-          message.data['message'];
+      final String? body =
+          notification?.body ?? message.data['body'] ?? message.data['message'];
 
       if (title == null && body == null) return;
 
@@ -316,8 +315,7 @@ class FirebaseApi {
         "token": token,
         "platform": platform,
       };
-      final response2 =
-          await postHttpToken(urlUsers, jsonEncode(bodyUsers));
+      final response2 = await postHttpToken(urlUsers, jsonEncode(bodyUsers));
       log("FCM Token Register (Users) Status: ${response2.statusCode}, Body: ${response2.body}");
     } catch (e) {
       log("FCM Token Register Error: $e");
@@ -500,13 +498,21 @@ class FirebaseApi {
     String? idStr = rawId?.toString().trim();
 
     // 4. Fallback: inspect notification title and body if module or id is missing
-    final String titleText = (payload['title'] ?? payload['notification_title'] ?? '').toString();
-    final String bodyText = (payload['body'] ?? payload['notification_body'] ?? payload['message'] ?? '').toString();
+    final String titleText =
+        (payload['title'] ?? payload['notification_title'] ?? '').toString();
+    final String bodyText = (payload['body'] ??
+            payload['notification_body'] ??
+            payload['message'] ??
+            '')
+        .toString();
     final String fullText = '$titleText $bodyText'.toLowerCase();
 
     if (idStr == null || idStr.isEmpty) {
       // Look specifically for #1234 or form 1234 or permit 1234 (avoid matching 4-digit years like 2026)
-      final match = RegExp(r'(?:#|form\s*[:=#]?\s*|qc\s*[:=#]?\s*|permit\s*[:=#]?\s*|ncr\s*[:=#]?\s*|obs(?:ervation)?\s*[:=#]?\s*|id\s*[:=#]\s*)(\d+)', caseSensitive: false).firstMatch(fullText);
+      final match = RegExp(
+              r'(?:#|form\s*[:=#]?\s*|qc\s*[:=#]?\s*|permit\s*[:=#]?\s*|ncr\s*[:=#]?\s*|obs(?:ervation)?\s*[:=#]?\s*|id\s*[:=#]\s*)(\d+)',
+              caseSensitive: false)
+          .firstMatch(fullText);
       if (match != null) {
         idStr = match.group(1);
       }
@@ -560,7 +566,8 @@ class FirebaseApi {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (isPermit) {
-        final dynamic finalPermitId = parsedIntId ?? (idStr != null && idStr.isNotEmpty ? idStr : null);
+        final dynamic finalPermitId =
+            parsedIntId ?? (idStr != null && idStr.isNotEmpty ? idStr : null);
         if (finalPermitId != null) {
           log('Routing directly to RaiseSafePermitDetails with permitId: $finalPermitId');
           // Navigate first so nothing can block screen transition
@@ -577,7 +584,8 @@ class FirebaseApi {
           log('Permit ID is missing in payload: $payload');
         }
       } else if (isObservation) {
-        final int targetItemId = parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
+        final int targetItemId =
+            parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
         if (targetItemId > 0) {
           log('Routing directly to ObservationItemDetailScreen with itemId: $targetItemId');
           Get.to(() => ObservationItemDetailScreen(itemId: targetItemId));
@@ -591,7 +599,8 @@ class FirebaseApi {
           } catch (_) {}
         }
       } else if (isNcr) {
-        final int targetNcrId = parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
+        final int targetNcrId =
+            parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
         if (targetNcrId > 0) {
           log('Routing directly to NcrDetails with ncrId: $targetNcrId');
           Get.to(() => NcrDetails(ncrId: targetNcrId));
@@ -623,10 +632,17 @@ class FirebaseApi {
             ?.toString()
             .trim();
 
-        final String? notifId = (payload['notification_id'] ?? payload['notificationId'])?.toString().trim();
-        final String? candidateId = (idStr ?? payload['id']?.toString())?.trim();
+        final String? notifId =
+            (payload['notification_id'] ?? payload['notificationId'])
+                ?.toString()
+                .trim();
+        final String? candidateId =
+            (idStr ?? payload['id']?.toString())?.trim();
 
-        if ((targetFormId == null || targetFormId.isEmpty || targetFormId == '0' || targetFormId == 'null') &&
+        if ((targetFormId == null ||
+                targetFormId.isEmpty ||
+                targetFormId == '0' ||
+                targetFormId == 'null') &&
             candidateId != null &&
             candidateId.isNotEmpty &&
             candidateId != '0' &&
@@ -635,7 +651,10 @@ class FirebaseApi {
           targetFormId = candidateId;
         }
 
-        if (targetFormId != null && targetFormId.isNotEmpty && targetFormId != '0' && targetFormId != 'null') {
+        if (targetFormId != null &&
+            targetFormId.isNotEmpty &&
+            targetFormId != '0' &&
+            targetFormId != 'null') {
           final String resolvedFormId = targetFormId;
           log('Routing directly to NewFormQuestionScreen with form id: $resolvedFormId');
           Get.to(() => NewFormQuestionScreen(id: resolvedFormId));
@@ -649,8 +668,10 @@ class FirebaseApi {
           } catch (_) {}
         } else {
           // If no specific form ID was passed in notification, check allManualList or go to NewFormScreen
-          if (formCtrl.allManualList.isNotEmpty && formCtrl.allManualList.first.id != null) {
-            final String latestFormId = formCtrl.allManualList.first.id.toString();
+          if (formCtrl.allManualList.isNotEmpty &&
+              formCtrl.allManualList.first.id != null) {
+            final String latestFormId =
+                formCtrl.allManualList.first.id.toString();
             log('Opening latest form #$latestFormId as targetFormId was absent in notification payload');
             Get.to(() => NewFormQuestionScreen(id: latestFormId));
           } else {

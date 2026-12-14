@@ -62,7 +62,8 @@ class SplashController extends GetxController {
   }
 
   bool launchAppOrPlayStore() {
-    final appId = Platform.isAndroid ? 'com.vibecopilot.konstruct' : '6754638496';
+    final appId =
+        Platform.isAndroid ? 'com.vibecopilot.konstruct' : '6754638496';
     final url = Uri.parse(
       Platform.isAndroid
           ? "market://details?id=$appId"
@@ -83,8 +84,7 @@ class SplashController extends GetxController {
     try {
       RemoteMessage? initialMessage;
       try {
-        initialMessage =
-            await FirebaseMessaging.instance.getInitialMessage();
+        initialMessage = await FirebaseMessaging.instance.getInitialMessage();
         await FirebaseApi().initNotification(initialMessage);
       } catch (fcmErr) {
         log("FCM initNotification error in splash: $fcmErr");
@@ -94,12 +94,12 @@ class SplashController extends GetxController {
       ProfileModel profile = ProfileModel.fromJson(decodeToken);
       final isExpired = JwtDecoder.isExpired(refreshToken);
       // Retrieve any pending notification data cached during cold start
-      Map<String, dynamic>? pendingData =
-          FirebaseApi.pendingNotificationData ??
+      Map<String, dynamic>? pendingData = FirebaseApi.pendingNotificationData ??
           await LocalPreference.getPendingNotification();
 
       // Fallback to initialMessage if not captured yet
-      if ((pendingData == null || pendingData.isEmpty) && initialMessage != null) {
+      if ((pendingData == null || pendingData.isEmpty) &&
+          initialMessage != null) {
         final Map<String, dynamic> combined =
             Map<String, dynamic>.from(initialMessage.data);
         if (initialMessage.notification != null) {

@@ -96,7 +96,8 @@ class _HotoScreenState extends State<HotoScreen> {
                       children: [
                         // Month and Year Header with Navigation
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -148,20 +149,25 @@ class _HotoScreenState extends State<HotoScreen> {
                               });
                             },
                             itemBuilder: (context, pageIndex) {
-                              List<DateTime> weekDates = _getWeekDates(pageIndex);
+                              List<DateTime> weekDates =
+                                  _getWeekDates(pageIndex);
                               return Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
                                 children: weekDates.map((day) {
                                   bool isSelected = _selectedDay != null &&
                                       day.day == _selectedDay!.day &&
                                       day.month == _selectedDay!.month &&
                                       day.year == _selectedDay!.year;
-                                  bool isToday = day.day == DateTime.now().day &&
-                                      day.month == DateTime.now().month &&
-                                      day.year == DateTime.now().year;
-                                  String dayName = DateFormat('EEE').format(day);
-                                  bool isWeekend = day.weekday == DateTime.saturday ||
-                                      day.weekday == DateTime.sunday;
+                                  bool isToday =
+                                      day.day == DateTime.now().day &&
+                                          day.month == DateTime.now().month &&
+                                          day.year == DateTime.now().year;
+                                  String dayName =
+                                      DateFormat('EEE').format(day);
+                                  bool isWeekend =
+                                      day.weekday == DateTime.saturday ||
+                                          day.weekday == DateTime.sunday;
 
                                   return Expanded(
                                     child: GestureDetector(
@@ -171,24 +177,28 @@ class _HotoScreenState extends State<HotoScreen> {
                                         });
                                       },
                                       child: Container(
-                                        margin:
-                                        EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: 3, vertical: 6),
                                         decoration: BoxDecoration(
                                           color: isSelected
                                               ? ColorConstant.primary
                                               : (isToday
-                                              ? ColorConstant.primary.withValues(alpha:0.1)
-                                              : ColorConstant.white),
-                                          borderRadius: BorderRadius.circular(20),
+                                                  ? ColorConstant.primary
+                                                      .withValues(alpha: 0.1)
+                                                  : ColorConstant.white),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                           border: Border.all(
                                             color: isSelected
                                                 ? Colors.purple[900]!
-                                                : Colors.grey.withValues(alpha:0.2),
+                                                : Colors.grey
+                                                    .withValues(alpha: 0.2),
                                             width: 1,
                                           ),
                                         ),
                                         child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             TText(
                                               dayName,
@@ -199,8 +209,8 @@ class _HotoScreenState extends State<HotoScreen> {
                                                 color: isSelected
                                                     ? ColorConstant.white
                                                     : (isWeekend
-                                                    ? Colors.red[300]
-                                                    : Colors.grey[600]),
+                                                        ? Colors.red[300]
+                                                        : Colors.grey[600]),
                                               ),
                                             ),
                                             SizedBox(height: 2),
@@ -213,8 +223,8 @@ class _HotoScreenState extends State<HotoScreen> {
                                                 color: isSelected
                                                     ? ColorConstant.white
                                                     : (isWeekend
-                                                    ? Colors.red[300]
-                                                    : ColorConstant.black),
+                                                        ? Colors.red[300]
+                                                        : ColorConstant.black),
                                               ),
                                             ),
                                             if (isToday && !isSelected)
@@ -249,7 +259,8 @@ class _HotoScreenState extends State<HotoScreen> {
                     ),
                     child: TextField(
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: Colors.grey[600], size: 20),
+                        prefixIcon: Icon(Icons.search,
+                            color: Colors.grey[600], size: 20),
                         hintText: 'Search',
                         hintStyle: TextStyle(
                           color: Colors.grey[600],
@@ -258,7 +269,7 @@ class _HotoScreenState extends State<HotoScreen> {
                         ),
                         border: InputBorder.none,
                         contentPadding:
-                        EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                            EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                       ),
                     ),
                   ),
@@ -275,7 +286,8 @@ class _HotoScreenState extends State<HotoScreen> {
                           decoration: BoxDecoration(
                             color: ColorConstant.white,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.3)),
                           ),
                           child: IconButton(
                             padding: EdgeInsets.zero,
@@ -291,13 +303,14 @@ class _HotoScreenState extends State<HotoScreen> {
                           decoration: BoxDecoration(
                             color: ColorConstant.white,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.3)),
                           ),
                           child: IconButton(
                             padding: EdgeInsets.zero,
                             onPressed: () {},
-                            icon:
-                            Icon(Icons.tune, color: ColorConstant.black, size: 20),
+                            icon: Icon(Icons.tune,
+                                color: ColorConstant.black, size: 20),
                           ),
                         ),
                         SizedBox(width: 8),
@@ -339,14 +352,14 @@ class _HotoScreenState extends State<HotoScreen> {
   Widget _buildHotoCard() {
     return GestureDetector(
       onTap: () {
-        Get.to(()=> HotoQuestionsScreen());
+        Get.to(() => HotoQuestionsScreen());
       },
       child: Card(
         elevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        color:ColorConstant.white,
+        color: ColorConstant.white,
         margin: EdgeInsets.only(bottom: 16),
         child: Container(
           padding: EdgeInsets.all(16),
@@ -368,7 +381,7 @@ class _HotoScreenState extends State<HotoScreen> {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha:0.2),
+                      color: Colors.orange.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: TText(
@@ -446,7 +459,9 @@ class _HotoScreenState extends State<HotoScreen> {
           color: isSelected ? ColorConstant.primary : ColorConstant.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? ColorConstant.primary : Colors.grey.withValues(alpha:0.3),
+            color: isSelected
+                ? ColorConstant.primary
+                : Colors.grey.withValues(alpha: 0.3),
           ),
         ),
         child: Center(

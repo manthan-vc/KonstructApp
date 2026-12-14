@@ -11,8 +11,7 @@ class ApplicationUrl {
       '${baseUrlProject}user-stage-role/get-projects-by-user/';
   static const String firebaseToken =
       '${baseUrlCheckList}notifications/devices/register/';
-  static const String userDeviceRegister =
-      '${baseUrlUser}devices/register/';
+  static const String userDeviceRegister = '${baseUrlUser}devices/register/';
   static const String notifications = '${baseUrlCheckList}notifications/';
   static const String userGroups = '${baseUrlUser}user-groups/';
 

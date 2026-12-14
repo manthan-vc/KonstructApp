@@ -15,8 +15,7 @@ import '../../../../project/model/phase_model.dart';
 import '../../../../project/model/tower_model.dart';
 import '../../NewHoto/hotoModuleModel.dart';
 
-class NewHotoController extends GetxController{
-
+class NewHotoController extends GetxController {
   var towerList = <TowerModel>[].obs;
 
   var role = "".obs;
@@ -66,8 +65,8 @@ class NewHotoController extends GetxController{
 
     // Prepare files (if any)
     final files = images[itemId] ?? [];
-    List<String> fileFieldNames =
-    List.filled(files.length, 'checker_media_multi'); // all files use same field name
+    List<String> fileFieldNames = List.filled(
+        files.length, 'checker_media_multi'); // all files use same field name
 
     try {
       String url = ApplicationUrl.submitSchedule;
@@ -88,7 +87,8 @@ class NewHotoController extends GetxController{
         remarks.remove(itemId);
         images.remove(itemId); // clear uploaded images
       } else {
-        showToastDialog(msg: "Failed to submit. Status: ${response.statusCode}");
+        showToastDialog(
+            msg: "Failed to submit. Status: ${response.statusCode}");
       }
     } catch (e) {
       showToastDialog(msg: "Error: ${e.toString()}");
@@ -118,8 +118,8 @@ class NewHotoController extends GetxController{
 
       // Prepare files
       List<File> files = images[itemId] ?? [];
-      List<String> fileFieldNames =
-      List.filled(files.length, 'maker_media_multi'); // all files use same field name
+      List<String> fileFieldNames = List.filled(
+          files.length, 'maker_media_multi'); // all files use same field name
 
       // Use your custom API call
       var response = await postHttpTokenAttchement(
@@ -152,7 +152,6 @@ class NewHotoController extends GetxController{
     selectedOptionIds.remove(itemId);
   }
 
-
   Future<void> fetchTowerChecklistData({
     required String towerId,
     required String buildingId,
@@ -176,8 +175,11 @@ class NewHotoController extends GetxController{
 
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
-        if(role.value.trim().toLowerCase() == "intializer" || role.value.trim().toLowerCase() == "maker"){
-          initializerList.value = (jsonData['results'] as List).map((e) => Checklist.fromJson(e)).toList();
+        if (role.value.trim().toLowerCase() == "intializer" ||
+            role.value.trim().toLowerCase() == "maker") {
+          initializerList.value = (jsonData['results'] as List)
+              .map((e) => Checklist.fromJson(e))
+              .toList();
         }
         final model = CheckListModelCSM.fromJson(jsonData);
         towerChecklistResponse[key] = model;
@@ -205,10 +207,12 @@ class NewHotoController extends GetxController{
   var initializerList = <Checklist>[].obs;
   final RxSet<String> initializedChecklistIds = <String>{}.obs;
 
-  Future<void> fetchInitializerData(String projectID,String towerID, String phaseID, String levelID) async {
+  Future<void> fetchInitializerData(
+      String projectID, String towerID, String phaseID, String levelID) async {
     try {
       final role = await LocalPreference.getRole();
-      final response = await getHttp("${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=$role&phase_id=$phaseID&level_id=$levelID");
+      final response = await getHttp(
+          "${ApplicationUrl.baseUrlCheckList}transfer-getchchklist/?project_id=$projectID&tower_id=$towerID&building_id=$towerID&limit=50&offset=0&role_id=$role&phase_id=$phaseID&level_id=$levelID");
 
       if (response.statusCode == 200) {
         jsonDecode(response.body);
@@ -217,7 +221,6 @@ class NewHotoController extends GetxController{
       log("Error fetching initializer data: $e");
     }
   }
-
 
   Future<void> initializeChecklist(String checklistId) async {
     try {
@@ -240,20 +243,19 @@ class NewHotoController extends GetxController{
     }
   }
 
-
   var initContext = Rxn<InitContextModel>();
 
   Future<void> fetchInitConTText(
-      {required String phaseID,
-        required String towerID}) async {
+      {required String phaseID, required String towerID}) async {
     try {
       final projectID = await LocalPreference.getSelectedProject();
-      String url = "${ApplicationUrl.baseUrlCheckList}init-context/?project_id=${projectID?.projectId.toString() ?? ""}&phase_id=$phaseID&building_id=$towerID&tower_id=$towerID";
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}init-context/?project_id=${projectID?.projectId.toString() ?? ""}&phase_id=$phaseID&building_id=$towerID&tower_id=$towerID";
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         initContext.value = InitContextModel.fromJson(parsed);
-        if(initContext.value?.message == "Template found"){
+        if (initContext.value?.message == "Template found") {
           await createLiveCheckList(
             projectID: projectID?.projectId.toString() ?? "",
             purposeID: initContext.value?.purposeId.toString() ?? "",
@@ -277,19 +279,21 @@ class NewHotoController extends GetxController{
     required String stageID,
     required String buildingID,
   }) async {
-    try{
-      String url = "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
+    try {
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}create-live-checklist-from-template/";
       final body = {
-        "building_id":buildingID,
-        "flat_id":null,
-        "level_id":null,
-        "phase_id":phaseID,
-        "project_id":projectID,
-        "purpose_id":purposeID,
-        "room_id":null,
-        "stage_id":stageID,
-        "tower_id":buildingID,
-        "zone_id":null};
+        "building_id": buildingID,
+        "flat_id": null,
+        "level_id": null,
+        "phase_id": phaseID,
+        "project_id": projectID,
+        "purpose_id": purposeID,
+        "room_id": null,
+        "stage_id": stageID,
+        "tower_id": buildingID,
+        "zone_id": null
+      };
       final response = await postHttpToken(url, jsonEncode(body));
       if (response.statusCode == 201) {
         log("Checklist created successfully");
@@ -297,21 +301,20 @@ class NewHotoController extends GetxController{
     } catch (e) {
       log("Error creating live checklist: $e");
     }
-
   }
-
-
 
   var loadingTowers = false.obs;
   Future<void> fetchTower() async {
     try {
       loadingTowers.value = true;
       final projectID = await LocalPreference.getSelectedProject();
-      String url = "${ApplicationUrl.towerByProject}buildings/by_project/${projectID?.projectId.toString() ?? ""}/";
+      String url =
+          "${ApplicationUrl.towerByProject}buildings/by_project/${projectID?.projectId.toString() ?? ""}/";
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        final towers = (parsed as List).map((v) => TowerModel.fromJson(v)).toList();
+        final towers =
+            (parsed as List).map((v) => TowerModel.fromJson(v)).toList();
         towerList.value = towers;
         loadingTowers.value = false;
       } else {
@@ -322,22 +325,21 @@ class NewHotoController extends GetxController{
     }
   }
 
-
   var loadingPhases = false.obs;
 
-  Future<void> fetchPhase(String projectID) async{
+  Future<void> fetchPhase(String projectID) async {
     loadingPhases.value = true;
-    try{
+    try {
       String url = "${ApplicationUrl.phaseByProject}$projectID/";
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
-        towerChecklistPhase.value = (parsed as List).map((v) => PhaseModel.fromJson(v)).toList();
+        towerChecklistPhase.value =
+            (parsed as List).map((v) => PhaseModel.fromJson(v)).toList();
       }
     } catch (e) {
       log("Error fetching phases: $e");
-    }
-    finally {
+    } finally {
       loadingPhases.value = false;
     }
   }
@@ -359,7 +361,7 @@ class NewHotoController extends GetxController{
         showToastDialog(msg: "Question Initialized");
 
         final checklistIndex = initializerList.indexWhere(
-              (c) => c.id.toString() == checklistId,
+          (c) => c.id.toString() == checklistId,
         );
 
         if (checklistIndex != -1) {
@@ -457,8 +459,7 @@ class NewHotoController extends GetxController{
     return filteredChecklists.fold<int>(
       0,
       (sum, item) {
-        final isOverdue =
-            item.status.trim().toLowerCase() == 'overdue' ? 1 : 0;
+        final isOverdue = item.status.trim().toLowerCase() == 'overdue' ? 1 : 0;
         return sum + (item.disabledSummary?.overdue ?? isOverdue);
       },
     );
@@ -540,8 +541,7 @@ class NewHotoController extends GetxController{
         }
       }
 
-      currentToken =
-          (token != null && token.isNotEmpty) ? token : loginToken;
+      currentToken = (token != null && token.isNotEmpty) ? token : loginToken;
       currentSiteId =
           (siteId != null && siteId.isNotEmpty) ? siteId : dynamicSiteId;
       await fetchHotoVibeChecklists(page: 1, isRefresh: true);
@@ -594,8 +594,7 @@ class NewHotoController extends GetxController{
       var activitiesUrl =
           "https://admin.vibecopilot.ai/activities.json?page=$page&per_page=$perPage&q%5Bstatus_in%5D%5B%5D=pending&q%5Bstatus_in%5D%5B%5D=overdue&q%5Bstart_time_gteq%5D=$todayDate&token=$useToken&site_id=$useSiteId";
 
-      if (selectedHotoGroupId.value != null &&
-          selectedHotoGroupId.value! > 0) {
+      if (selectedHotoGroupId.value != null && selectedHotoGroupId.value! > 0) {
         activitiesUrl +=
             "&q%5Bchecklist_group_id_eq%5D=${selectedHotoGroupId.value}";
       }
@@ -689,5 +688,4 @@ class NewHotoController extends GetxController{
       log("Error fetching generic groups: $e");
     }
   }
-
 }

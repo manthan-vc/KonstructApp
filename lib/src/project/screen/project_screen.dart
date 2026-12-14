@@ -99,7 +99,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
     });
   }
 
-  Future<dynamic>? _navigateIfNotDownloading(Widget screen) => Get.to(() => screen);
+  Future<dynamic>? _navigateIfNotDownloading(Widget screen) =>
+      Get.to(() => screen);
 
   // ─── Build ────────────────────────────────────────────────────────────────
 
@@ -847,7 +848,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
               color: _inkMuted,
             ),
           ),
-          key: ValueKey('tower_phase_${towerID}_${projectController.selectedTowerPhase[towerID]}'),
+          key: ValueKey(
+              'tower_phase_${towerID}_${projectController.selectedTowerPhase[towerID]}'),
           value: projectController.towerChecklistPhase.any((phase) =>
                   phase.id == projectController.selectedTowerPhase[towerID])
               ? projectController.selectedTowerPhase[towerID]

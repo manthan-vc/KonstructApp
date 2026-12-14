@@ -25,34 +25,39 @@ class SubmitController extends GetxController {
 
   // Get formatted personal details
   Map<String, String> get personalDetails => {
-    'First Name': personalDetailsController.firstNameController.text,
-    'Last Name': personalDetailsController.lastNameController.text,
-    'Gender': personalDetailsController.selectedGender.value,
-    'Date of Birth': personalDetailsController.selectedDateOfBirth.value != null
-        ? "${personalDetailsController.selectedDateOfBirth.value!.day.toString().padLeft(2, '0')}/${personalDetailsController.selectedDateOfBirth.value!.month.toString().padLeft(2, '0')}/${personalDetailsController.selectedDateOfBirth.value!.year}"
-        : '',
-    'Contact Number': personalDetailsController.contactNumberController.text,
-    'Trade': personalDetailsController.selectedTrade.value,
-    'Skill Level': personalDetailsController.selectedSkillLevel.value,
-    'Contractor Firm': personalDetailsController.firmNameController.text,
-    'ID Proof Type': personalDetailsController.selectedIdType.value,
-    'ID Number': personalDetailsController.idNumberController.text,
-  };
+        'First Name': personalDetailsController.firstNameController.text,
+        'Last Name': personalDetailsController.lastNameController.text,
+        'Gender': personalDetailsController.selectedGender.value,
+        'Date of Birth': personalDetailsController.selectedDateOfBirth.value !=
+                null
+            ? "${personalDetailsController.selectedDateOfBirth.value!.day.toString().padLeft(2, '0')}/${personalDetailsController.selectedDateOfBirth.value!.month.toString().padLeft(2, '0')}/${personalDetailsController.selectedDateOfBirth.value!.year}"
+            : '',
+        'Contact Number':
+            personalDetailsController.contactNumberController.text,
+        'Trade': personalDetailsController.selectedTrade.value,
+        'Skill Level': personalDetailsController.selectedSkillLevel.value,
+        'Contractor Firm': personalDetailsController.firmNameController.text,
+        'ID Proof Type': personalDetailsController.selectedIdType.value,
+        'ID Number': personalDetailsController.idNumberController.text,
+      };
 
   // Get safety equipment list
-  List<String> get safetyEquipment => precautionController.safetyEquipmentSelected.toList();
+  List<String> get safetyEquipment =>
+      precautionController.safetyEquipmentSelected.toList();
 
   // Get induction list
-  List<String> get inductionGiven => precautionController.inductionGivenSelected.toList();
+  List<String> get inductionGiven =>
+      precautionController.inductionGivenSelected.toList();
 
   // Get undertaking status
   Map<String, bool> get undertakingStatus => {
-    'Company Regulations Accepted': undertakingController.acceptCompanyRegulations.value,
-    'Documents Authorized': undertakingController.authorizeDocuments.value,
-    'Information Declared': undertakingController.declareInformation.value,
-    'Safety Rules Acknowledged': undertakingController.followAllRules.value,
-    'Signature Provided': undertakingController.isSignatureSaved.value,
-  };
+        'Company Regulations Accepted':
+            undertakingController.acceptCompanyRegulations.value,
+        'Documents Authorized': undertakingController.authorizeDocuments.value,
+        'Information Declared': undertakingController.declareInformation.value,
+        'Safety Rules Acknowledged': undertakingController.followAllRules.value,
+        'Signature Provided': undertakingController.isSignatureSaved.value,
+      };
 
   // Get profile image
   get profileImage => personalDetailsController.profileImage.value;
@@ -85,7 +90,6 @@ class SubmitController extends GetxController {
       Future.delayed(const Duration(seconds: 1), () {
         Get.back();
       });
-
     } catch (e) {
       Get.snackbar(
         "Error",
@@ -102,6 +106,6 @@ class SubmitController extends GetxController {
   // Validation check
   bool get canSubmit =>
       personalDetailsController.isFormValid.value &&
-          precautionController.isFormValid.value &&
-          undertakingController.isFormValid.value;
+      precautionController.isFormValid.value &&
+      undertakingController.isFormValid.value;
 }

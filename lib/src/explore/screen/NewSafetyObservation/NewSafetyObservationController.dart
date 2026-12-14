@@ -261,13 +261,17 @@ class NewSafetyObservationController extends GetxController {
   }
 
   Future<void> loadMoreItems() async {
-    if (isLoadingMore.value || !hasMoreItems || isLoading.value || isRefreshing.value) {
+    if (isLoadingMore.value ||
+        !hasMoreItems ||
+        isLoading.value ||
+        isRefreshing.value) {
       return;
     }
     isLoadingMore.value = true;
     await Future.delayed(const Duration(milliseconds: 250));
     final total = filteredObservations.length;
-    displayedItemCount.value = (displayedItemCount.value + pageSize).clamp(0, total);
+    displayedItemCount.value =
+        (displayedItemCount.value + pageSize).clamp(0, total);
     isLoadingMore.value = false;
   }
 

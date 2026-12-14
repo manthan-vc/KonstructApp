@@ -98,7 +98,8 @@ class SyncPendingChecklistController extends GetxController {
 
       await _loadCounts();
       Fluttertoast.showToast(
-        msg: 'Questions: ${quesSuccess.value} submitted, ${quesFail.value} failed',
+        msg:
+            'Questions: ${quesSuccess.value} submitted, ${quesFail.value} failed',
         toastLength: Toast.LENGTH_LONG,
       );
     } catch (e) {
@@ -110,9 +111,9 @@ class SyncPendingChecklistController extends GetxController {
 
   // Submit single question with retry logic
   Future<bool> _submitQuestionWithRetry(
-      CheckListController clc,
-      Map<String, dynamic> questionItem,
-      ) async {
+    CheckListController clc,
+    Map<String, dynamic> questionItem,
+  ) async {
     for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       try {
         await clc.submitSingleQuestionSubmission(questionItem);
@@ -205,9 +206,9 @@ class SyncPendingChecklistController extends GetxController {
 
   // Submit single initialization with retry logic
   Future<bool> _submitInitializationWithRetry(
-      CheckListController clc,
-      Map<String, dynamic> initItem,
-      ) async {
+    CheckListController clc,
+    Map<String, dynamic> initItem,
+  ) async {
     for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       try {
         await clc.submitSingleInitialization(initItem);
@@ -245,7 +246,8 @@ class SyncPendingChecklistController extends GetxController {
   bool handleBackPress() {
     if (isSyncing) {
       Fluttertoast.showToast(
-        msg: 'Sync in progress! Please wait, leaving now will cause submission to fail.',
+        msg:
+            'Sync in progress! Please wait, leaving now will cause submission to fail.',
         toastLength: Toast.LENGTH_LONG,
       );
       return false; // Prevent navigation

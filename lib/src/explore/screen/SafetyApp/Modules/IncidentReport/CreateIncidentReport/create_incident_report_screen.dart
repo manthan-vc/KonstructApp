@@ -9,7 +9,8 @@ class CreateIncidentReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CreateIncidentReportController controller = Get.put(CreateIncidentReportController());
+    final CreateIncidentReportController controller =
+        Get.put(CreateIncidentReportController());
     final padding = MediaQuery.of(context).size.width * 0.04;
 
     return Scaffold(
@@ -53,7 +54,7 @@ class CreateIncidentReportScreen extends StatelessWidget {
                   TText(
                     "Fill out the required details below",
                     style: TextStyle(
-                      color: ColorConstant.white.withValues(alpha:0.8),
+                      color: ColorConstant.white.withValues(alpha: 0.8),
                       fontFamily: "Inter",
                       fontSize: 14,
                       // fontWeight: FontWeight.w600,
@@ -63,7 +64,7 @@ class CreateIncidentReportScreen extends StatelessWidget {
                   TText(
                     "",
                     style: TextStyle(
-                      color: ColorConstant.white.withValues(alpha:0.8),
+                      color: ColorConstant.white.withValues(alpha: 0.8),
                       fontFamily: "Inter",
                       fontSize: 14,
                     ),
@@ -231,33 +232,35 @@ class CreateIncidentReportScreen extends StatelessWidget {
                         SizedBox(height: 32),
                         // Submit Button
                         Obx(() => SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: controller.isLoading.value
-                                ? null
-                                : controller.submitIncidentReport,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: ColorConstant.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                              width: double.infinity,
+                              height: 50,
+                              child: ElevatedButton(
+                                onPressed: controller.isLoading.value
+                                    ? null
+                                    : controller.submitIncidentReport,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: ColorConstant.primary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: controller.isLoading.value
+                                    ? CircularProgressIndicator(
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                ColorConstant.white),
+                                      )
+                                    : TText(
+                                        "Submit Report",
+                                        style: TextStyle(
+                                          color: ColorConstant.white,
+                                          fontFamily: "Inter",
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                               ),
-                            ),
-                            child: controller.isLoading.value
-                                ? CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.white),
-                            )
-                                : TText(
-                              "Submit Report",
-                              style: TextStyle(
-                                color: ColorConstant.white,
-                                fontFamily: "Inter",
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        )),
+                            )),
                         SizedBox(height: 20),
                       ],
                     ),
@@ -278,10 +281,10 @@ class CreateIncidentReportScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstant.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha:0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -316,7 +319,7 @@ class CreateIncidentReportScreen extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.grey[100],
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           ),
           child: InkWell(
             onTap: controller.addPhotos,
@@ -340,16 +343,16 @@ class CreateIncidentReportScreen extends StatelessWidget {
         SizedBox(width: 12),
         Obx(() => controller.photos.isNotEmpty
             ? Expanded(
-          child: TText(
-            "${controller.photos.length} photo(s) selected",
-            style: TextStyle(
-              fontFamily: "Inter",
-              fontSize: 12,
-              color: ColorConstant.primary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        )
+                child: TText(
+                  "${controller.photos.length} photo(s) selected",
+                  style: TextStyle(
+                    fontFamily: "Inter",
+                    fontSize: 12,
+                    color: ColorConstant.primary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              )
             : SizedBox.shrink()),
       ],
     );
@@ -359,31 +362,31 @@ class CreateIncidentReportScreen extends StatelessWidget {
     return InkWell(
       onTap: controller.selectDateTime,
       child: Obx(() => Container(
-        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
-        ),
-        child: Row(
-          children: [
-            TText(
-              controller.selectedDateTime.value != null
-                  ? "${controller.selectedDateTime.value!.day}/${controller.selectedDateTime.value!.month}/${controller.selectedDateTime.value!.year} ${controller.selectedDateTime.value!.hour}:${controller.selectedDateTime.value!.minute.toString().padLeft(2, '0')}"
-                  : "Select date and time of incident",
-              style: TextStyle(
-                fontFamily: "Inter",
-                fontSize: 14,
-                color: controller.selectedDateTime.value != null
-                    ? ColorConstant.black
-                    : Colors.grey[600],
-              ),
+            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
             ),
-            Spacer(),
-            Icon(Icons.calendar_today, color: Colors.grey[600], size: 18),
-          ],
-        ),
-      )),
+            child: Row(
+              children: [
+                TText(
+                  controller.selectedDateTime.value != null
+                      ? "${controller.selectedDateTime.value!.day}/${controller.selectedDateTime.value!.month}/${controller.selectedDateTime.value!.year} ${controller.selectedDateTime.value!.hour}:${controller.selectedDateTime.value!.minute.toString().padLeft(2, '0')}"
+                      : "Select date and time of incident",
+                  style: TextStyle(
+                    fontFamily: "Inter",
+                    fontSize: 14,
+                    color: controller.selectedDateTime.value != null
+                        ? ColorConstant.black
+                        : Colors.grey[600],
+                  ),
+                ),
+                Spacer(),
+                Icon(Icons.calendar_today, color: Colors.grey[600], size: 18),
+              ],
+            ),
+          )),
     );
   }
 
@@ -408,11 +411,11 @@ class CreateIncidentReportScreen extends StatelessWidget {
         fillColor: Colors.grey[100],
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha:0.3)),
+          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha:0.3)),
+          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -431,55 +434,57 @@ class CreateIncidentReportScreen extends StatelessWidget {
     required Function(String?) onChanged,
   }) {
     return Obx(() => DropdownButtonFormField<String>(
-      value: value.value.isEmpty ? null : value.value,
-      items: items.map((String item) {
-        return DropdownMenuItem<String>(
-          value: item,
-          child: TText(
-            item,
-            style: TextStyle(
+          value: value.value.isEmpty ? null : value.value,
+          items: items.map((String item) {
+            return DropdownMenuItem<String>(
+              value: item,
+              child: TText(
+                item,
+                style: TextStyle(
+                  fontFamily: "Inter",
+                  fontSize: 14,
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: TextStyle(
+              color: Colors.grey[600],
               fontFamily: "Inter",
               fontSize: 14,
             ),
+            filled: true,
+            fillColor: Colors.grey[100],
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: ColorConstant.primary),
+            ),
+            contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           ),
-        );
-      }).toList(),
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: TextStyle(
-          color: Colors.grey[600],
-          fontFamily: "Inter",
-          fontSize: 14,
-        ),
-        filled: true,
-        fillColor: Colors.grey[100],
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha:0.3)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha:0.3)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: ColorConstant.primary),
-        ),
-        contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      ),
-    ));
+        ));
   }
 
-  Widget _buildAddButton({required String text, required VoidCallback onPressed}) {
+  Widget _buildAddButton(
+      {required String text, required VoidCallback onPressed}) {
     return InkWell(
       onTap: onPressed,
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
-          color: ColorConstant.primary.withValues(alpha:0.1),
+          color: ColorConstant.primary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: ColorConstant.primary.withValues(alpha:0.3)),
+          border:
+              Border.all(color: ColorConstant.primary.withValues(alpha: 0.3)),
         ),
         child: Center(
           child: TText(

@@ -12,15 +12,15 @@ class ManualTemplateModel {
 
   ManualTemplateModel(
       {this.id,
-        this.categoryDetail,
-        this.sections,
-        this.name,
-        this.description,
-        this.createdById,
-        this.isActive,
-        this.createdAt,
-        this.updatedAt,
-        this.category});
+      this.categoryDetail,
+      this.sections,
+      this.name,
+      this.description,
+      this.createdById,
+      this.isActive,
+      this.createdAt,
+      this.updatedAt,
+      this.category});
 
   ManualTemplateModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -72,11 +72,11 @@ class CategoryDetail {
 
   CategoryDetail(
       {this.id,
-        this.name,
-        this.code,
-        this.isActive,
-        this.createdAt,
-        this.updatedAt});
+      this.name,
+      this.code,
+      this.isActive,
+      this.createdAt,
+      this.updatedAt});
 
   CategoryDetail.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -111,13 +111,13 @@ class Sections {
 
   Sections(
       {this.id,
-        this.questions,
-        this.title,
-        this.description,
-        this.sequence,
-        this.createdAt,
-        this.updatedAt,
-        this.template});
+      this.questions,
+      this.title,
+      this.description,
+      this.sequence,
+      this.createdAt,
+      this.updatedAt,
+      this.template});
 
   Sections.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -163,13 +163,13 @@ class Questions {
 
   Questions(
       {this.id,
-        this.options,
-        this.title,
-        this.photoRequired,
-        this.sequence,
-        this.createdAt,
-        this.updatedAt,
-        this.section});
+      this.options,
+      this.title,
+      this.photoRequired,
+      this.sequence,
+      this.createdAt,
+      this.updatedAt,
+      this.section});
 
   Questions.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -213,11 +213,11 @@ class Options {
 
   Options(
       {this.id,
-        this.name,
-        this.choice,
-        this.createdAt,
-        this.updatedAt,
-        this.question});
+      this.name,
+      this.choice,
+      this.createdAt,
+      this.updatedAt,
+      this.question});
 
   Options.fromJson(Map<String, dynamic> json) {
     id = json['id'];

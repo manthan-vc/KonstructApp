@@ -267,8 +267,8 @@ class _LoginScreenState extends State<LoginScreen>
                               child: SlideTransition(
                                 position: _formSlide,
                                 child: Container(
-                                  padding: const EdgeInsets.fromLTRB(
-                                      18, 22, 18, 20),
+                                  padding:
+                                      const EdgeInsets.fromLTRB(18, 22, 18, 20),
                                   decoration: BoxDecoration(
                                     color: _surfaceCard,
                                     borderRadius: BorderRadius.circular(18),
@@ -409,15 +409,15 @@ class _LoginScreenState extends State<LoginScreen>
                             const Spacer(flex: 3),
 
                             Padding(
-                              padding: const EdgeInsets.only(top: 16, bottom: 8),
+                              padding:
+                                  const EdgeInsets.only(top: 16, bottom: 8),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
                                     width: 18,
                                     height: 1,
-                                    color:
-                                        _steelSubtle.withValues(alpha: 0.35),
+                                    color: _steelSubtle.withValues(alpha: 0.35),
                                   ),
                                   const SizedBox(width: 12),
                                   const Text(
@@ -434,8 +434,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   Container(
                                     width: 18,
                                     height: 1,
-                                    color:
-                                        _steelSubtle.withValues(alpha: 0.35),
+                                    color: _steelSubtle.withValues(alpha: 0.35),
                                   ),
                                 ],
                               ),

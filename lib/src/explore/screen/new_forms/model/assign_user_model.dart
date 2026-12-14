@@ -9,12 +9,12 @@ class AssignUserModel {
 
   AssignUserModel(
       {this.userId,
-        this.username,
-        this.firstName,
-        this.lastName,
-        this.projectId,
-        this.buildingId,
-        this.roles});
+      this.username,
+      this.firstName,
+      this.lastName,
+      this.projectId,
+      this.buildingId,
+      this.roles});
 
   AssignUserModel.fromJson(Map<String, dynamic> json) {
     userId = json['user_id'];

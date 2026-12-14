@@ -130,7 +130,8 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool showDownloadButton = widget.isPreviewFile && widget.onDownload != null;
+    final bool showDownloadButton =
+        widget.isPreviewFile && widget.onDownload != null;
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
@@ -168,13 +169,13 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
               onPressed: _isDownloading ? null : _handleDownload,
               icon: _isDownloading
                   ? const SizedBox(
-                height: 18,
-                width: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.download, color: Colors.white),
               tooltip: 'Download PDF',
             ),
@@ -187,62 +188,62 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
       ),
       body: _isLoading
           ? Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(color: ColorConstant.primary),
-            const SizedBox(height: 16),
-            const TText('Loading PDF...'),
-          ],
-        ),
-      )
-          : _errorMessage != null
-          ? Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline,
-                size: 60, color: Colors.red.shade300),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: TText(
-                _errorMessage!,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.red,
-                ),
-                textAlign: TextAlign.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(color: ColorConstant.primary),
+                  const SizedBox(height: 16),
+                  const TText('Loading PDF...'),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => Get.back(),
-              child: const TText('Go Back'),
-            ),
-          ],
-        ),
-      )
-          : PdfView(
-        controller: _pdfController,
-        scrollDirection: Axis.vertical,
-        onDocumentLoaded: (document) {
-          setState(() {
-            _totalPages = document.pagesCount;
-          });
-        },
-        onPageChanged: (page) {
-          setState(() {
-            _currentPage = page;
-          });
-        },
-        renderer: (PdfPage page) => page.render(
-          width: page.width * 2,
-          height: page.height * 2,
-          format: PdfPageImageFormat.jpeg,
-          backgroundColor: '#FFFFFF',
-        ),
-      ),
+            )
+          : _errorMessage != null
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error_outline,
+                          size: 60, color: Colors.red.shade300),
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: TText(
+                          _errorMessage!,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.red,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () => Get.back(),
+                        child: const TText('Go Back'),
+                      ),
+                    ],
+                  ),
+                )
+              : PdfView(
+                  controller: _pdfController,
+                  scrollDirection: Axis.vertical,
+                  onDocumentLoaded: (document) {
+                    setState(() {
+                      _totalPages = document.pagesCount;
+                    });
+                  },
+                  onPageChanged: (page) {
+                    setState(() {
+                      _currentPage = page;
+                    });
+                  },
+                  renderer: (PdfPage page) => page.render(
+                    width: page.width * 2,
+                    height: page.height * 2,
+                    format: PdfPageImageFormat.jpeg,
+                    backgroundColor: '#FFFFFF',
+                  ),
+                ),
     );
   }
 }

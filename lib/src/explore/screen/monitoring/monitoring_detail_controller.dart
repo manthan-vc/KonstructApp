@@ -47,8 +47,14 @@ class MonitoringDetailController extends GetxController {
       id: 1,
       name: 'Basement',
       flats: [
-        Flats(id: 1, number: 'B-01', flattype: Flattype(id: 1, typeName: 'Parking')),
-        Flats(id: 2, number: 'B-02', flattype: Flattype(id: 1, typeName: 'Parking')),
+        Flats(
+            id: 1,
+            number: 'B-01',
+            flattype: Flattype(id: 1, typeName: 'Parking')),
+        Flats(
+            id: 2,
+            number: 'B-02',
+            flattype: Flattype(id: 1, typeName: 'Parking')),
       ],
     ),
     FlatLevelModel(
@@ -60,28 +66,44 @@ class MonitoringDetailController extends GetxController {
       id: 3,
       name: 'First Floor',
       flats: [
-        Flats(id: 3, number: '101', flattype: Flattype(id: 2, typeName: '2 BHK')),
-        Flats(id: 4, number: '102', flattype: Flattype(id: 3, typeName: '3 BHK')),
-        Flats(id: 5, number: '103', flattype: Flattype(id: 4, typeName: '1 BHK')),
-        Flats(id: 6, number: '104', flattype: Flattype(id: 2, typeName: '2 BHK')),
+        Flats(
+            id: 3, number: '101', flattype: Flattype(id: 2, typeName: '2 BHK')),
+        Flats(
+            id: 4, number: '102', flattype: Flattype(id: 3, typeName: '3 BHK')),
+        Flats(
+            id: 5, number: '103', flattype: Flattype(id: 4, typeName: '1 BHK')),
+        Flats(
+            id: 6, number: '104', flattype: Flattype(id: 2, typeName: '2 BHK')),
       ],
     ),
     FlatLevelModel(
       id: 4,
       name: 'Second Floor',
       flats: [
-        Flats(id: 7, number: '201', flattype: Flattype(id: 2, typeName: '2 BHK')),
-        Flats(id: 8, number: '202', flattype: Flattype(id: 3, typeName: '3 BHK')),
-        Flats(id: 9, number: '203', flattype: Flattype(id: 4, typeName: '1 BHK')),
-        Flats(id: 10, number: '204', flattype: Flattype(id: 2, typeName: '2 BHK')),
+        Flats(
+            id: 7, number: '201', flattype: Flattype(id: 2, typeName: '2 BHK')),
+        Flats(
+            id: 8, number: '202', flattype: Flattype(id: 3, typeName: '3 BHK')),
+        Flats(
+            id: 9, number: '203', flattype: Flattype(id: 4, typeName: '1 BHK')),
+        Flats(
+            id: 10,
+            number: '204',
+            flattype: Flattype(id: 2, typeName: '2 BHK')),
       ],
     ),
     FlatLevelModel(
       id: 5,
       name: 'Third Floor',
       flats: [
-        Flats(id: 11, number: '301', flattype: Flattype(id: 2, typeName: '2 BHK')),
-        Flats(id: 12, number: '302', flattype: Flattype(id: 3, typeName: '3 BHK')),
+        Flats(
+            id: 11,
+            number: '301',
+            flattype: Flattype(id: 2, typeName: '2 BHK')),
+        Flats(
+            id: 12,
+            number: '302',
+            flattype: Flattype(id: 3, typeName: '3 BHK')),
       ],
     ),
     FlatLevelModel(
@@ -93,7 +115,8 @@ class MonitoringDetailController extends GetxController {
 
   FloorStats statsForLevel(int levelId) {
     return _staticFloorStats[levelId] ??
-        const FloorStats(delayDays: 0, pendingPercent: 0.0, nextMilestone: '--');
+        const FloorStats(
+            delayDays: 0, pendingPercent: 0.0, nextMilestone: '--');
   }
 
   void toggleExpanded(int index) {
@@ -120,7 +143,8 @@ class MonitoringDetailController extends GetxController {
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
         final parsed = data.map((e) => FlatLevelModel.fromJson(e)).toList();
-        levels.value = parsed.isEmpty ? List.from(_staticFallbackLevels) : parsed;
+        levels.value =
+            parsed.isEmpty ? List.from(_staticFallbackLevels) : parsed;
       } else {
         _useFallbackLevels();
         Fluttertoast.showToast(

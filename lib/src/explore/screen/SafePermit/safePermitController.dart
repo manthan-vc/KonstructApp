@@ -101,7 +101,8 @@ class SafePermitController extends GetxController {
   var tbtAttendanceRows = <Map<String, dynamic>>[].obs;
   var isTbtAttendanceSaved = false.obs;
 
-  void initTbtAttendance({SafetyQuestionModel? detail, SafetyTemplateModel? template}) {
+  void initTbtAttendance(
+      {SafetyQuestionModel? detail, SafetyTemplateModel? template}) {
     final now = DateTime.now();
     tbtDateOfTraining.value =
         '${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}/${now.year}';
@@ -120,7 +121,8 @@ class SafePermitController extends GetxController {
         '1st September 25';
 
     if (tbtTopicDiscussedCtrl.text.trim().isEmpty) {
-      tbtTopicDiscussedCtrl.text = template?.name ?? detail?.title ?? 'Height Safety';
+      tbtTopicDiscussedCtrl.text =
+          template?.name ?? detail?.title ?? 'Height Safety';
     }
 
     if (tbtAttendanceRows.isEmpty) {
@@ -288,8 +290,7 @@ class SafePermitController extends GetxController {
         }
       }
       final orgIdVal = orgId != 0 ? orgId : 201;
-      final projIdVal =
-          (projectId != null && projectId != 0) ? projectId : 174;
+      final projIdVal = (projectId != null && projectId != 0) ? projectId : 174;
 
       final url =
           "${ApplicationUrl.baseUrlUser}contractors/?org_id=$orgIdVal&project_id=$projIdVal";
@@ -302,8 +303,8 @@ class SafePermitController extends GetxController {
         final parsed = jsonDecode(response.body);
         if (parsed is List) {
           final list = parsed
-              .map((v) =>
-                  ContractorModel.fromJson(Map<String, dynamic>.from(v)))
+              .map(
+                  (v) => ContractorModel.fromJson(Map<String, dynamic>.from(v)))
               .toList();
           apiContractorsList.assignAll(list);
           debugPrint("Loaded ${list.length} contractors for SafePermit");
@@ -440,7 +441,8 @@ class SafePermitController extends GetxController {
       };
 
       final url = "${ApplicationUrl.baseUrlCheckList}permits/reserve-number/";
-      debugPrint("Fetching Reserve Number from URL: $url with payload: $payload");
+      debugPrint(
+          "Fetching Reserve Number from URL: $url with payload: $payload");
 
       final response = await postHttpToken(url, jsonEncode(payload));
       debugPrint("Reserve Number POST API Status: ${response.statusCode}");
@@ -666,7 +668,8 @@ class SafePermitController extends GetxController {
     int page = 1,
   }) async {
     final bool isLoadMore = page > 1;
-    if (isLoadMore && (isLoading.value || isLoadingMore.value || !hasMore.value)) {
+    if (isLoadMore &&
+        (isLoading.value || isLoadingMore.value || !hasMore.value)) {
       return;
     }
     if (!isLoadMore && isLoading.value) {
@@ -760,12 +763,10 @@ class SafePermitController extends GetxController {
 
         final List<Map<String, dynamic>> mappedList = [];
         final List<PtwModel> modelList = [];
-        final Set<String> distinctWorkTypes = isLoadMore
-            ? workTypes.toSet()
-            : {'All Types'};
-        final Set<String> distinctContractors = isLoadMore
-            ? contractorsList.toSet()
-            : {'All Contractors'};
+        final Set<String> distinctWorkTypes =
+            isLoadMore ? workTypes.toSet() : {'All Types'};
+        final Set<String> distinctContractors =
+            isLoadMore ? contractorsList.toSet() : {'All Contractors'};
 
         for (final item in rawList) {
           if (item is Map<String, dynamic>) {
@@ -909,12 +910,10 @@ class SafePermitController extends GetxController {
 
         if (isLoadMore) {
           final existingIds = permitList.map((e) => e['id']).toSet();
-          final newItems = mappedList
-              .where((e) => !existingIds.contains(e['id']))
-              .toList();
-          final newModels = modelList
-              .where((m) => !existingIds.contains(m.id))
-              .toList();
+          final newItems =
+              mappedList.where((e) => !existingIds.contains(e['id'])).toList();
+          final newModels =
+              modelList.where((m) => !existingIds.contains(m.id)).toList();
           permitList.addAll(newItems);
           ptwModelList.addAll(newModels);
         } else {
@@ -1184,8 +1183,7 @@ class SafePermitController extends GetxController {
     if (selectedTabIndex.value == index) return;
     final prevIndex = selectedTabIndex.value;
     selectedTabIndex.value = index;
-    if (selectedStatusFilter.value == 'All' &&
-        (prevIndex == 3 || index == 3)) {
+    if (selectedStatusFilter.value == 'All' && (prevIndex == 3 || index == 3)) {
       fetchPermits(
         projectId: selectedProjectId.value,
         page: 1,
@@ -1247,8 +1245,9 @@ class SafePermitController extends GetxController {
 
       final Map<String, dynamic> payload = {
         "action": "request_closure",
-        "remarks":
-            (remarks != null && remarks.trim().isNotEmpty) ? remarks.trim() : '',
+        "remarks": (remarks != null && remarks.trim().isNotEmpty)
+            ? remarks.trim()
+            : '',
         if (signatureDataUrl != null) "signature": signatureDataUrl,
         "consent_accepted": consentAccepted,
       };

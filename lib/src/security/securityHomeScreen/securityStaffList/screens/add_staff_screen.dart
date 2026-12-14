@@ -24,65 +24,69 @@ class AddStaffScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: Obx(() => Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Form(
-              key: controller.formKey,
-              child: Column(
-                children: [
-                  _buildPhotoSection(controller),
-                  const SizedBox(height: 24),
-                  _buildTextField(
-                    controller: controller.firstNameController,
-                    label: 'First Name',
-                    icon: Icons.person,
-                    validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+            children: [
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Form(
+                  key: controller.formKey,
+                  child: Column(
+                    children: [
+                      _buildPhotoSection(controller),
+                      const SizedBox(height: 24),
+                      _buildTextField(
+                        controller: controller.firstNameController,
+                        label: 'First Name',
+                        icon: Icons.person,
+                        validator: (v) =>
+                            v?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildTextField(
+                        controller: controller.lastNameController,
+                        label: 'Last Name',
+                        icon: Icons.person_outline,
+                        validator: (v) =>
+                            v?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildTextField(
+                        controller: controller.phoneController,
+                        label: 'Phone Number',
+                        icon: Icons.phone,
+                        keyboardType: TextInputType.phone,
+                        validator: (v) =>
+                            (v?.isEmpty ?? true) || v!.length != 10
+                                ? 'Enter valid 10-digit number'
+                                : null,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildTextField(
+                        controller: controller.aadhaarController,
+                        label: 'Aadhaar Card Number',
+                        icon: Icons.credit_card,
+                        keyboardType: TextInputType.number,
+                        validator: (v) =>
+                            (v?.isEmpty ?? true) || v!.length != 12
+                                ? 'Enter valid 12-digit Aadhaar'
+                                : null,
+                      ),
+                      const SizedBox(height: 32),
+                      _buildSubmitButton(controller),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    controller: controller.lastNameController,
-                    label: 'Last Name',
-                    icon: Icons.person_outline,
-                    validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    controller: controller.phoneController,
-                    label: 'Phone Number',
-                    icon: Icons.phone,
-                    keyboardType: TextInputType.phone,
-                    validator: (v) => (v?.isEmpty ?? true) || v!.length != 10
-                        ? 'Enter valid 10-digit number'
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    controller: controller.aadhaarController,
-                    label: 'Aadhaar Card Number',
-                    icon: Icons.credit_card,
-                    keyboardType: TextInputType.number,
-                    validator: (v) => (v?.isEmpty ?? true) || v!.length != 12
-                        ? 'Enter valid 12-digit Aadhaar'
-                        : null,
-                  ),
-                  const SizedBox(height: 32),
-                  _buildSubmitButton(controller),
-                ],
-              ),
-            ),
-          ),
-          if (controller.isLoading.value)
-            Container(
-              color: Colors.black26,
-              child: const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation(ColorConstant.primary),
                 ),
               ),
-            ),
-        ],
-      )),
+              if (controller.isLoading.value)
+                Container(
+                  color: Colors.black26,
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation(ColorConstant.primary),
+                    ),
+                  ),
+                ),
+            ],
+          )),
     );
   }
 
@@ -99,19 +103,21 @@ class AddStaffScreen extends StatelessWidget {
         ),
         child: Obx(() => controller.selectedPhoto.value != null
             ? ClipOval(
-          child: Image.file(
-            controller.selectedPhoto.value!,
-            fit: BoxFit.cover,
-          ),
-        )
+                child: Image.file(
+                  controller.selectedPhoto.value!,
+                  fit: BoxFit.cover,
+                ),
+              )
             : const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.add_a_photo, size: 40, color: ColorConstant.primary),
-            SizedBox(height: 8),
-            TText('Add Photo', style: TextStyle(color: ColorConstant.primary)),
-          ],
-        )),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_a_photo,
+                      size: 40, color: ColorConstant.primary),
+                  SizedBox(height: 8),
+                  TText('Add Photo',
+                      style: TextStyle(color: ColorConstant.primary)),
+                ],
+              )),
       ),
     );
   }
@@ -147,10 +153,14 @@ class AddStaffScreen extends StatelessWidget {
         onPressed: controller.onboardStaff,
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstant.primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         child: const TText('Add Staff',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.white)),
       ),
     );
   }

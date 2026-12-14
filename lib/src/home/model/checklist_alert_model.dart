@@ -7,10 +7,10 @@ class ChecklistAlertModel {
 
   ChecklistAlertModel(
       {this.role,
-        this.userId,
-        this.totalProjects,
-        this.totalNotifications,
-        this.projects});
+      this.userId,
+      this.totalProjects,
+      this.totalNotifications,
+      this.projects});
 
   ChecklistAlertModel.fromJson(Map<String, dynamic> json) {
     role = json['role'];
@@ -46,9 +46,9 @@ class Projects {
 
   Projects(
       {this.projectId,
-        this.projectName,
-        this.totalNotifications,
-        this.notifications});
+      this.projectName,
+      this.totalNotifications,
+      this.notifications});
 
   Projects.fromJson(Map<String, dynamic> json) {
     projectId = json['project_id'];
@@ -68,8 +68,7 @@ class Projects {
     data['project_name'] = projectName;
     data['total_notifications'] = totalNotifications;
     if (notifications != null) {
-      data['notifications'] =
-          notifications!.map((v) => v.toJson()).toList();
+      data['notifications'] = notifications!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -92,18 +91,18 @@ class Notifications {
 
   Notifications(
       {this.message,
-        this.role,
-        this.actionType,
-        this.scopeType,
-        this.checklistCount,
-        this.checklistIds,
-        this.tower,
-        this.floor,
-        this.unit,
-        this.room,
-        this.phase,
-        this.stage,
-        this.filters});
+      this.role,
+      this.actionType,
+      this.scopeType,
+      this.checklistCount,
+      this.checklistIds,
+      this.tower,
+      this.floor,
+      this.unit,
+      this.room,
+      this.phase,
+      this.stage,
+      this.filters});
 
   Notifications.fromJson(Map<String, dynamic> json) {
     message = json['message'];
@@ -119,7 +118,7 @@ class Notifications {
     phase = json['phase'] != null ? Room.fromJson(json['phase']) : null;
     stage = json['stage'] != null ? Room.fromJson(json['stage']) : null;
     filters =
-    json['filters'] != null ? Filters.fromJson(json['filters']) : null;
+        json['filters'] != null ? Filters.fromJson(json['filters']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -205,13 +204,13 @@ class Filters {
 
   Filters(
       {this.projectId,
-        this.roleId,
-        this.towerId,
-        this.levelId,
-        this.flatId,
-        this.roomId,
-        this.phaseId,
-        this.stageId});
+      this.roleId,
+      this.towerId,
+      this.levelId,
+      this.flatId,
+      this.roomId,
+      this.phaseId,
+      this.stageId});
 
   Filters.fromJson(Map<String, dynamic> json) {
     projectId = json['project_id'];

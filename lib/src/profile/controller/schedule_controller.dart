@@ -8,16 +8,14 @@ import 'package:konstruct/src/profile/model/schedule_model.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
 import '../../home/model/checklist_alert_model.dart';
 
-
-class ScheduleController extends GetxController{
-
+class ScheduleController extends GetxController {
   RxBool isLoading = false.obs;
   var scheduleModel = Rxn<ScheduleModel>();
   var scheduleList = <Results>[].obs;
   var projectList = <Accesses>[].obs;
   var selectedProject = Rxn<Accesses>();
 
-  void onProjectSelected(Accesses project) async{
+  void onProjectSelected(Accesses project) async {
     await LocalPreference.setSelectedProject(project);
     selectedProject.value = project;
     // fetchSchedule(project.projectId!.toString());
@@ -44,18 +42,19 @@ class ScheduleController extends GetxController{
     }
   }
 
-  Future<void> fetchSchedule(String id) async{
-    try{
+  Future<void> fetchSchedule(String id) async {
+    try {
       isLoading.value = true;
       String url = ApplicationUrl.fetchSchedule + id;
       final response = await getHttp(url);
-      if(response.statusCode==200){
+      if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
         scheduleModel.value = ScheduleModel.fromJson(parsed);
         final allSchedules = scheduleModel.value?.results ?? [];
-        scheduleList.value = allSchedules.where((item) => isPendingSchedule(item)).toList();
+        scheduleList.value =
+            allSchedules.where((item) => isPendingSchedule(item)).toList();
         isLoading.value = false;
-      }else{
+      } else {
         showToastDialog(msg: "${response.statusCode} Failed to load Schedule");
         isLoading.value = false;
       }
@@ -71,7 +70,6 @@ class ScheduleController extends GetxController{
       isLoading.value = false;
     }
   }
-
 
   // RxBool isLoading = false.obs;
 
@@ -95,7 +93,8 @@ class ScheduleController extends GetxController{
         projectListNotification.clear();
         return;
       }
-      String url = "${ApplicationUrl.baseUrlCheckList}assigned-checklist-notifications/?role_id=$role";
+      String url =
+          "${ApplicationUrl.baseUrlCheckList}assigned-checklist-notifications/?role_id=$role";
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final parsed = jsonDecode(response.body);
@@ -106,7 +105,8 @@ class ScheduleController extends GetxController{
             .toList();
         isLoading.value = false;
       } else {
-        showToastDialog(msg: "${response.statusCode} Failed to load notifications");
+        showToastDialog(
+            msg: "${response.statusCode} Failed to load notifications");
         isLoading.value = false;
       }
     } catch (e) {
@@ -132,9 +132,9 @@ class ScheduleController extends GetxController{
     final todayDate = DateTime(today.year, today.month, today.day);
     final endOnlyDate = DateTime(endDate.year, endDate.month, endDate.day);
 
-    return endOnlyDate.isAtSameMomentAs(todayDate) || endOnlyDate.isAfter(todayDate);
+    return endOnlyDate.isAtSameMomentAs(todayDate) ||
+        endOnlyDate.isAfter(todayDate);
   }
-
 
   @override
   void onInit() {

@@ -75,11 +75,36 @@ class WIRController extends GetxController {
 
   // Attachments - Changed structure to match API with file support
   final attachments = <Map<String, dynamic>>[
-    {'title': 'Area of Inspection Requested, Marked in Key Plan', 'key': 'att_key_plan', 'uploaded': false, 'file': null},
-    {'title': 'Checklist of the Activity', 'key': 'att_checklist', 'uploaded': false, 'file': null},
-    {'title': 'MEP / Interface / Area Clearance Form', 'key': 'att_clearance', 'uploaded': false, 'file': null},
-    {'title': 'GFC / Shop Drawing / Matched or Referred', 'key': 'att_drawing', 'uploaded': false, 'file': null},
-    {'title': 'Other Documents', 'key': 'att_other', 'uploaded': false, 'file': null},
+    {
+      'title': 'Area of Inspection Requested, Marked in Key Plan',
+      'key': 'att_key_plan',
+      'uploaded': false,
+      'file': null
+    },
+    {
+      'title': 'Checklist of the Activity',
+      'key': 'att_checklist',
+      'uploaded': false,
+      'file': null
+    },
+    {
+      'title': 'MEP / Interface / Area Clearance Form',
+      'key': 'att_clearance',
+      'uploaded': false,
+      'file': null
+    },
+    {
+      'title': 'GFC / Shop Drawing / Matched or Referred',
+      'key': 'att_drawing',
+      'uploaded': false,
+      'file': null
+    },
+    {
+      'title': 'Other Documents',
+      'key': 'att_other',
+      'uploaded': false,
+      'file': null
+    },
   ].obs;
 
   // Other attachment text
@@ -95,12 +120,7 @@ class WIRController extends GetxController {
   // Consultant Comments
   final consultantCommentsController = TextEditingController();
   final selectedAction = ''.obs;
-  final actions = [
-    'A',
-    'B',
-    'C',
-    'D'
-  ];
+  final actions = ['A', 'B', 'C', 'D'];
 
   // Inspector fields
   final inspectorNameController = TextEditingController();
@@ -146,7 +166,8 @@ class WIRController extends GetxController {
 
     // Auto-select today's date for Date of Submission
     final now = DateTime.now();
-    dateOfSubmission.value = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    dateOfSubmission.value =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
     // Set default WIR title
     wirTitleController.text = 'WORK INSPECTION REQUEST (WIR)';
@@ -207,7 +228,8 @@ class WIRController extends GetxController {
     // Load Contractor Signature from network
     if (wir.contractorRepSign.isNotEmpty) {
       try {
-        final signatureBytes = await _loadImageFromNetwork(wir.contractorRepSign);
+        final signatureBytes =
+            await _loadImageFromNetwork(wir.contractorRepSign);
         if (signatureBytes != null) {
           contractorSignatureBytes.value = signatureBytes;
           contractorSignatureSaved.value = true;
@@ -243,9 +265,11 @@ class WIRController extends GetxController {
     // Extra Data
     wirTitleController.text = wir.wirTitle;
     if (wir.extraData.isNotEmpty) {
-      projectDisplayNameController.text = wir.extraData['project_display_name'] ?? '';
+      projectDisplayNameController.text =
+          wir.extraData['project_display_name'] ?? '';
       requestNoteController.text = wir.extraData['request_note'] ?? '';
-      contractorRequiredActionsController.text = wir.extraData['contractor_required_actions'] ?? '';
+      contractorRequiredActionsController.text =
+          wir.extraData['contractor_required_actions'] ?? '';
     }
 
     // Load Logos from network
@@ -303,7 +327,8 @@ class WIRController extends GetxController {
         final bytes = await _loadImageFromNetwork(wir.clientLogo!);
         if (bytes != null) {
           // Create XFile with network URL path so we can detect it later
-          final tempFile = await _bytesToTempFile(bytes, 'client_logo_original.png');
+          final tempFile =
+              await _bytesToTempFile(bytes, 'client_logo_original.png');
           clientLogo.value = XFile(tempFile.path);
           // Mark as network file by storing original URL
           clientLogo.value!.name; // This will be the temp path
@@ -319,7 +344,8 @@ class WIRController extends GetxController {
       try {
         final bytes = await _loadImageFromNetwork(wir.pmcLogo!);
         if (bytes != null) {
-          final tempFile = await _bytesToTempFile(bytes, 'pmc_logo_original.png');
+          final tempFile =
+              await _bytesToTempFile(bytes, 'pmc_logo_original.png');
           pmcLogo.value = XFile(tempFile.path);
           debugPrint('✓ PMC logo loaded from network');
         }
@@ -333,7 +359,8 @@ class WIRController extends GetxController {
       try {
         final bytes = await _loadImageFromNetwork(wir.contractorLogo!);
         if (bytes != null) {
-          final tempFile = await _bytesToTempFile(bytes, 'contractor_logo_original.png');
+          final tempFile =
+              await _bytesToTempFile(bytes, 'contractor_logo_original.png');
           contractorLogo.value = XFile(tempFile.path);
           debugPrint('✓ Contractor logo loaded from network');
         }
@@ -384,11 +411,15 @@ class WIRController extends GetxController {
       final inspectorSaved = inspectorSignatureSaved.value;
 
       if (hasContractorDrawn && !contractorSaved) {
-        Fluttertoast.showToast(msg: 'Save the Contractor Signature first', backgroundColor: Colors.red);
+        Fluttertoast.showToast(
+            msg: 'Save the Contractor Signature first',
+            backgroundColor: Colors.red);
         return;
       }
       if (hasInspectorDrawn && !inspectorSaved) {
-        Fluttertoast.showToast(msg: 'Save the Inspector Signature first', backgroundColor: Colors.red);
+        Fluttertoast.showToast(
+            msg: 'Save the Inspector Signature first',
+            backgroundColor: Colors.red);
         return;
       }
     }
@@ -396,7 +427,8 @@ class WIRController extends GetxController {
       isSubmitting.value = true;
       debugPrint('Starting WIR update process...');
 
-      final url = '${ApplicationUrl.baseUrl}users/wir/$wirId/';  // Added trailing slash
+      final url =
+          '${ApplicationUrl.baseUrl}users/wir/$wirId/'; // Added trailing slash
       debugPrint('API URL: $url');
 
       // Build extra_data object
@@ -429,9 +461,13 @@ class WIRController extends GetxController {
         'consultant_comments': consultantCommentsController.text,
         'decision': selectedAction.value,
         'contractor_rep_name': contractorNameController.text,
-        'contractor_rep_sign_date': contractorDateController.text.isEmpty ? null : contractorDateController.text,
+        'contractor_rep_sign_date': contractorDateController.text.isEmpty
+            ? null
+            : contractorDateController.text,
         'inspector_name': inspectorNameController.text,
-        'inspector_sign_date': inspectorDateController.text.isEmpty ? null : inspectorDateController.text,
+        'inspector_sign_date': inspectorDateController.text.isEmpty
+            ? null
+            : inspectorDateController.text,
         'extra_data': extraData,
       };
 
@@ -498,7 +534,8 @@ class WIRController extends GetxController {
         return;
       }
 
-      String url = '${ApplicationUrl.baseUrl}projects/projects/by_ownership/?organization_id=$orgID';
+      String url =
+          '${ApplicationUrl.baseUrl}projects/projects/by_ownership/?organization_id=$orgID';
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
@@ -525,7 +562,8 @@ class WIRController extends GetxController {
       isLoadingUsers.value = true;
       users.clear();
       selectedUser.value = null;
-      String url = '${ApplicationUrl.baseUrl}users/by-project/?project_id=$projectId';
+      String url =
+          '${ApplicationUrl.baseUrl}users/by-project/?project_id=$projectId';
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
@@ -546,7 +584,6 @@ class WIRController extends GetxController {
       isLoadingUsers.value = false;
     }
   }
-
 
   void onProjectSelected(Projects? project) {
     selectedProject.value = project;
@@ -623,10 +660,13 @@ class WIRController extends GetxController {
 
       // Single attachment - logo file
       final List<File> attachmentFiles = [logoTempFile];
-      final List<String> fieldNames = ['pmc_logo']; // Matches expected field name
+      final List<String> fieldNames = [
+        'pmc_logo'
+      ]; // Matches expected field name
 
       // binary payload
-      final response = await postHttpTokenAttchement(url, fields, attachmentFiles, fieldNames);
+      final response = await postHttpTokenAttchement(
+          url, fields, attachmentFiles, fieldNames);
 
       debugPrint('Upload response status: ${response.statusCode}');
       debugPrint('Upload response body: ${response.body}');
@@ -673,10 +713,13 @@ class WIRController extends GetxController {
 
       // Single attachment - logo file
       final List<File> attachmentFiles = [logoTempFile];
-      final List<String> fieldNames = ['contractor_logo']; // Matches expected field name
+      final List<String> fieldNames = [
+        'contractor_logo'
+      ]; // Matches expected field name
 
       // binary payload
-      final response = await postHttpTokenAttchement(url, fields, attachmentFiles, fieldNames);
+      final response = await postHttpTokenAttchement(
+          url, fields, attachmentFiles, fieldNames);
 
       debugPrint('Upload response status: ${response.statusCode}');
       debugPrint('Upload response body: ${response.body}');
@@ -687,7 +730,8 @@ class WIRController extends GetxController {
           backgroundColor: Colors.green,
           toastLength: Toast.LENGTH_SHORT,
         );
-        hasNewContractorLogo.value = false; // Reset flag after successful upload
+        hasNewContractorLogo.value =
+            false; // Reset flag after successful upload
       } else {
         Fluttertoast.showToast(
           msg: 'Failed to upload contractor logo',
@@ -724,9 +768,12 @@ class WIRController extends GetxController {
 
       // Single attachment - logo file
       final List<File> attachmentFiles = [logoTempFile];
-      final List<String> fieldNames = ['client_logo']; // Matches expected field name (binary payload)
+      final List<String> fieldNames = [
+        'client_logo'
+      ]; // Matches expected field name (binary payload)
 
-      final response = await postHttpTokenAttchement(url, fields, attachmentFiles, fieldNames);
+      final response = await postHttpTokenAttchement(
+          url, fields, attachmentFiles, fieldNames);
 
       debugPrint('Upload response status: ${response.statusCode}');
       debugPrint('Upload response body: ${response.body}');
@@ -755,17 +802,18 @@ class WIRController extends GetxController {
     }
   }
 
-
   Future<void> saveContractorSignatureToAPI(int wirId) async {
     if (contractorSignatureBytes.value == null) return;
 
     try {
       final url = '${ApplicationUrl.baseUrl}users/wir/$wirId/sign-contractor/';
       final now = DateTime.now();
-      final dateString = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final dateString =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       // Prepare signature as temp file (like submitForm)
-      final signatureTempFile = await _bytesToTempFile(contractorSignatureBytes.value!, 'contractor_signature.png');
+      final signatureTempFile = await _bytesToTempFile(
+          contractorSignatureBytes.value!, 'contractor_signature.png');
 
       // Form fields (JSON-like structure)
       final fields = {
@@ -775,9 +823,12 @@ class WIRController extends GetxController {
 
       // Single attachment: signature file
       final List<File> attachmentFiles = [signatureTempFile];
-      final List<String> fieldNames = ['signature']; // Matches expected field name
+      final List<String> fieldNames = [
+        'signature'
+      ]; // Matches expected field name
 
-      final response = await postHttpTokenAttchement(url, fields, attachmentFiles, fieldNames);
+      final response = await postHttpTokenAttchement(
+          url, fields, attachmentFiles, fieldNames);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         Fluttertoast.showToast(
@@ -808,10 +859,12 @@ class WIRController extends GetxController {
     try {
       final url = '${ApplicationUrl.baseUrl}users/wir/$wirId/sign-inspector/';
       final now = DateTime.now();
-      final dateString = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final dateString =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       // Prepare signature as temp file (like submitForm)
-      final signatureTempFile = await _bytesToTempFile(inspectorSignatureBytes.value!, 'inspector_signature.png');
+      final signatureTempFile = await _bytesToTempFile(
+          inspectorSignatureBytes.value!, 'inspector_signature.png');
 
       // Form fields (JSON-like structure)
       final fields = {
@@ -821,9 +874,12 @@ class WIRController extends GetxController {
 
       // Single attachment: signature file
       final List<File> attachmentFiles = [signatureTempFile];
-      final List<String> fieldNames = ['signature']; // Matches expected field name
+      final List<String> fieldNames = [
+        'signature'
+      ]; // Matches expected field name
 
-      final response = await postHttpTokenAttchement(url, fields, attachmentFiles, fieldNames);
+      final response = await postHttpTokenAttchement(
+          url, fields, attachmentFiles, fieldNames);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         Fluttertoast.showToast(
@@ -848,7 +904,6 @@ class WIRController extends GetxController {
     }
   }
 
-
   Future<void> saveSignature(String type) async {
     SignatureController controller;
     if (type == 'contractor') {
@@ -871,7 +926,8 @@ class WIRController extends GetxController {
       }
 
       final now = DateTime.now();
-      final dateString = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final dateString =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       if (type == 'contractor') {
         contractorSignatureBytes.value = signature;
@@ -911,8 +967,8 @@ class WIRController extends GetxController {
   // Add this method to WIRController class
   Future<void> openLocationPicker() async {
     final result = await Get.to(() => GoogleMapScreen(
-      initialLocation: locationGridlinesController.text,
-    ));
+          initialLocation: locationGridlinesController.text,
+        ));
 
     if (result != null && result is String) {
       locationGridlinesController.text = result;
@@ -925,7 +981,6 @@ class WIRController extends GetxController {
       );
     }
   }
-
 
   void clearSignature(String type) {
     if (type == 'contractor') {
@@ -955,7 +1010,8 @@ class WIRController extends GetxController {
       lastDate: DateTime(2030),
     );
     if (date != null) {
-      controller.text = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      controller.text =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     }
   }
 
@@ -977,7 +1033,8 @@ class WIRController extends GetxController {
       lastDate: DateTime(2030),
     );
     if (date != null) {
-      dateVariable.value = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      dateVariable.value =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     }
   }
 
@@ -996,7 +1053,16 @@ class WIRController extends GetxController {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'],
+        allowedExtensions: [
+          'pdf',
+          'doc',
+          'docx',
+          'xls',
+          'xlsx',
+          'jpg',
+          'jpeg',
+          'png'
+        ],
       );
 
       if (result != null && result.files.single.path != null) {
@@ -1130,11 +1196,16 @@ class WIRController extends GetxController {
         'att_other': attachments[4]['uploaded'] ?? false,
         'att_other_text': attOtherTextController.text,
         'consultant_comments': consultantCommentsController.text,
-        'decision': selectedAction.value.isEmpty ? 'NONE' : selectedAction.value,
+        'decision':
+            selectedAction.value.isEmpty ? 'NONE' : selectedAction.value,
         'contractor_rep_name': contractorNameController.text,
-        'contractor_rep_sign_date': contractorDateController.text.isEmpty ? null : contractorDateController.text,
+        'contractor_rep_sign_date': contractorDateController.text.isEmpty
+            ? null
+            : contractorDateController.text,
         'inspector_name': inspectorNameController.text,
-        'inspector_sign_date': inspectorDateController.text.isEmpty ? null : inspectorDateController.text,
+        'inspector_sign_date': inspectorDateController.text.isEmpty
+            ? null
+            : inspectorDateController.text,
         'extra_data': extraData,
         'forward_to_user_id': selectedUser.value!.id,
         'forward_comment': forwardCommentController.text,
@@ -1215,7 +1286,8 @@ class WIRController extends GetxController {
             debugPrint(' Exists: $exists, Size: $size bytes');
             if (exists) {
               attachmentFiles.add(file);
-              fieldNames.add('checklist_files'); // All files go under same field name
+              fieldNames
+                  .add('checklist_files'); // All files go under same field name
             }
           } catch (e) {
             debugPrint(' ERROR with checklist file ${i + 1}: $e');
@@ -1226,7 +1298,8 @@ class WIRController extends GetxController {
       // Contractor Signature
       if (contractorSignatureBytes.value != null) {
         try {
-          debugPrint('Contractor Signature: Converting bytes (${contractorSignatureBytes.value!.length} bytes)');
+          debugPrint(
+              'Contractor Signature: Converting bytes (${contractorSignatureBytes.value!.length} bytes)');
           final temp = await _bytesToTempFile(
             contractorSignatureBytes.value!,
             'contractor_signature.png',
@@ -1246,7 +1319,8 @@ class WIRController extends GetxController {
       // Inspector Signature
       if (inspectorSignatureBytes.value != null) {
         try {
-          debugPrint("Inspector Signature: Converting bytes ${inspectorSignatureBytes.value!.length} bytes...");
+          debugPrint(
+              "Inspector Signature: Converting bytes ${inspectorSignatureBytes.value!.length} bytes...");
           final temp = await _bytesToTempFile(
             inspectorSignatureBytes.value!,
             'inspector_signature.png',
@@ -1264,13 +1338,13 @@ class WIRController extends GetxController {
         }
       }
 
-
       debugPrint('--- SUMMARY ---');
       debugPrint('Total attachments: ${attachmentFiles.length}');
       debugPrint('Field names: ${fieldNames.join(", ")}');
       debugPrint('Calling API...');
 
-      final response = await postHttpTokenAttchement(url, fields, attachmentFiles, fieldNames);
+      final response = await postHttpTokenAttchement(
+          url, fields, attachmentFiles, fieldNames);
 
       debugPrint('--- API RESPONSE ---');
       debugPrint('Status Code: ${response.statusCode}');
@@ -1278,8 +1352,7 @@ class WIRController extends GetxController {
       debugPrint('Response Headers: ${response.headers}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-
-        final controller= Get.find<MyWirsController>();
+        final controller = Get.find<MyWirsController>();
         await controller.fetchWirs();
 
         debugPrint('✓ SUCCESS: WIR submitted successfully');

@@ -81,11 +81,11 @@ class TowerModel extends HiveObject {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'project': project,
-    'zones': zones?.map((e) => e.toJson()).toList(),
-  };
+        'id': id,
+        'name': name,
+        'project': project,
+        'zones': zones?.map((e) => e.toJson()).toList(),
+      };
 }
 
 @HiveType(typeId: 1)
@@ -106,8 +106,7 @@ class Zones extends HiveObject {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-  };
+        'id': id,
+        'name': name,
+      };
 }
-

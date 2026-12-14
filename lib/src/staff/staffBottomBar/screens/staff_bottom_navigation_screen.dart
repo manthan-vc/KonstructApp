@@ -6,7 +6,8 @@ import '../controllers/staff_bottom_navigation_controller.dart';
 class StaffBottomNavigationScreen extends StatelessWidget {
   StaffBottomNavigationScreen({super.key});
 
-  final staffBottomNavigationController = Get.put(StaffBottomNavigationController());
+  final staffBottomNavigationController =
+      Get.put(StaffBottomNavigationController());
 
   @override
   Widget build(BuildContext context) {

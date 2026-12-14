@@ -11,8 +11,8 @@ class SecurityStaffResponse {
     return SecurityStaffResponse(
       count: json['count'] ?? 0,
       results: (json['results'] as List?)
-          ?.map((item) => SecurityStaff.fromJson(item))
-          .toList() ??
+              ?.map((item) => SecurityStaff.fromJson(item))
+              .toList() ??
           [],
     );
   }

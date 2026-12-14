@@ -43,7 +43,9 @@ class NotificationItemModel {
         'GENERAL';
 
     // If title was empty but type is present, provide a sensible title
-    if (extractedTitle.isEmpty && extractedType.isNotEmpty && extractedType != 'GENERAL') {
+    if (extractedTitle.isEmpty &&
+        extractedType.isNotEmpty &&
+        extractedType != 'GENERAL') {
       extractedTitle = extractedType.replaceAll('_', ' ').toLowerCase();
       extractedTitle = extractedTitle.isNotEmpty
           ? '${extractedTitle[0].toUpperCase()}${extractedTitle.substring(1)}'
@@ -113,16 +115,22 @@ class NotificationItemModel {
     if (json['manualChecklistId'] != null) {
       extractedData['manualChecklistId'] = json['manualChecklistId'];
     }
-    if (json['checklist_id'] != null) extractedData['checklist_id'] = json['checklist_id'];
-    if (json['checklistId'] != null) extractedData['checklistId'] = json['checklistId'];
-    if (json['permit_id'] != null) extractedData['permit_id'] = json['permit_id'];
+    if (json['checklist_id'] != null)
+      extractedData['checklist_id'] = json['checklist_id'];
+    if (json['checklistId'] != null)
+      extractedData['checklistId'] = json['checklistId'];
+    if (json['permit_id'] != null)
+      extractedData['permit_id'] = json['permit_id'];
     if (json['permitId'] != null) extractedData['permitId'] = json['permitId'];
-    if (json['observation_id'] != null) extractedData['observation_id'] = json['observation_id'];
-    if (json['observationId'] != null) extractedData['observationId'] = json['observationId'];
+    if (json['observation_id'] != null)
+      extractedData['observation_id'] = json['observation_id'];
+    if (json['observationId'] != null)
+      extractedData['observationId'] = json['observationId'];
     if (json['ncr_id'] != null) extractedData['ncr_id'] = json['ncr_id'];
     if (json['ncrId'] != null) extractedData['ncrId'] = json['ncrId'];
 
-    extractedData['notification_id'] ??= json['id'] ?? json['notification_id'] ?? json['pk'];
+    extractedData['notification_id'] ??=
+        json['id'] ?? json['notification_id'] ?? json['pk'];
     extractedData['id'] ??= specificEntityId ?? json['id'] ?? json['pk'];
 
     return NotificationItemModel(

@@ -66,9 +66,8 @@ class StaffHomeController extends GetxController {
       final userId = await LocalPreference.getUserID();
 
       // Get project ID from access list
-      final projectId = accessList.isNotEmpty
-          ? accessList.first.projectId
-          : null;
+      final projectId =
+          accessList.isNotEmpty ? accessList.first.projectId : null;
 
       if (userId == null || projectId == null) {
         Fluttertoast.showToast(

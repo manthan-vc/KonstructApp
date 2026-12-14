@@ -46,7 +46,7 @@ class _EditImageScreenState extends State<EditImageScreen> {
     super.dispose();
   }
 
-  void loadSelectedProject() async{
+  void loadSelectedProject() async {
     final selectedProj = await LocalPreference.getSelectedProject();
     selectedProject = selectedProj?.projectId.toString() ?? "";
     setState(() {});
@@ -165,13 +165,16 @@ class _EditImageScreenState extends State<EditImageScreen> {
                         Get.back();
                         return;
                       }
-                      final directory = await getApplicationDocumentsDirectory();
-                      final filePath = '${directory.path}/edited_${DateTime.now().millisecondsSinceEpoch}.png';
+                      final directory =
+                          await getApplicationDocumentsDirectory();
+                      final filePath =
+                          '${directory.path}/edited_${DateTime.now().millisecondsSinceEpoch}.png';
                       final editedFile = File(filePath);
                       await editedFile.writeAsBytes(bytes);
                       Get.back(); // loading
                       Get.back(); // observation dialog
-                      Get.off(() => AddChecklistScreen(
+                      Get.off(
+                        () => AddChecklistScreen(
                           projectID: selectedProject,
                           flatID: "",
                           towerID: "",
@@ -238,17 +241,18 @@ class _EditImageScreenState extends State<EditImageScreen> {
         final directory = await getApplicationDocumentsDirectory();
         if (!mounted) return;
 
-        final String filePath = '${directory.path}/edited_image_${DateTime.now().millisecondsSinceEpoch}.png';
+        final String filePath =
+            '${directory.path}/edited_image_${DateTime.now().millisecondsSinceEpoch}.png';
         final File imgFile = File(filePath);
         await imgFile.writeAsBytes(byteArray);
         if (!mounted) return;
-        
+
         Get.back(result: imgFile);
       } else {
         Get.snackbar(
           'Error',
           'Failed to export image',
-          backgroundColor: Colors.red.withValues(alpha:0.7),
+          backgroundColor: Colors.red.withValues(alpha: 0.7),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );
@@ -259,7 +263,7 @@ class _EditImageScreenState extends State<EditImageScreen> {
         Get.snackbar(
           'Error',
           'Error saving image: $e',
-          backgroundColor: Colors.red.withValues(alpha:0.7),
+          backgroundColor: Colors.red.withValues(alpha: 0.7),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );

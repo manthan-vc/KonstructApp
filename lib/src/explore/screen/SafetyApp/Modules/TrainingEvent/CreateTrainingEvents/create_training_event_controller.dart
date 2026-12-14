@@ -103,7 +103,7 @@ class CreateTrainingEventController extends GetxController {
         'Validation Error',
         'Please select an event/training type',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withValues(alpha:0.8),
+        backgroundColor: Colors.red.withValues(alpha: 0.8),
         colorText: Colors.white,
       );
       return false;
@@ -127,19 +127,18 @@ class CreateTrainingEventController extends GetxController {
         'Success',
         'Training event created successfully!',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green.withValues(alpha:0.8),
+        backgroundColor: Colors.green.withValues(alpha: 0.8),
         colorText: Colors.white,
       );
 
       // Navigate back
       Get.back();
-
     } catch (e) {
       Get.snackbar(
         'Error',
         'Failed to create event. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withValues(alpha:0.8),
+        backgroundColor: Colors.red.withValues(alpha: 0.8),
         colorText: Colors.white,
       );
     } finally {

@@ -10,13 +10,13 @@ class ChecklistTFUModel {
 
   ChecklistTFUModel(
       {this.id,
-        this.name,
-        this.organizationId,
-        this.companyId,
-        this.entityId,
-        this.image,
-        this.createdBy,
-        this.buildings});
+      this.name,
+      this.organizationId,
+      this.companyId,
+      this.entityId,
+      this.image,
+      this.createdBy,
+      this.buildings});
 
   ChecklistTFUModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -147,9 +147,8 @@ class Flats {
   Flats.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     number = json['number'];
-    flattype = json['flattype'] != null
-        ? Flattype.fromJson(json['flattype'])
-        : null;
+    flattype =
+        json['flattype'] != null ? Flattype.fromJson(json['flattype']) : null;
   }
 
   Map<String, dynamic> toJson() {

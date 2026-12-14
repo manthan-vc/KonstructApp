@@ -60,7 +60,7 @@ class ObservationDetailsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 4,
                             offset: const Offset(0, 2),
@@ -71,7 +71,8 @@ class ObservationDetailsScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.search_rounded, color: ColorConstant.primary, size: 24),
+                              Icon(Icons.search_rounded,
+                                  color: ColorConstant.primary, size: 24),
                               SizedBox(width: 8),
                               TText(
                                 '#${observation.id}',
@@ -84,9 +85,11 @@ class ObservationDetailsScreen extends StatelessWidget {
                               ),
                               Spacer(),
                               Container(
-                                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: controller.getStatusColor(observation.status),
+                                  color: controller
+                                      .getStatusColor(observation.status),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: TText(
@@ -101,9 +104,11 @@ class ObservationDetailsScreen extends StatelessWidget {
                               ),
                               SizedBox(width: 8),
                               Container(
-                                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: controller.getPriorityColor(observation.priority),
+                                  color: controller
+                                      .getPriorityColor(observation.priority),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: TText(
@@ -131,7 +136,8 @@ class ObservationDetailsScreen extends StatelessWidget {
                           SizedBox(height: 8),
                           Row(
                             children: [
-                              Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
+                              Icon(Icons.location_on,
+                                  size: 16, color: Colors.grey[600]),
                               SizedBox(width: 4),
                               Expanded(
                                 child: TText(
@@ -155,10 +161,12 @@ class ObservationDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               Expanded(
-                                child: _buildInfoItem('Type', observation.typeString),
+                                child: _buildInfoItem(
+                                    'Type', observation.typeString),
                               ),
                               Expanded(
-                                child: _buildInfoItem('Assigned To', observation.assignedTo ?? 'NA'),
+                                child: _buildInfoItem('Assigned To',
+                                    observation.assignedTo ?? 'NA'),
                               ),
                             ],
                           ),
@@ -179,13 +187,18 @@ class ObservationDetailsScreen extends StatelessWidget {
                       'Details',
                       [
                         _buildDetailRow('Activity', observation.activity),
-                        _buildDetailRow('Group of Assets', observation.groupOfAssets),
+                        _buildDetailRow(
+                            'Group of Assets', observation.groupOfAssets),
                         _buildDetailRow('Category', observation.category),
-                        _buildDetailRow('Assets/Sub Category', observation.assetSubCategory),
-                        _buildDetailRow('Contractor', observation.contractor ?? 'NA'),
-                        _buildDetailRow('Site Engineer', observation.siteEngineer ?? 'NA'),
+                        _buildDetailRow('Assets/Sub Category',
+                            observation.assetSubCategory),
+                        _buildDetailRow(
+                            'Contractor', observation.contractor ?? 'NA'),
+                        _buildDetailRow(
+                            'Site Engineer', observation.siteEngineer ?? 'NA'),
                         _buildDetailRow('Tag', observation.tag),
-                        _buildDetailRow('Compliance Required', observation.complianceRequired ? 'Yes' : 'No'),
+                        _buildDetailRow('Compliance Required',
+                            observation.complianceRequired ? 'Yes' : 'No'),
                       ],
                     ),
                     SizedBox(height: 16),
@@ -217,7 +230,8 @@ class ObservationDetailsScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Colors.grey[50],
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,7 +260,7 @@ class ObservationDetailsScreen extends StatelessWidget {
                                   child: Container(
                                     padding: EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                        color: ColorConstant.primary,
+                                      color: ColorConstant.primary,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Icon(
@@ -306,10 +320,10 @@ class ObservationDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstant.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha:0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),

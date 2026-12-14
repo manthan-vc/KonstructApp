@@ -76,7 +76,9 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
         initialRoomName: widget.initialRoomName,
       );
     }
-    if (widget.flatID.isEmpty && widget.towerID.isEmpty && widget.levelID.isEmpty) {
+    if (widget.flatID.isEmpty &&
+        widget.towerID.isEmpty &&
+        widget.levelID.isEmpty) {
       controller.fetchTower();
     }
     if (widget.file != null) {
@@ -95,7 +97,8 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
     super.dispose();
   }
 
-  Widget _buildSectionHeader(String title, VoidCallback? onToggle, bool isExpanded) {
+  Widget _buildSectionHeader(
+      String title, VoidCallback? onToggle, bool isExpanded) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
@@ -168,12 +171,10 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
                       child: TText(
                         room.rooms ?? "",
                         style: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : ColorConstant.primary,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.w500,
+                          color:
+                              isSelected ? Colors.white : ColorConstant.primary,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w500,
                           fontSize: 12,
                         ),
                       ),
@@ -212,7 +213,7 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
             enableBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide:
-              BorderSide(color: ColorConstant.grey.withValues(alpha: 0.3)),
+                  BorderSide(color: ColorConstant.grey.withValues(alpha: 0.3)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -223,14 +224,11 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
           if (widget.flatID.isEmpty &&
               widget.towerID.isEmpty &&
               widget.levelID.isEmpty) ...[
-
             const SizedBox(height: 10),
-
             Padding(
               padding: const EdgeInsets.only(left: 15),
               child: TText("Tower"),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
               child: CustomDropdown<TowerModel, AddChecklistController>(
@@ -240,16 +238,15 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
                 getLabel: (item) => item.name ?? "",
                 onChanged: (value) {
                   controller.selectedTower.value = value;
-                  controller.fetchFloor(controller.selectedTower.value?.id.toString() ?? "");
+                  controller.fetchFloor(
+                      controller.selectedTower.value?.id.toString() ?? "");
                 },
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.only(left: 15),
               child: TText("Floor"),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
               child: CustomDropdown<FlatLevelModel, AddChecklistController>(
@@ -263,7 +260,6 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
                 },
               ),
             ),
-
             Obx(() {
               final flats = (controller.selectedFloor.value?.flats ?? []).obs;
 
@@ -278,11 +274,9 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
                     padding: const EdgeInsets.only(left: 15),
                     child: TText("Flat"),
                   ),
-
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 15,
-                        vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                     child: CustomDropdown<Flats, AddChecklistController>(
                       key: ValueKey(controller.selectedFloor.value?.id),
                       hintText: "Select Flat",
@@ -306,7 +300,7 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
             child:
-            CustomDropdown<ChecklistPurposeModel, AddChecklistController>(
+                CustomDropdown<ChecklistPurposeModel, AddChecklistController>(
               hintText: 'Select Purpose',
               items: controller.purpose,
               selectedItem: controller.selectedPurpose,
@@ -370,7 +364,8 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-            child: CustomDropdown<ChecklistCategoryModel, AddChecklistController>(
+            child:
+                CustomDropdown<ChecklistCategoryModel, AddChecklistController>(
               hintText: 'Select Category',
               items: controller.category,
               selectedItem: controller.selectedCategory,
@@ -519,7 +514,8 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
           }),
 
           /// ROOMS — only visible when type == 'unit'
-          if (isUnitType || controller.selectedFlat.value != null) _buildRoomsSection(),
+          if (isUnitType || controller.selectedFlat.value != null)
+            _buildRoomsSection(),
 
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -545,133 +541,134 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
 
           // Dynamic Questions
           Obx(() => Column(
-            children: controller.questions.asMap().entries.map((entry) {
-              int qIndex = entry.key;
-              ChecklistItem question = entry.value;
+                children: controller.questions.asMap().entries.map((entry) {
+                  int qIndex = entry.key;
+                  ChecklistItem question = entry.value;
 
-              return Container(
-                margin: const EdgeInsets.all(8),
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey[300]!),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Question Title
-                    CustomTextField(
-                      controller: question.controller, // ✅ fixed
-                      label: "Enter Question ${qIndex + 1}",
-                      hintText: "Enter your question",
+                  return Container(
+                    margin: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[300]!),
                     ),
-
-                    Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            controller.captureQuestionImage(question);
-                          },
-                          icon: const Icon(Icons.camera_alt),
-                          label: const Text("Add Photo"),
+                        // Question Title
+                        CustomTextField(
+                          controller: question.controller, // ✅ fixed
+                          label: "Enter Question ${qIndex + 1}",
+                          hintText: "Enter your question",
                         ),
-                        TextButton(
-                          child: const TText("Delete Question",style: TextStyle(
-                              color: Colors.red
-                          ), ),
-                          onPressed: () => controller.removeQuestion(qIndex),
+
+                        Row(
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                controller.captureQuestionImage(question);
+                              },
+                              icon: const Icon(Icons.camera_alt),
+                              label: const Text("Add Photo"),
+                            ),
+                            TextButton(
+                              child: const TText(
+                                "Delete Question",
+                                style: TextStyle(color: Colors.red),
+                              ),
+                              onPressed: () =>
+                                  controller.removeQuestion(qIndex),
+                            ),
+                          ],
                         ),
+
+                        Obx(() {
+                          return Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: question.attachments
+                                .asMap()
+                                .entries
+                                .map((entry) {
+                              final index = entry.key;
+                              final image = entry.value;
+
+                              return Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.file(
+                                      image,
+                                      width: 100,
+                                      height: 100,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  Positioned(
+                                    right: 0,
+                                    top: 0,
+                                    child: InkWell(
+                                      onTap: () {
+                                        question.attachments.removeAt(index);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.close,
+                                          size: 15,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: InkWell(
+                                      onTap: () async {
+                                        final editedBytes = await Get.to(
+                                          () => PhotoAnnotationScreen(
+                                            imagePath: image.path,
+                                          ),
+                                        );
+
+                                        if (editedBytes != null) {
+                                          await image.writeAsBytes(
+                                            editedBytes,
+                                          );
+                                          question.attachments.refresh();
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        color: Colors.black54,
+                                        child: const Icon(
+                                          Icons.edit,
+                                          color: Colors.white,
+                                          size: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                          );
+                        })
                       ],
                     ),
-
-                    Obx(() {
-                      return Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: question.attachments
-                            .asMap()
-                            .entries
-                            .map((entry) {
-
-                          final index = entry.key;
-                          final image = entry.value;
-
-                          return Stack(
-                            children: [
-
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Image.file(
-                                  image,
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-
-                              Positioned(
-                                right: 0,
-                                top: 0,
-                                child: InkWell(
-                                  onTap: () {
-                                    question.attachments.removeAt(index);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(4),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.close,
-                                      size: 15,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: InkWell(
-                                  onTap: () async {
-                                    final editedBytes = await Get.to(() => PhotoAnnotationScreen(imagePath: image.path,),);
-
-                                    if (editedBytes != null) {
-                                      await image.writeAsBytes(
-                                        editedBytes,
-                                      );
-                                      question.attachments.refresh();
-                                    }
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(4),
-                                    color: Colors.black54,
-                                    child: const Icon(
-                                      Icons.edit,
-                                      color: Colors.white,
-                                      size: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        }).toList(),
-                      );
-                    })
-
-                  ],
-                ),
-              );
-            }).toList(),
-          )),
+                  );
+                }).toList(),
+              )),
 
           CustomMaterialButton(
             title: "Submit",
-            onPressed: (){
+            onPressed: () {
               controller.submitUserChecklist(
                 widget.projectID,
                 widget.flatID.isNotEmpty
@@ -684,13 +681,12 @@ class _AddChecklistScreenState extends State<AddChecklistScreen> {
                     ? widget.levelID
                     : (controller.selectedFloor.value?.id?.toString() ?? ""),
               );
-          },)
-
+            },
+          )
         ],
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {

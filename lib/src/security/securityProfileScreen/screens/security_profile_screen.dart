@@ -15,7 +15,6 @@ import '../../../../widget/camera/custom_camera.dart';
 import '../../../../widget/custom_text_t.dart';
 import '../controllers/security_profile_controller.dart';
 
-
 class SecurityProfileScreen extends StatefulWidget {
   const SecurityProfileScreen({super.key});
 
@@ -35,7 +34,7 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
   Future<void> _handleProfilePhotoClick() async {
     try {
       final result = await Get.to<XFile>(
-            () => const CameraScreen(isFrontCamera: true),
+        () => const CameraScreen(isFrontCamera: true),
         transition: Transition.cupertino,
       );
 
@@ -88,6 +87,7 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
       ),
     );
   }
+
   Widget _buildInfoSection() {
     return Card(
       elevation: 4,
@@ -127,7 +127,7 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child:
-              Icon(Icons.calendar_today, color: Colors.blue[600], size: 20),
+                  Icon(Icons.calendar_today, color: Colors.blue[600], size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -162,8 +162,8 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
 
   Widget _buildMyAttendanceOption() {
     return InkWell(
-      onTap: () => Get.to(() => MyAttendanceScreen(),
-          transition: Transition.cupertino),
+      onTap: () =>
+          Get.to(() => MyAttendanceScreen(), transition: Transition.cupertino),
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -221,15 +221,15 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha:0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: Colors.white.withValues(alpha:0.3),
+              color: Colors.white.withValues(alpha: 0.3),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha:0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -247,30 +247,35 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha:0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           width: 3,
                         ),
                       ),
                       child: Obx(() {
                         // Check if user has uploaded a new photo
-                        if (securityProfileController.selectedProfilePhoto.value != null) {
+                        if (securityProfileController
+                                .selectedProfilePhoto.value !=
+                            null) {
                           return CircleAvatar(
                             radius: 45,
                             backgroundImage: FileImage(
-                              securityProfileController.selectedProfilePhoto.value!,
+                              securityProfileController
+                                  .selectedProfilePhoto.value!,
                             ),
                           );
                         }
 
                         // Check if profile image exists from API
-                        if (securityProfileController.profileImage.value.isNotEmpty) {
+                        if (securityProfileController
+                            .profileImage.value.isNotEmpty) {
                           return CircleAvatar(
                             radius: 45,
                             backgroundImage: NetworkImage(
                               '${ApplicationUrl.baseUrl}${securityProfileController.profileImage.value}',
                             ),
                             onBackgroundImageError: (exception, stackTrace) {
-                              debugPrint('Error loading profile image: $exception');
+                              debugPrint(
+                                  'Error loading profile image: $exception');
                             },
                           );
                         }
@@ -278,7 +283,7 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                         // Default fallback icon
                         return CircleAvatar(
                           radius: 45,
-                          backgroundColor: Colors.white.withValues(alpha:0.3),
+                          backgroundColor: Colors.white.withValues(alpha: 0.3),
                           child: const Icon(
                             Icons.person,
                             size: 45,
@@ -292,7 +297,8 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                         return Positioned.fill(
                           child: CircleAvatar(
                             radius: 45,
-                            backgroundColor: Colors.black.withValues(alpha:0.5),
+                            backgroundColor:
+                                Colors.black.withValues(alpha: 0.5),
                             child: const CircularProgressIndicator(
                               color: Colors.white,
                               strokeWidth: 2,
@@ -332,68 +338,68 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Obx(() => TText(
-                      securityProfileController.userName.value.isNotEmpty
-                          ? securityProfileController.userName.value
-                          : 'Loading...',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black26,
-                            offset: Offset(1, 1),
-                            blurRadius: 3,
+                          securityProfileController.userName.value.isNotEmpty
+                              ? securityProfileController.userName.value
+                              : 'Loading...',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black26,
+                                offset: Offset(1, 1),
+                                blurRadius: 3,
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    )),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )),
                     const SizedBox(height: 6),
                     Obx(() => Row(
-                      children: [
-                        Icon(
-                          Icons.email_outlined,
-                          size: 16,
-                          color: Colors.white.withValues(alpha:0.9),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: TText(
-                            securityProfileController.email.value.isNotEmpty
-                                ? securityProfileController.email.value
-                                : 'Loading...',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha:0.95),
-                              fontSize: 14,
+                          children: [
+                            Icon(
+                              Icons.email_outlined,
+                              size: 16,
+                              color: Colors.white.withValues(alpha: 0.9),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    )),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: TText(
+                                securityProfileController.email.value.isNotEmpty
+                                    ? securityProfileController.email.value
+                                    : 'Loading...',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.95),
+                                  fontSize: 14,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        )),
                     const SizedBox(height: 4),
                     Obx(() => Row(
-                      children: [
-                        Icon(
-                          Icons.phone_outlined,
-                          size: 16,
-                          color: Colors.white.withValues(alpha:0.9),
-                        ),
-                        const SizedBox(width: 6),
-                        TText(
-                          securityProfileController.mobile.value.isNotEmpty
-                              ? securityProfileController.mobile.value
-                              : 'Loading...',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha:0.9),
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    )),
+                          children: [
+                            Icon(
+                              Icons.phone_outlined,
+                              size: 16,
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                            const SizedBox(width: 6),
+                            TText(
+                              securityProfileController.mobile.value.isNotEmpty
+                                  ? securityProfileController.mobile.value
+                                  : 'Loading...',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        )),
                   ],
                 ),
               ),
@@ -437,8 +443,8 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: securityProfileController.accessProject.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, index) =>
-                    _buildProjectItem(securityProfileController.accessProject[index]),
+                itemBuilder: (_, index) => _buildProjectItem(
+                    securityProfileController.accessProject[index]),
               );
             }),
           ],
@@ -511,11 +517,11 @@ class _SecurityProfileScreenState extends State<SecurityProfileScreen> {
                 const SizedBox(height: 8),
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: roleColor.withValues(alpha:0.1),
+                    color: roleColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: roleColor.withValues(alpha:0.3)),
+                    border: Border.all(color: roleColor.withValues(alpha: 0.3)),
                   ),
                   child: TText(
                     role,

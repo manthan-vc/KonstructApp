@@ -6,12 +6,18 @@ class ChecklistStatusModel {
   List<Stages>? stages;
   String? pdfUrl;
 
-  ChecklistStatusModel({this.flat, this.summary, this.reportDate, this.completion, this.stages, this.pdfUrl});
+  ChecklistStatusModel(
+      {this.flat,
+      this.summary,
+      this.reportDate,
+      this.completion,
+      this.stages,
+      this.pdfUrl});
 
   ChecklistStatusModel.fromJson(Map<String, dynamic> json) {
     flat = json['flat'] != null ? Flat.fromJson(json['flat']) : null;
     summary =
-    json['summary'] != null ? Summary.fromJson(json['summary']) : null;
+        json['summary'] != null ? Summary.fromJson(json['summary']) : null;
     reportDate = json['report_date'];
     completion = json['completion'] != null
         ? Completion.fromJson(json['completion'])
@@ -58,14 +64,14 @@ class Flat {
 
   Flat(
       {this.id,
-        this.project,
-        this.building,
-        this.level,
-        this.flattype,
-        this.number,
-        this.buildingName,
-        this.levelName,
-        this.flattypeName});
+      this.project,
+      this.building,
+      this.level,
+      this.flattype,
+      this.number,
+      this.buildingName,
+      this.levelName,
+      this.flattypeName});
 
   Flat.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -243,19 +249,19 @@ class Submissions {
 
   Submissions(
       {this.status,
-        this.makerName,
-        this.supervisorName,
-        this.checkerName,
-        this.makerRemarks,
-        this.supervisorRemarks,
-        this.checkerRemarks,
-        this.remarks,
-        this.makerAt,
-        this.supervisedAt,
-        this.checkedAt,
-        this.makerMedia,
-        this.reviewerPhoto,
-        this.inspectorPhoto});
+      this.makerName,
+      this.supervisorName,
+      this.checkerName,
+      this.makerRemarks,
+      this.supervisorRemarks,
+      this.checkerRemarks,
+      this.remarks,
+      this.makerAt,
+      this.supervisedAt,
+      this.checkedAt,
+      this.makerMedia,
+      this.reviewerPhoto,
+      this.inspectorPhoto});
 
   Submissions.fromJson(Map<String, dynamic> json) {
     status = json['status'];
