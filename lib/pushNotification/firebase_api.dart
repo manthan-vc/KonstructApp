@@ -55,7 +55,7 @@ Future<void> handleBackgroundMessage(RemoteMessage message) async {
           AndroidInitializationSettings('@mipmap/ic_launcher');
       const InitializationSettings initSettings =
           InitializationSettings(android: androidSettings);
-      await localNotification.initialize(initSettings);
+      await localNotification.initialize(settings: initSettings);
 
       const AndroidNotificationChannel channel = AndroidNotificationChannel(
         'high_importance_channel',
@@ -72,10 +72,10 @@ Future<void> handleBackgroundMessage(RemoteMessage message) async {
           ?.createNotificationChannel(channel);
 
       await localNotification.show(
-        message.hashCode,
-        title ?? 'Konstruct',
-        body ?? '',
-        NotificationDetails(
+        id: message.hashCode,
+        title: title ?? 'Konstruct',
+        body: body ?? '',
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             channel.id,
             channel.name,
@@ -197,7 +197,7 @@ class FirebaseApi {
     );
 
     await localNotification.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (payload) async {
         if (payload.payload != null) {
           try {
@@ -254,10 +254,10 @@ class FirebaseApi {
       if (body != null) combined['body'] ??= body;
 
       localNotification.show(
-        notification?.hashCode ?? message.hashCode,
-        title ?? 'Konstruct',
-        body ?? '',
-        NotificationDetails(
+        id: notification?.hashCode ?? message.hashCode,
+        title: title ?? 'Konstruct',
+        body: body ?? '',
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _androidChannel.id,
             _androidChannel.name,
@@ -341,7 +341,7 @@ class FirebaseApi {
     );
 
     await localNotification.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         final filePath = response.payload;
         if (filePath != null) {
@@ -353,10 +353,10 @@ class FirebaseApi {
 
   Future<void> showTestNotification() async {
     await localNotification.show(
-      DateTime.now().millisecond,
-      'Konstruct Test Notification',
-      'Notifications are configured and working properly on your device!',
-      NotificationDetails(
+      id: DateTime.now().millisecond,
+      title: 'Konstruct Test Notification',
+      body: 'Notifications are configured and working properly on your device!',
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _androidChannel.id,
           _androidChannel.name,
@@ -378,10 +378,10 @@ class FirebaseApi {
 
   Future<void> showTestPermitNotification({dynamic permitId = 1047}) async {
     await localNotification.show(
-      DateTime.now().millisecond,
-      'Test Permit #$permitId Notification',
-      'Tap this notification to test deep linking to Permit #$permitId',
-      NotificationDetails(
+      id: DateTime.now().millisecond,
+      title: 'Test Permit #$permitId Notification',
+      body: 'Tap this notification to test deep linking to Permit #$permitId',
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _androidChannel.id,
           _androidChannel.name,
@@ -407,10 +407,10 @@ class FirebaseApi {
 
   Future<void> showTestQcFormNotification({dynamic formId = '1'}) async {
     await localNotification.show(
-      DateTime.now().millisecond,
-      'Test QC Form #$formId Notification',
-      'Tap this notification to test deep linking to QC Form #$formId questions',
-      NotificationDetails(
+      id: DateTime.now().millisecond,
+      title: 'Test QC Form #$formId Notification',
+      body: 'Tap this notification to test deep linking to QC Form #$formId questions',
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _androidChannel.id,
           _androidChannel.name,
