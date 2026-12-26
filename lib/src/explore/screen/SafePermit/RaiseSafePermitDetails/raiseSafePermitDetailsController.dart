@@ -13,6 +13,7 @@ import 'package:konstruct/apiServices/api_services.dart';
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
+import 'package:konstruct/src/explore/screen/safety/create/safety_question_model.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import '../safePermitController.dart';
@@ -23,11 +24,16 @@ class RaiseSafePermitDetailsController extends GetxController {
 
   var permitDetail = Rxn<Map<String, dynamic>>();
   var tbtAttendanceData = Rxn<Map<String, dynamic>>();
+  final templateQuestionsMap = <String, String>{}.obs;
+  final templateQuestionsOrdered = <String>[].obs;
+  final templateQuestionMetaMap = <String, Map<String, dynamic>>{}.obs;
+  final templateQuestionMetaOrdered = <Map<String, dynamic>>[].obs;
 
   dynamic currentPermitId;
 
-  // Resubmission responses state for rejected questions
-  final resubmissionComments = <dynamic, String>{}.obs;
+  // Resubmission responses state for rejected questions (keyed by String qId)
+  final resubmissionComments = <String, String>{}.obs;
+  final resubmissionAnswers = <String, String>{}.obs;
 
   // ─── Current Logged-in User Profile State ────────────────────
   var loggedInFullName = ''.obs;
@@ -114,17 +120,40 @@ class RaiseSafePermitDetailsController extends GetxController {
       final uid = await LocalPreference.getUserID();
       if (uid > 0) loggedInUserId.value = uid;
     }
+
+    try {
+      final proj = await LocalPreference.getSelectedProject();
+      if (proj?.projectName != null && proj!.projectName!.trim().isNotEmpty) {
+        loadedProjectName.value = proj.projectName!.trim();
+      }
+    } catch (_) {}
   }
+
+  var loadedProjectName = ''.obs;
+  var isSavingTbt = false.obs;
+  var lastTbtError = ''.obs;
 
   // ─── Reaction / Review State ─────────────────────────────────
   final questionRemarks = <dynamic, String>{}.obs;
   final questionPhotos = <dynamic, List<File>>{}.obs;
   var isSubmittingAction = false.obs;
   var lastActionError = ''.obs;
+  var showRejectRemarkHighlight = false.obs;
 
   Future<void> fetchPermitDetails(dynamic permitId) async {
     if (permitId == null) return;
+    final bool isDifferentPermit =
+        currentPermitId?.toString() != permitId.toString();
     currentPermitId = permitId;
+
+    if (isDifferentPermit) {
+      questionRemarks.clear();
+      questionPhotos.clear();
+      resubmissionComments.clear();
+      resubmissionAnswers.clear();
+      showRejectRemarkHighlight.value = false;
+      permitDetail.value = null;
+    }
 
     try {
       if (permitDetail.value == null) {
@@ -169,12 +198,292 @@ class RaiseSafePermitDetailsController extends GetxController {
           tbtAttendanceData.value = Map<String, dynamic>.from(parsed);
         }
       }
+
+      templateQuestionsMap.clear();
+      templateQuestionsOrdered.clear();
+      templateQuestionMetaMap.clear();
+      templateQuestionMetaOrdered.clear();
+      if (permitDetail.value != null) {
+        _indexTemplateQuestionsFromMap(permitDetail.value!);
+        final bool needsTemplateLookup = checklistResponses.any((item) {
+          if (item is! Map) return false;
+          final map = Map<String, dynamic>.from(item);
+          return _extractInlineQuestionText(map).isEmpty &&
+              _lookupTemplateQuestionText(map).isEmpty;
+        });
+        if (needsTemplateLookup) {
+          await _fetchAndIndexTemplateQuestions();
+        }
+      }
     } catch (e, stackTrace) {
       debugPrint("Error fetching permit details: $e");
       debugPrint("StackTrace: $stackTrace");
       errorMessage.value = "Failed to load permit details: $e";
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  String _extractInlineQuestionText(Map<String, dynamic> itemMap) {
+    for (final key in [
+      'question_text',
+      'question_title',
+      'question',
+      'title',
+      'text',
+      'label',
+      'name',
+    ]) {
+      final raw = itemMap[key];
+      if (raw is String) {
+        final trimmed = raw.trim();
+        if (trimmed.isNotEmpty && trimmed.toLowerCase() != 'null') {
+          return trimmed;
+        }
+      }
+    }
+    final detail = itemMap['question_detail'];
+    if (detail is Map) {
+      for (final key in ['question', 'text', 'title', 'name', 'question_text']) {
+        final raw = detail[key]?.toString().trim() ?? '';
+        if (raw.isNotEmpty && raw.toLowerCase() != 'null') {
+          return raw;
+        }
+      }
+    }
+    return '';
+  }
+
+  String _lookupTemplateQuestionText(Map<String, dynamic> itemMap) {
+    for (final key in ['question_id', 'template_question_id', 'q_id', 'id', 'key']) {
+      final rawId = itemMap[key]?.toString().trim() ?? '';
+      if (rawId.isNotEmpty &&
+          rawId.toLowerCase() != 'null' &&
+          templateQuestionsMap.containsKey(rawId)) {
+        return templateQuestionsMap[rawId]!;
+      }
+    }
+    return '';
+  }
+
+  String getQuestionText(Map<String, dynamic> itemMap, int index) {
+    final inlineText = _extractInlineQuestionText(itemMap);
+    if (inlineText.isNotEmpty) return inlineText;
+
+    final mappedText = _lookupTemplateQuestionText(itemMap);
+    if (mappedText.isNotEmpty) return mappedText;
+
+    if (templateQuestionsOrdered.length == checklistResponses.length &&
+        index >= 0 &&
+        index < templateQuestionsOrdered.length) {
+      final orderedText = templateQuestionsOrdered[index].trim();
+      if (orderedText.isNotEmpty) return orderedText;
+    }
+
+    return 'Question #${index + 1}';
+  }
+
+  List<String> _parseOptionsList(dynamic rawOptions) {
+    if (rawOptions is! List) return [];
+    return rawOptions
+        .map<String>((e) {
+          if (e is Map) {
+            return (e['value'] ??
+                    e['name'] ??
+                    e['label'] ??
+                    e['title'] ??
+                    e['text'] ??
+                    '')
+                .toString()
+                .trim();
+          }
+          return e.toString().trim();
+        })
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
+  Map<String, dynamic>? _lookupTemplateQuestionMeta(
+      Map<String, dynamic> itemMap, int index) {
+    for (final key
+        in ['question_id', 'template_question_id', 'q_id', 'id', 'key']) {
+      final rawId = itemMap[key]?.toString().trim() ?? '';
+      if (rawId.isNotEmpty &&
+          rawId.toLowerCase() != 'null' &&
+          templateQuestionMetaMap.containsKey(rawId)) {
+        return templateQuestionMetaMap[rawId];
+      }
+    }
+    if (templateQuestionMetaOrdered.length == checklistResponses.length &&
+        index >= 0 &&
+        index < templateQuestionMetaOrdered.length) {
+      return templateQuestionMetaOrdered[index];
+    }
+    return null;
+  }
+
+  String getQuestionInputType(Map<String, dynamic> itemMap, int index) {
+    final detail = itemMap['question_detail'];
+    final direct = (itemMap['input_type'] ??
+            itemMap['type'] ??
+            (detail is Map
+                ? (detail['input_type'] ?? detail['type'])
+                : null) ??
+            '')
+        .toString()
+        .trim()
+        .toLowerCase();
+    if (direct.isNotEmpty && direct != 'null') return direct;
+
+    final meta = _lookupTemplateQuestionMeta(itemMap, index);
+    final metaType =
+        (meta?['input_type'] ?? '').toString().trim().toLowerCase();
+    if (metaType.isNotEmpty && metaType != 'null') return metaType;
+    return 'single_choice';
+  }
+
+  List<String> getQuestionOptions(Map<String, dynamic> itemMap, int index) {
+    final detail = itemMap['question_detail'];
+    final direct = _parseOptionsList(
+        itemMap['options'] ?? (detail is Map ? detail['options'] : null));
+    if (direct.isNotEmpty) return direct;
+
+    final meta = _lookupTemplateQuestionMeta(itemMap, index);
+    final metaOpts = meta?['options'];
+    if (metaOpts is List<String> && metaOpts.isNotEmpty) {
+      return metaOpts;
+    }
+    return const ['YES', 'NO', 'N/A'];
+  }
+
+  void _indexTemplateQuestionsFromMap(Map<String, dynamic> src) {
+    void addEntry(
+      dynamic idVal,
+      dynamic keyVal,
+      String text, {
+      String? inputType,
+      List<String>? options,
+    }) {
+      final cleanText = text.trim();
+      if (cleanText.isEmpty || cleanText.toLowerCase() == 'null') return;
+      final cleanType = (inputType ?? '').trim().toLowerCase();
+      final cleanOptions = (options ?? const <String>[])
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      final meta = <String, dynamic>{
+        if (cleanType.isNotEmpty && cleanType != 'null')
+          'input_type': cleanType,
+        if (cleanOptions.isNotEmpty) 'options': cleanOptions,
+      };
+      final idStr = idVal?.toString().trim() ?? '';
+      if (idStr.isNotEmpty && idStr.toLowerCase() != 'null') {
+        templateQuestionsMap.putIfAbsent(idStr, () => cleanText);
+        if (meta.isNotEmpty) {
+          templateQuestionMetaMap.putIfAbsent(idStr, () => meta);
+        }
+      }
+      final keyStr = keyVal?.toString().trim() ?? '';
+      if (keyStr.isNotEmpty && keyStr.toLowerCase() != 'null') {
+        templateQuestionsMap.putIfAbsent(keyStr, () => cleanText);
+        if (meta.isNotEmpty) {
+          templateQuestionMetaMap.putIfAbsent(keyStr, () => meta);
+        }
+      }
+      if (!templateQuestionsOrdered.contains(cleanText)) {
+        templateQuestionsOrdered.add(cleanText);
+        templateQuestionMetaOrdered.add(meta);
+      }
+    }
+
+    try {
+      final model = SafetyQuestionModel.fromJson(src);
+      for (final q in model.questions ?? <Questions>[]) {
+        addEntry(
+          q.id,
+          q.key,
+          q.text ?? q.question ?? '',
+          inputType: (q.rawJson?['input_type'] ?? q.inputType ?? q.type)
+              ?.toString(),
+          options: q.options,
+        );
+      }
+    } catch (_) {}
+
+    void scanList(dynamic list) {
+      if (list is! List) return;
+      for (final item in list) {
+        if (item is Map) {
+          final m = Map<String, dynamic>.from(item);
+          final bool hasChildQuestions =
+              m['questions'] is List || m['checklist_questions'] is List;
+          if (!hasChildQuestions) {
+            final text = _extractInlineQuestionText(m);
+            if (text.isNotEmpty) {
+              addEntry(
+                m['question_id'] ?? m['template_question_id'] ?? m['id'],
+                m['key'],
+                text,
+                inputType: (m['input_type'] ?? m['type'])?.toString(),
+                options: _parseOptionsList(m['options']),
+              );
+            }
+          }
+          if (m['questions'] is List) {
+            scanList(m['questions']);
+          }
+          if (m['checklist_questions'] is List) {
+            scanList(m['checklist_questions']);
+          }
+        }
+      }
+    }
+
+    for (final listKey in [
+      'checklist_questions',
+      'questions',
+      'template_questions',
+      'checklist_sections',
+      'sections',
+    ]) {
+      scanList(src[listKey]);
+    }
+    for (final nestedKey in [
+      'template_snapshot',
+      'template_detail',
+      'template',
+      'checklist_template',
+      'data',
+      'result',
+    ]) {
+      final nested = src[nestedKey];
+      if (nested is Map) {
+        _indexTemplateQuestionsFromMap(Map<String, dynamic>.from(nested));
+      }
+    }
+  }
+
+  Future<void> _fetchAndIndexTemplateQuestions() async {
+    try {
+      final rawTemplate = permitDetail.value?['template_id'] ??
+          (permitDetail.value?['template'] is Map
+              ? (permitDetail.value?['template'] as Map)['id']
+              : permitDetail.value?['template']) ??
+          formData['template_id'] ??
+          formData['template'];
+      final int? templateId = int.tryParse(rawTemplate?.toString() ?? '');
+      if (templateId == null || templateId <= 0) return;
+
+      final url = "${ApplicationUrl.baseUrlCheckList}templates/$templateId/";
+      final resp = await getHttp(url);
+      if (resp.statusCode == 200) {
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          _indexTemplateQuestionsFromMap(Map<String, dynamic>.from(decoded));
+        }
+      }
+    } catch (e) {
+      debugPrint("Error loading template questions for details: $e");
     }
   }
 
@@ -387,13 +696,14 @@ class RaiseSafePermitDetailsController extends GetxController {
   bool get canResubmit =>
       canSubmit ||
       (canEdit &&
-          (currentStatus.toLowerCase() == 'rejected' ||
-              currentStatus.toLowerCase() == 'cancelled'));
+          (isRejected ||
+              currentStatus.toLowerCase().trim() == 'cancelled'));
   @override
   bool get isClosed => currentStatus.toLowerCase() == 'closed';
   bool get isPermitClosed => isClosed;
   bool get isIssued => currentStatus.toLowerCase() == 'issued';
-  bool get isRejected => currentStatus.toLowerCase() == 'rejected';
+  bool get isRejected =>
+      currentStatus.toLowerCase().trim().contains('reject');
   bool get isCancelled => currentStatus.toLowerCase() == 'cancelled';
 
   bool get canReact {
@@ -415,43 +725,179 @@ class RaiseSafePermitDetailsController extends GetxController {
     return true;
   }
 
-  /// Map of question comments from Checker's rejection
-  Map<dynamic, String> get rejectedQuestionComments {
-    final Map<dynamic, String> result = {};
+  bool _isCheckerCommentEntry(Map entry) {
+    final roleHint = (entry['role'] ??
+            entry['user_role'] ??
+            entry['actor_role'] ??
+            entry['actor_group_code'] ??
+            entry['actor_group_name'] ??
+            entry['source'] ??
+            '')
+        .toString()
+        .toLowerCase()
+        .trim();
+    if (roleHint == 'maker' ||
+        roleHint == 'resubmit' ||
+        roleHint == 'applicant') {
+      return false;
+    }
+    return true;
+  }
 
-    // 1. Top-level question_comments
-    final qc = permitDetail.value?['question_comments'];
-    if (qc is List) {
-      for (final item in qc) {
+  String _extractCommentText(Map entry) {
+    return (entry['comment'] ??
+            entry['comment_text'] ??
+            entry['checker_comment'] ??
+            entry['rejection_comment'] ??
+            entry['remarks'] ??
+            entry['remark'] ??
+            entry['text'] ??
+            entry['message'] ??
+            '')
+        .toString()
+        .trim();
+  }
+
+  void _collectCommentsFromSource(
+    dynamic rawComments,
+    Map<String, String> target, {
+    bool requireCheckerHint = true,
+  }) {
+    if (rawComments is List) {
+      for (final item in rawComments) {
         if (item is Map) {
-          final qId = item['question_id'] ?? item['question'];
-          final comment =
-              (item['comment'] ?? item['remarks'] ?? '').toString();
-          if (qId != null && comment.trim().isNotEmpty) {
-            result[qId] = comment.trim();
+          if (requireCheckerHint && !_isCheckerCommentEntry(item)) continue;
+          final qId = item['question_id'] ??
+              item['question'] ??
+              item['checklist_question_id'] ??
+              item['q_id'];
+          final comment = _extractCommentText(item);
+          if (qId != null && comment.isNotEmpty) {
+            final key = qId.toString().trim();
+            if (key.isNotEmpty) {
+              target.putIfAbsent(key, () => comment);
+            }
+          }
+        }
+      }
+    } else if (rawComments is Map) {
+      rawComments.forEach((rawKey, rawVal) {
+        final key = rawKey.toString().trim();
+        if (key.isEmpty || rawVal == null) return;
+        if (rawVal is String) {
+          if (rawVal.trim().isNotEmpty) {
+            target.putIfAbsent(key, () => rawVal.trim());
+          }
+        } else if (rawVal is Map) {
+          if (!requireCheckerHint || _isCheckerCommentEntry(rawVal)) {
+            final comment = _extractCommentText(rawVal);
+            if (comment.isNotEmpty) {
+              target.putIfAbsent(key, () => comment);
+            }
+          }
+        } else if (rawVal is List) {
+          for (final entry in rawVal.reversed) {
+            if (entry is Map) {
+              if (requireCheckerHint && !_isCheckerCommentEntry(entry)) {
+                continue;
+              }
+              final comment = _extractCommentText(entry);
+              if (comment.isNotEmpty) {
+                target.putIfAbsent(key, () => comment);
+                break;
+              }
+            } else if (entry is String && entry.trim().isNotEmpty) {
+              target.putIfAbsent(key, () => entry.trim());
+              break;
+            }
+          }
+        }
+      });
+    }
+  }
+
+  /// Map of Checker comments per question ID (normalized String keys)
+  Map<String, String> get checkerQuestionComments {
+    final Map<String, String> result = {};
+
+    // 1. Workflow logs from latest rejection action first
+    final logs = permitDetail.value?['workflow_logs'];
+    if (logs is List) {
+      for (final log in logs.reversed) {
+        if (log is Map) {
+          final action = (log['action'] ??
+                  log['action_type'] ??
+                  log['action_display'] ??
+                  log['status_to'] ??
+                  '')
+              .toString()
+              .toLowerCase();
+          if (action.contains('reject')) {
+            _collectCommentsFromSource(
+              log['question_comments'] ??
+                  log['comments'] ??
+                  log['question_remarks'] ??
+                  (log['meta'] is Map
+                      ? (log['meta'] as Map)['question_comments']
+                      : null),
+              result,
+              requireCheckerHint: true,
+            );
+            break;
           }
         }
       }
     }
 
-    // 2. From workflow_logs (check logs where action was reject)
-    final logs = permitDetail.value?['workflow_logs'];
-    if (logs is List) {
-      for (final log in logs.reversed) {
-        if (log is Map) {
-          final action = (log['action'] ?? '').toString().toLowerCase();
-          if (action.contains('reject')) {
-            final logQc = log['question_comments'];
-            if (logQc is List) {
-              for (final item in logQc) {
-                if (item is Map) {
-                  final qId = item['question_id'] ?? item['question'];
-                  final comment =
-                      (item['comment'] ?? item['remarks'] ?? '').toString();
-                  if (qId != null && comment.trim().isNotEmpty) {
-                    result.putIfAbsent(qId, () => comment.trim());
-                  }
-                }
+    // 2. Top-level question_comments / checker_question_comments / form_data
+    for (final rawSource in [
+      permitDetail.value?['checker_question_comments'],
+      permitDetail.value?['rejection_question_comments'],
+      permitDetail.value?['question_comments'],
+      formData['question_comments'],
+    ]) {
+      _collectCommentsFromSource(
+        rawSource,
+        result,
+        requireCheckerHint: true,
+      );
+    }
+
+    // 3. Per-item checker comment fields in checklistResponses
+    for (final item in checklistResponses) {
+      if (item is Map) {
+        final qId = item['question_id'] ??
+            item['id'] ??
+            item['template_question_id'] ??
+            item['q_id'];
+        if (qId == null) continue;
+        final key = qId.toString().trim();
+        if (key.isEmpty) continue;
+
+        final directComment = (item['rejection_comment'] ??
+                item['rejection_remarks'] ??
+                item['checker_comment'] ??
+                item['checker_remarks'] ??
+                item['checker_remark'] ??
+                item['rejected_remark'] ??
+                item['review_comment'])
+            ?.toString()
+            .trim();
+        if (directComment != null && directComment.isNotEmpty) {
+          result.putIfAbsent(key, () => directComment);
+        }
+
+        // Check nested comments/question_comments array inside checklist item
+        final nested = item['question_comments'] ??
+            item['comments'] ??
+            item['discussion'];
+        if (nested is List) {
+          for (final entry in nested.reversed) {
+            if (entry is Map && _isCheckerCommentEntry(entry)) {
+              final text = _extractCommentText(entry);
+              if (text.isNotEmpty) {
+                result.putIfAbsent(key, () => text);
+                break;
               }
             }
           }
@@ -459,18 +905,211 @@ class RaiseSafePermitDetailsController extends GetxController {
       }
     }
 
-    // 3. From checklist_responses
+    return result;
+  }
+
+  /// Resolve the Checker Comment for a specific question item (irrespective of status)
+  String getQuestionCheckerComment(
+      dynamic qId, Map<String, dynamic> itemMap) {
+    final direct = (itemMap['rejection_comment'] ??
+            itemMap['rejection_remarks'] ??
+            itemMap['checker_comment'] ??
+            itemMap['checker_remarks'] ??
+            itemMap['checker_remark'] ??
+            itemMap['rejected_remark'] ??
+            itemMap['review_comment'] ??
+            '')
+        .toString()
+        .trim();
+    if (direct.isNotEmpty) return direct;
+
+    final map = checkerQuestionComments;
+    for (final candidate in [
+      qId,
+      itemMap['question_id'],
+      itemMap['id'],
+      itemMap['template_question_id'],
+      itemMap['q_id'],
+    ]) {
+      if (candidate == null) continue;
+      final key = candidate.toString().trim();
+      if (key.isNotEmpty && map.containsKey(key)) {
+        final found = map[key] ?? '';
+        if (found.trim().isNotEmpty) return found.trim();
+      }
+    }
+    return '';
+  }
+
+  bool _isMakerCommentEntry(Map entry) {
+    final roleHint = (entry['role'] ??
+            entry['user_role'] ??
+            entry['actor_role'] ??
+            entry['actor_group_code'] ??
+            entry['actor_group_name'] ??
+            entry['source'] ??
+            '')
+        .toString()
+        .toLowerCase()
+        .trim();
+    return roleHint == 'maker' ||
+        roleHint == 'resubmit' ||
+        roleHint == 'applicant' ||
+        roleHint.contains('maker') ||
+        roleHint.contains('resubmit');
+  }
+
+  void _collectMakerCommentsFromSource(
+    dynamic rawComments,
+    Map<String, String> target, {
+    bool requireMakerHint = true,
+  }) {
+    if (rawComments is List) {
+      for (final item in rawComments) {
+        if (item is Map) {
+          if (requireMakerHint && !_isMakerCommentEntry(item)) continue;
+          final qId = item['question_id'] ??
+              item['question'] ??
+              item['checklist_question_id'] ??
+              item['q_id'];
+          final comment = _extractCommentText(item);
+          if (qId != null && comment.isNotEmpty) {
+            final key = qId.toString().trim();
+            if (key.isNotEmpty) {
+              target.putIfAbsent(key, () => comment);
+            }
+          }
+        }
+      }
+    } else if (rawComments is Map) {
+      rawComments.forEach((rawKey, rawVal) {
+        final key = rawKey.toString().trim();
+        if (key.isEmpty || rawVal == null) return;
+        if (rawVal is String) {
+          if (!requireMakerHint && rawVal.trim().isNotEmpty) {
+            target.putIfAbsent(key, () => rawVal.trim());
+          }
+        } else if (rawVal is Map) {
+          if (!requireMakerHint || _isMakerCommentEntry(rawVal)) {
+            final comment = _extractCommentText(rawVal);
+            if (comment.isNotEmpty) {
+              target.putIfAbsent(key, () => comment);
+            }
+          }
+        } else if (rawVal is List) {
+          for (final entry in rawVal.reversed) {
+            if (entry is Map) {
+              if (requireMakerHint && !_isMakerCommentEntry(entry)) continue;
+              final comment = _extractCommentText(entry);
+              if (comment.isNotEmpty) {
+                target.putIfAbsent(key, () => comment);
+                break;
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  /// Latest-cycle Maker resubmission comments per question ID
+  Map<String, String> get makerResubmittedQuestionComments {
+    final Map<String, String> result = {};
+
+    final logs = permitDetail.value?['workflow_logs'];
+    if (logs is List && logs.isNotEmpty) {
+      int lastRejectIdx = -1;
+      for (int i = 0; i < logs.length; i++) {
+        final log = logs[i];
+        if (log is Map) {
+          final action = (log['action'] ??
+                  log['action_type'] ??
+                  log['action_display'] ??
+                  log['status_to'] ??
+                  '')
+              .toString()
+              .toLowerCase();
+          if (action.contains('reject')) {
+            lastRejectIdx = i;
+          }
+        }
+      }
+
+      if (lastRejectIdx != -1) {
+        for (int i = logs.length - 1; i > lastRejectIdx; i--) {
+          final log = logs[i];
+          if (log is Map) {
+            final action = (log['action'] ??
+                    log['action_type'] ??
+                    log['action_display'] ??
+                    log['status_to'] ??
+                    '')
+                .toString()
+                .toLowerCase();
+            if (action.contains('submit') || action.contains('resubmit')) {
+              _collectMakerCommentsFromSource(
+                log['question_comments'] ??
+                    log['comments'] ??
+                    log['question_remarks'] ??
+                    (log['meta'] is Map
+                        ? (log['meta'] as Map)['question_comments']
+                        : null),
+                result,
+                requireMakerHint: false,
+              );
+            }
+          }
+        }
+      }
+    }
+
+    for (final rawSource in [
+      permitDetail.value?['maker_question_comments'],
+      permitDetail.value?['resubmission_question_comments'],
+      permitDetail.value?['question_comments'],
+      formData['question_comments'],
+    ]) {
+      _collectMakerCommentsFromSource(
+        rawSource,
+        result,
+        requireMakerHint: true,
+      );
+    }
+
     for (final item in checklistResponses) {
       if (item is Map) {
-        final qId = item['question_id'] ?? item['id'];
-        final rejComment = (item['rejection_comment'] ??
-                item['checker_comment'] ??
-                item['rejected_remark'])
-            ?.toString();
-        if (qId != null &&
-            rejComment != null &&
-            rejComment.trim().isNotEmpty) {
-          result.putIfAbsent(qId, () => rejComment.trim());
+        final qId = item['question_id'] ??
+            item['id'] ??
+            item['template_question_id'] ??
+            item['q_id'];
+        if (qId == null) continue;
+        final key = qId.toString().trim();
+        if (key.isEmpty) continue;
+
+        final directMaker = (item['resubmission_comment'] ??
+                item['resubmit_comment'] ??
+                item['maker_comment'] ??
+                item['maker_remarks'] ??
+                item['maker_response'])
+            ?.toString()
+            .trim();
+        if (directMaker != null && directMaker.isNotEmpty) {
+          result.putIfAbsent(key, () => directMaker);
+        }
+
+        final nested = item['question_comments'] ??
+            item['comments'] ??
+            item['discussion'];
+        if (nested is List) {
+          for (final entry in nested.reversed) {
+            if (entry is Map && _isMakerCommentEntry(entry)) {
+              final text = _extractCommentText(entry);
+              if (text.isNotEmpty) {
+                result.putIfAbsent(key, () => text);
+                break;
+              }
+            }
+          }
         }
       }
     }
@@ -478,14 +1117,184 @@ class RaiseSafePermitDetailsController extends GetxController {
     return result;
   }
 
+  String getQuestionMakerComment(
+      dynamic qId, Map<String, dynamic> itemMap) {
+    final direct = (itemMap['resubmission_comment'] ??
+            itemMap['resubmit_comment'] ??
+            itemMap['maker_comment'] ??
+            itemMap['maker_remarks'] ??
+            itemMap['maker_response'] ??
+            '')
+        .toString()
+        .trim();
+    if (direct.isNotEmpty) return direct;
+
+    final map = makerResubmittedQuestionComments;
+    for (final candidate in [
+      qId,
+      itemMap['question_id'],
+      itemMap['id'],
+      itemMap['template_question_id'],
+      itemMap['q_id'],
+    ]) {
+      if (candidate == null) continue;
+      final key = candidate.toString().trim();
+      if (key.isNotEmpty && map.containsKey(key)) {
+        final found = map[key] ?? '';
+        if (found.trim().isNotEmpty) return found.trim();
+      }
+    }
+    return '';
+  }
+
+  /// True if the permit had a prior rejection and was resubmitted by Maker
+  bool get hasBeenResubmittedAfterRejection {
+    if (isRejected || isClosed || isCancelled || isIssued) return false;
+
+    final logs = permitDetail.value?['workflow_logs'];
+    if (logs is List && logs.isNotEmpty) {
+      int lastRejectIdx = -1;
+      for (int i = 0; i < logs.length; i++) {
+        final log = logs[i];
+        if (log is Map) {
+          final action = (log['action'] ??
+                  log['action_type'] ??
+                  log['action_display'] ??
+                  log['status_to'] ??
+                  '')
+              .toString()
+              .toLowerCase();
+          if (action.contains('reject')) {
+            lastRejectIdx = i;
+          }
+        }
+      }
+      if (lastRejectIdx != -1) {
+        for (int i = lastRejectIdx + 1; i < logs.length; i++) {
+          final log = logs[i];
+          if (log is Map) {
+            final action = (log['action'] ??
+                    log['action_type'] ??
+                    log['action_display'] ??
+                    log['status_to'] ??
+                    '')
+                .toString()
+                .toLowerCase();
+            if (action.contains('submit') || action.contains('resubmit')) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+
+    if (makerResubmittedQuestionComments.isNotEmpty) return true;
+
+    final appRej =
+        int.tryParse(permitDetail.value?['approval_rejection_count']?.toString() ?? '0') ?? 0;
+    final rejCount =
+        int.tryParse(permitDetail.value?['rejection_count']?.toString() ?? '0') ?? 0;
+    if ((appRej > 0 || rejCount > 0) && checkerQuestionComments.isNotEmpty) {
+      return true;
+    }
+
+    return false;
+  }
+
+  /// Map of question IDs rejected in the latest rejection cycle
+  Map<String, String> get latestCycleRejectedComments {
+    final logs = permitDetail.value?['workflow_logs'];
+    if (logs is List && logs.isNotEmpty) {
+      for (final log in logs.reversed) {
+        if (log is Map) {
+          final action = (log['action'] ??
+                  log['action_type'] ??
+                  log['action_display'] ??
+                  log['status_to'] ??
+                  '')
+              .toString()
+              .toLowerCase();
+          if (action.contains('reject')) {
+            final Map<String, String> cycleMap = {};
+            _collectCommentsFromSource(
+              log['question_comments'] ??
+                  log['comments'] ??
+                  log['question_remarks'] ??
+                  (log['meta'] is Map
+                      ? (log['meta'] as Map)['question_comments']
+                      : null),
+              cycleMap,
+              requireCheckerHint: true,
+            );
+            if (cycleMap.isNotEmpty) return cycleMap;
+            break;
+          }
+        }
+      }
+    }
+    return checkerQuestionComments;
+  }
+
+  /// True ONLY on Checker/reviewer side when a previously rejected question was resubmitted/resolved by Maker
+  bool isQuestionResolvedForChecker(
+      dynamic qId, Map<String, dynamic> itemMap) {
+    if (!canReact || !hasBeenResubmittedAfterRejection) return false;
+
+    final makerResp = getQuestionMakerComment(qId, itemMap);
+    if (makerResp.isNotEmpty) return true;
+
+    final cycleMap = latestCycleRejectedComments;
+    for (final candidate in [
+      qId,
+      itemMap['question_id'],
+      itemMap['id'],
+      itemMap['template_question_id'],
+      itemMap['q_id'],
+    ]) {
+      if (candidate == null) continue;
+      final key = candidate.toString().trim();
+      if (key.isNotEmpty && (cycleMap[key]?.isNotEmpty ?? false)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Rejected question comments ONLY when the permit status itself is Rejected
+  Map<String, String> get rejectedQuestionComments {
+    if (!isRejected) return {};
+    return checkerQuestionComments;
+  }
+
   void setResubmissionComment(dynamic qId, String comment) {
     if (qId == null) return;
-    resubmissionComments[qId] = comment;
+    final key = qId.toString().trim();
+    if (key.isEmpty) return;
+    resubmissionComments[key] = comment;
     resubmissionComments.refresh();
   }
 
   String getResubmissionComment(dynamic qId) {
-    return resubmissionComments[qId] ?? '';
+    if (qId == null) return '';
+    return resubmissionComments[qId.toString().trim()] ?? '';
+  }
+
+  void setResubmissionAnswer(dynamic qId, String answer) {
+    if (qId == null) return;
+    final key = qId.toString().trim();
+    if (key.isEmpty) return;
+    resubmissionAnswers[key] = answer;
+    resubmissionAnswers.refresh();
+  }
+
+  String getResubmissionAnswer(dynamic qId, String currentAnswer) {
+    if (qId != null) {
+      final key = qId.toString().trim();
+      if (key.isNotEmpty && resubmissionAnswers.containsKey(key)) {
+        return resubmissionAnswers[key]!;
+      }
+    }
+    return currentAnswer;
   }
 
   String get makerSignedDate {
@@ -543,10 +1352,17 @@ class RaiseSafePermitDetailsController extends GetxController {
           'Safety Maker')
       .toString();
 
-  String get contractorName => (formData['contractor_name'] ??
-          permitDetail.value?['contractor_name'] ??
-          'Internal')
-      .toString();
+  String get contractorName {
+    final raw = (formData['contractor_name'] ??
+            permitDetail.value?['contractor_name'] ??
+            '')
+        .toString()
+        .trim();
+    if (raw.isEmpty || raw == '-' || raw.toLowerCase() == 'null') {
+      return 'Internal';
+    }
+    return raw;
+  }
 
   String get scopeOfWork => (formData['scope_of_work'] ?? '').toString();
 
@@ -1055,17 +1871,110 @@ class RaiseSafePermitDetailsController extends GetxController {
     return result;
   }
 
+  Map<String, dynamic> get templateSnapshotMap {
+    final raw = permitDetail.value?['template_snapshot'];
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return {};
+  }
+
+  Map<String, dynamic> get templateMap {
+    final raw = permitDetail.value?['template'];
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return {};
+  }
+
+  Map<String, dynamic> get headerConfig {
+    final raw = templateSnapshotMap['header_config'] ?? templateMap['header_config'];
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return {};
+  }
+
+  String _pickPermitMeta(List<String> keys) {
+    for (final map in [templateSnapshotMap, templateMap, formData]) {
+      for (final k in keys) {
+        final val = map[k]?.toString().trim() ?? '';
+        if (val.isNotEmpty && val.toLowerCase() != 'null') {
+          return val;
+        }
+      }
+    }
+    return '-';
+  }
+
+  String get permitFormatNo => _pickPermitMeta(['format_no']);
+
+  String get permitRevisionNo => _pickPermitMeta(['revision_no']);
+
+  String get permitIssuedDateText =>
+      _pickPermitMeta(['issued_date_text', 'issued_date']);
+
+  String get permitRefNo => _pickPermitMeta(['ref_no']);
+
+  String get projectName {
+    final p = permitDetail.value?['project'];
+    final raw = (tbtSheet['project_name'] ??
+            permitDetail.value?['project_name'] ??
+            (p is Map ? p['name'] : null) ??
+            formData['project_name'] ??
+            formData['project'] ??
+            loadedProjectName.value)
+        .toString()
+        .trim();
+    return raw;
+  }
+
+  bool get isFirstQuestionRejected {
+    if (!isRejected || checklistResponses.isEmpty) return false;
+    final first = checklistResponses.first;
+    if (first is! Map) return false;
+    final firstMap = Map<String, dynamic>.from(first);
+    final firstQId = firstMap['question_id'] ?? firstMap['id'];
+    return getQuestionCheckerComment(firstQId, firstMap).isNotEmpty;
+  }
+
   Map<String, dynamic> get tbtSheet {
-    final raw = tbtAttendanceData.value?['sheet'] ??
-        permitDetail.value?['tbt_attendance']?['sheet'];
+    final tbtMap = tbtAttendanceData.value;
+    final tbtDataMap = tbtMap?['data'] is Map ? tbtMap!['data'] as Map : null;
+    final detailTbt = permitDetail.value?['tbt_attendance'] is Map
+        ? permitDetail.value!['tbt_attendance'] as Map
+        : null;
+    final formTbt =
+        formData['tbt_attendance'] is Map ? formData['tbt_attendance'] as Map : null;
+
+    final raw = tbtMap?['sheet'] ??
+        tbtDataMap?['sheet'] ??
+        detailTbt?['sheet'] ??
+        permitDetail.value?['tbt_sheet'] ??
+        formTbt?['sheet'] ??
+        ((tbtMap != null &&
+                (tbtMap.containsKey('format_no') ||
+                    tbtMap.containsKey('date_of_training') ||
+                    tbtMap.containsKey('topic')))
+            ? tbtMap
+            : null);
     if (raw is Map<String, dynamic>) return raw;
     if (raw is Map) return Map<String, dynamic>.from(raw);
     return {};
   }
 
   List<dynamic> get tbtRows {
-    final raw = tbtAttendanceData.value?['rows'] ??
-        permitDetail.value?['tbt_attendance']?['rows'];
+    final tbtMap = tbtAttendanceData.value;
+    final tbtDataMap = tbtMap?['data'] is Map ? tbtMap!['data'] as Map : null;
+    final detailTbt = permitDetail.value?['tbt_attendance'] is Map
+        ? permitDetail.value!['tbt_attendance'] as Map
+        : null;
+    final formTbt =
+        formData['tbt_attendance'] is Map ? formData['tbt_attendance'] as Map : null;
+
+    final raw = tbtMap?['rows'] ??
+        tbtDataMap?['rows'] ??
+        tbtMap?['attendees'] ??
+        detailTbt?['rows'] ??
+        permitDetail.value?['tbt_rows'] ??
+        formTbt?['rows'];
     if (raw is List) return raw;
     return [];
   }
@@ -1074,6 +1983,9 @@ class RaiseSafePermitDetailsController extends GetxController {
   void setQuestionRemark(dynamic qId, String remark) {
     if (qId == null) return;
     questionRemarks[qId] = remark;
+    if (remark.trim().isNotEmpty && showRejectRemarkHighlight.value) {
+      showRejectRemarkHighlight.value = false;
+    }
     questionRemarks.refresh();
   }
 
@@ -1405,6 +2317,197 @@ class RaiseSafePermitDetailsController extends GetxController {
     }
   }
 
+  /// Format a date string into DD/MM/YYYY for the TBT Attendance API
+  String formatTbtDateDdMmYyyy(String raw) {
+    final now = DateTime.now();
+    final todayStr =
+        '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
+    final s = raw.trim();
+    if (s.isEmpty) return todayStr;
+
+    // Already DD/MM/YYYY (optionally with trailing time)
+    final dmyMatch =
+        RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(s);
+    if (dmyMatch != null) {
+      final first = int.tryParse(dmyMatch.group(1) ?? '') ?? now.day;
+      final second = int.tryParse(dmyMatch.group(2) ?? '') ?? now.month;
+      final year = dmyMatch.group(3)!;
+      // If first <= 12 and second > 12, assume MM/DD/YYYY and swap to DD/MM/YYYY
+      if (first <= 12 && second > 12) {
+        return '${second.toString().padLeft(2, '0')}/${first.toString().padLeft(2, '0')}/$year';
+      }
+      return '${first.toString().padLeft(2, '0')}/${second.toString().padLeft(2, '0')}/$year';
+    }
+
+    // YYYY-MM-DD (optionally with ISO timestamp)
+    final ymdMatch =
+        RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(s);
+    if (ymdMatch != null) {
+      final year = ymdMatch.group(1)!;
+      final month = ymdMatch.group(2)!.padLeft(2, '0');
+      final day = ymdMatch.group(3)!.padLeft(2, '0');
+      return '$day/$month/$year';
+    }
+
+    final parsed = DateTime.tryParse(s);
+    if (parsed != null) {
+      final local = parsed.toLocal();
+      return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+    }
+    return todayStr;
+  }
+
+  /// Save / Update TBT Attendance when Question #1 is rejected
+  Future<bool> saveTbtAttendance({
+    required String dateOfTraining,
+    required String topic,
+    required List<Map<String, dynamic>> rows,
+    String? formatNo,
+    String? revisionNo,
+    String? issuedDateText,
+  }) async {
+    if (currentPermitId == null) return false;
+    try {
+      isSavingTbt.value = true;
+      lastTbtError.value = '';
+
+      final token = await ApiServices.accessToken();
+      final tbtUrl =
+          "${ApplicationUrl.baseUrlCheckList}permits/$currentPermitId/tbt-attendance/";
+      debugPrint("Updating TBT Attendance at URL: $tbtUrl");
+
+      final tbtReq = http.MultipartRequest('POST', Uri.parse(tbtUrl));
+      tbtReq.headers.addAll({
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json, text/plain, */*',
+      });
+
+      int? resolvedQuestionId =
+          int.tryParse(tbtSheet['question_id']?.toString() ?? '');
+      if (resolvedQuestionId == null && tbtRows.isNotEmpty && tbtRows.first is Map) {
+        resolvedQuestionId = int.tryParse(
+            (tbtRows.first as Map)['question_id']?.toString() ?? '');
+      }
+      if (resolvedQuestionId == null &&
+          checklistResponses.isNotEmpty &&
+          checklistResponses.first is Map) {
+        final firstMap = checklistResponses.first as Map;
+        final rawId = firstMap['question_id'] ??
+            firstMap['template_question_id'] ??
+            firstMap['id'];
+        resolvedQuestionId = int.tryParse(rawId?.toString() ?? '');
+      }
+
+      final normalizedDate = formatTbtDateDdMmYyyy(dateOfTraining);
+      final sheetMap = <String, dynamic>{
+        "topic": topic.trim().isNotEmpty ? topic.trim() : templateName,
+        "format_no": (formatNo != null && formatNo.trim().isNotEmpty)
+            ? formatNo.trim()
+            : "ADL-OH&S-F003",
+        "revision_no": (revisionNo != null && revisionNo.trim().isNotEmpty)
+            ? revisionNo.trim()
+            : "R0",
+        "issued_date_text":
+            (issuedDateText != null && issuedDateText.trim().isNotEmpty)
+                ? issuedDateText.trim()
+                : "1st September 25",
+        "date_of_training": normalizedDate,
+        "project_name": projectName.isNotEmpty ? projectName : "Project",
+        if (resolvedQuestionId != null) "question_id": resolvedQuestionId,
+      };
+
+      final List<Map<String, dynamic>> tbtRowsList = [];
+      for (int i = 0; i < rows.length; i++) {
+        final row = rows[i];
+        final personName = (row['person_name'] ?? '').toString().trim();
+        final contractor = (row['contractor_name'] ?? '').toString().trim();
+        final designation = (row['designation'] ?? '').toString().trim();
+        final existingSigUrl = (row['signature_url'] ?? '').toString().trim();
+        Uint8List? sigBytes = row['signature_bytes'] as Uint8List?;
+
+        tbtRowsList.add({
+          if (resolvedQuestionId != null) "question_id": resolvedQuestionId,
+          "person_name":
+              personName.isNotEmpty ? personName : 'Workman ${i + 1}',
+          "contractor_name":
+              contractor.isNotEmpty ? contractor : contractorName,
+          "designation":
+              designation.isNotEmpty ? designation : 'Workman',
+        });
+
+        // If user kept an existing signature without redrawing, fetch its bytes to preserve it
+        if ((sigBytes == null || sigBytes.isEmpty) && existingSigUrl.isNotEmpty) {
+          try {
+            final fullSigUrl = existingSigUrl.startsWith('http')
+                ? existingSigUrl
+                : Uri.parse(ApplicationUrl.baseUrlCheckList)
+                    .resolve(existingSigUrl)
+                    .toString();
+            final sigResp = await http.get(
+              Uri.parse(fullSigUrl),
+              headers: {'Authorization': 'Bearer $token'},
+            );
+            if (sigResp.statusCode == 200 && sigResp.bodyBytes.isNotEmpty) {
+              sigBytes = sigResp.bodyBytes;
+            }
+          } catch (e) {
+            debugPrint("Could not fetch existing TBT signature for row $i: $e");
+          }
+        }
+
+        if (sigBytes != null && sigBytes.isNotEmpty) {
+          final compSig = await compressImageBytes(sigBytes);
+          tbtReq.files.add(http.MultipartFile.fromBytes(
+            'signature_$i',
+            compSig,
+            filename:
+                'tbt_signature_${i + 1}_${DateTime.now().millisecondsSinceEpoch}.png',
+            contentType: MediaType('image', 'png'),
+          ));
+        }
+      }
+
+      tbtReq.fields['sheet'] = jsonEncode(sheetMap);
+      tbtReq.fields['rows'] = jsonEncode(tbtRowsList);
+
+      debugPrint("TBT Sheet Payload: ${tbtReq.fields['sheet']}");
+      debugPrint("TBT Rows Payload: ${tbtReq.fields['rows']}");
+
+      final streamedResp = await tbtReq.send();
+      final resp = await http.Response.fromStream(streamedResp);
+      debugPrint("Update TBT Attendance Status: ${resp.statusCode}");
+      debugPrint("Update TBT Attendance Body: ${resp.body}");
+
+      if (resp.statusCode == 200 || resp.statusCode == 201) {
+        await fetchPermitDetails(currentPermitId);
+        return true;
+      } else {
+        try {
+          final decoded = jsonDecode(resp.body);
+          if (decoded is Map) {
+            lastTbtError.value = (decoded['message'] ??
+                    decoded['detail'] ??
+                    decoded['error'] ??
+                    resp.body)
+                .toString();
+          } else {
+            lastTbtError.value = resp.body;
+          }
+        } catch (_) {
+          lastTbtError.value =
+              'Failed to update TBT attendance (${resp.statusCode})';
+        }
+        return false;
+      }
+    } catch (e) {
+      debugPrint("Error saving TBT attendance: $e");
+      lastTbtError.value = e.toString();
+      return false;
+    } finally {
+      isSavingTbt.value = false;
+    }
+  }
+
   /// Resubmit Rejected or Cancelled Permit
   Future<bool> resubmitPermit({
     required Uint8List signatureBytes,
@@ -1455,11 +2558,24 @@ class RaiseSafePermitDetailsController extends GetxController {
         debugPrint("Location fetch for resubmit: $e");
       }
 
-      // Maker Signature
+      // Maker Signature & actor info
+      String cleanActorName = loggedInFullName.value.trim();
+      if (cleanActorName.isEmpty) {
+        cleanActorName = loggedInUserName.value.trim();
+      }
+      if (cleanActorName.isEmpty) {
+        cleanActorName = await LocalPreference.getUserName();
+      }
+      if (cleanActorName.isEmpty) {
+        cleanActorName = 'Safety Maker';
+      }
+
       final compressedSig = await compressImageBytes(signatureBytes);
       final sigBase64 = base64Encode(compressedSig);
       request.fields['signature'] = 'data:image/png;base64,$sigBase64';
       request.fields['consent_accepted'] = 'true';
+      request.fields['actor_name'] = cleanActorName;
+      request.fields['user_name'] = cleanActorName;
 
       if (remarks != null && remarks.trim().isNotEmpty) {
         request.fields['remarks'] = remarks.trim();
@@ -1467,6 +2583,30 @@ class RaiseSafePermitDetailsController extends GetxController {
 
       if (formData.isNotEmpty) {
         request.fields['form_data'] = jsonEncode(formData);
+      }
+
+      // Include checklist_response to preserve answered checklist items
+      final List<Map<String, dynamic>> chkList = [];
+      for (final item in checklistResponses) {
+        if (item is Map) {
+          final rawId = item['question_id'] ?? item['id'];
+          final int? qIdInt = int.tryParse(rawId?.toString() ?? '');
+          final qId = qIdInt ?? rawId;
+          final originalAns =
+              (item['answer'] ?? item['response'] ?? 'N/A').toString();
+          final ans = getResubmissionAnswer(qId, originalAns);
+          final rem = (item['remarks'] ?? item['remark'] ?? '').toString();
+          if (qId != null) {
+            chkList.add({
+              "question_id": qId,
+              "answer": ans,
+              "remarks": rem,
+            });
+          }
+        }
+      }
+      if (chkList.isNotEmpty) {
+        request.fields['checklist_response'] = jsonEncode(chkList);
       }
 
       // Build question comments for resubmission
@@ -1480,6 +2620,9 @@ class RaiseSafePermitDetailsController extends GetxController {
             qComments.add({
               "question_id": qId,
               "comment": comment.trim(),
+              "source": "resubmit",
+              "comment_type": "PUBLIC",
+              "user_name": cleanActorName,
             });
           }
         });
@@ -1496,10 +2639,12 @@ class RaiseSafePermitDetailsController extends GetxController {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         resubmissionComments.clear();
-        fetchPermitDetails(currentPermitId);
+        resubmissionAnswers.clear();
+        await fetchPermitDetails(currentPermitId);
 
         if (Get.isRegistered<SafePermitController>()) {
-          Get.find<SafePermitController>().refreshPermits(refreshWorkflow: true, isSilent: true);
+          Get.find<SafePermitController>()
+              .refreshPermits(refreshWorkflow: true, isSilent: true);
         }
         return true;
       } else {

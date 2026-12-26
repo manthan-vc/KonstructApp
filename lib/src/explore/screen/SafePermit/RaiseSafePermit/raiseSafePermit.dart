@@ -7,6 +7,7 @@ import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/explore/screen/safety/create/safety_question_model.dart';
 import 'package:konstruct/src/explore/screen/safety/create/safety_template_model.dart';
 import 'package:konstruct/src/explore/screen/safety/create/contractor_model.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:signature/signature.dart';
 import 'raiseSafePermitController.dart';
 import '../safePermitController.dart';
@@ -42,6 +43,184 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
 
   final ImagePicker _picker = ImagePicker();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final ScrollController _scrollController = ScrollController();
+
+  // Field keys for auto-scrolling to the first missing mandatory field
+  final GlobalKey _templateKey = GlobalKey();
+  final GlobalKey _typeScopeKey = GlobalKey();
+  final GlobalKey _wingKey = GlobalKey();
+  final GlobalKey _floorKey = GlobalKey();
+  final GlobalKey _areaFlatKey = GlobalKey();
+  final GlobalKey _workmenKey = GlobalKey();
+  final GlobalKey _contractorKey = GlobalKey();
+  final GlobalKey _otherContractorKey = GlobalKey();
+  final GlobalKey _startTimeKey = GlobalKey();
+  final GlobalKey _endTimeKey = GlobalKey();
+  final GlobalKey _ppeKey = GlobalKey();
+  final Map<int, GlobalKey> _questionKeys = {};
+  final Map<String, GlobalKey> _extraFieldKeys = {};
+  final Map<String, GlobalKey> _specialFieldKeys = {};
+  final Map<String, GlobalKey> _specialRowKeys = {};
+
+  GlobalKey _getExtraFieldKey(String key) {
+    return _extraFieldKeys.putIfAbsent(key, () => GlobalKey());
+  }
+
+  GlobalKey _getSpecialFieldKey(String key) {
+    return _specialFieldKeys.putIfAbsent(key, () => GlobalKey());
+  }
+
+  GlobalKey _getSpecialRowKey(String key) {
+    return _specialRowKeys.putIfAbsent(key, () => GlobalKey());
+  }
+  final GlobalKey _consentKey = GlobalKey();
+  final GlobalKey _signatureKey = GlobalKey();
+
+  // Focus nodes for text fields
+  final FocusNode _typeScopeFocus = FocusNode();
+  final FocusNode _floorFocus = FocusNode();
+  final FocusNode _areaFlatFocus = FocusNode();
+  final FocusNode _workmenFocus = FocusNode();
+  final FocusNode _otherContractorFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _typeScopeFocus.dispose();
+    _floorFocus.dispose();
+    _areaFlatFocus.dispose();
+    _workmenFocus.dispose();
+    _otherContractorFocus.dispose();
+    super.dispose();
+  }
+
+  GlobalKey _getQuestionKey(int qId) {
+    return _questionKeys.putIfAbsent(qId, () => GlobalKey());
+  }
+
+  void _expandSectionForQuestion(int qId) {
+    final sections =
+        _buildSectionGroups(controller.selectedTemplateDetail.value);
+    if (sections.isEmpty) return;
+
+    String? targetSecKey;
+    for (final sec in sections) {
+      for (int i = 0; i < sec.questions.length; i++) {
+        final q = sec.questions[i];
+        final effectiveId = q.id ?? (i + 1);
+        if (effectiveId == qId || q.id == qId) {
+          targetSecKey = sec.sectionKey.toString();
+          break;
+        }
+      }
+      if (targetSecKey != null) break;
+    }
+
+    if (targetSecKey != null) {
+      if (controller.isAllSectionsCollapsed.value) {
+        for (final sec in sections) {
+          final k = sec.sectionKey.toString();
+          controller.collapsedSections[k] = (k != targetSecKey);
+        }
+        controller.isAllSectionsCollapsed.value = false;
+      } else {
+        controller.collapsedSections[targetSecKey] = false;
+      }
+    }
+  }
+
+  GlobalKey? _resolveFieldKey(String fieldKey) {
+    switch (fieldKey) {
+      case 'template':
+        return _templateKey;
+      case 'type_scope':
+        return _typeScopeKey;
+      case 'wing':
+        return _wingKey;
+      case 'floor':
+        return _floorKey;
+      case 'area_flat':
+        return _areaFlatKey;
+      case 'workmen_count':
+        return _workmenKey;
+      case 'contractor':
+        return _contractorKey;
+      case 'other_contractor':
+        return _otherContractorKey;
+      case 'start_time':
+        return _startTimeKey;
+      case 'end_time':
+        return _endTimeKey;
+      case 'ppes':
+        return _ppeKey;
+      case 'consent':
+        return _consentKey;
+      case 'signature':
+        return _signatureKey;
+      default:
+        if (fieldKey.startsWith('question_')) {
+          final qId = int.tryParse(fieldKey.replaceFirst('question_', ''));
+          if (qId != null) {
+            return _questionKeys[qId];
+          }
+        } else if (fieldKey.startsWith('extra_field_')) {
+          return _extraFieldKeys[fieldKey.replaceFirst('extra_field_', '')];
+        } else if (fieldKey.startsWith('special_row_')) {
+          return _specialRowKeys[fieldKey];
+        } else if (fieldKey.startsWith('special_')) {
+          return _specialFieldKeys[fieldKey];
+        }
+        return null;
+    }
+  }
+
+  void _focusInvalidTextField(String fieldKey) {
+    switch (fieldKey) {
+      case 'type_scope':
+        _typeScopeFocus.requestFocus();
+        break;
+      case 'floor':
+        _floorFocus.requestFocus();
+        break;
+      case 'area_flat':
+        _areaFlatFocus.requestFocus();
+        break;
+      case 'workmen_count':
+        _workmenFocus.requestFocus();
+        break;
+      case 'other_contractor':
+        _otherContractorFocus.requestFocus();
+        break;
+    }
+  }
+
+  void _scrollToInvalidField(String fieldKey, {int retryCount = 0}) {
+    if (fieldKey.isEmpty) return;
+
+    if (fieldKey.startsWith('question_')) {
+      final qId = int.tryParse(fieldKey.replaceFirst('question_', ''));
+      if (qId != null) {
+        _expandSectionForQuestion(qId);
+      }
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final targetContext = _resolveFieldKey(fieldKey)?.currentContext;
+      if (targetContext != null) {
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOut,
+          alignment: 0.18,
+        );
+        _focusInvalidTextField(fieldKey);
+      } else if (retryCount < 2) {
+        // Wait one extra frame if an expanded section or conditional field is still mounting
+        _scrollToInvalidField(fieldKey, retryCount: retryCount + 1);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -198,136 +377,139 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
           ),
         ),
         body: Obx(() {
+          Widget bodyChild;
           if (controller.isRoleLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFFFF7A22),
-              ),
+            bodyChild = KeyedSubtree(
+              key: const ValueKey('raise_role_shimmer'),
+              child: _buildFullScreenShimmer(),
             );
-          }
+          } else if (!controller.isMaker.value) {
+            bodyChild = KeyedSubtree(
+              key: const ValueKey('raise_restricted'),
+              child: _buildAccessRestrictedView(),
+            );
+          } else {
+            bodyChild = Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // ─── Step A: Permit Type Selection ────────────────────
+                    _buildFadeSlideIn(
+                      id: 'step_a',
+                      delayMs: 0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildSectionHeaderCard(
+                            letter: 'A',
+                            title: 'PERMIT CATEGORY & TYPE',
+                            subtitle:
+                                'Select the type of work permit to raise',
+                            isRequired: true,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildSelectPermitCard(),
+                        ],
+                      ),
+                    ),
 
-          if (!controller.isMaker.value) {
-            return _buildAccessRestrictedView();
-          }
+                    const SizedBox(height: 16),
 
-          return Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // ─── Step A: Permit Type Selection ────────────────────
-                  _buildSectionHeaderCard(
-                    letter: 'A',
-                    title: 'PERMIT CATEGORY & TYPE',
-                    subtitle: 'Select the type of work permit to raise',
-                    isRequired: true,
-                  ),
-                  const SizedBox(height: 8),
-                  _buildSelectPermitCard(),
-
-                  const SizedBox(height: 16),
-
-                  // ─── Dynamic Detail Content ───────────────────────────
-                  Obx(() {
-                    if (controller.isTemplateDetailLoading.value) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 36, horizontal: 20),
-                        margin: const EdgeInsets.only(top: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.02),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            CircularProgressIndicator(
-                              strokeWidth: 3,
-                              color: Color(0xFFFF7A22),
-                            ),
-                            SizedBox(height: 14),
-                            Text(
-                              'Loading checklist questions...',
-                              style: TextStyle(
-                                color: Color(0xFF64748B),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                    // ─── Dynamic Detail Content ───────────────────────────
+                    Obx(() {
+                      Widget detailChild;
+                      if (controller.isTemplateDetailLoading.value) {
+                        detailChild = KeyedSubtree(
+                          key: const ValueKey('tpl_detail_shimmer'),
+                          child: _buildTemplateDetailShimmer(),
+                        );
+                      } else if (controller.selectedTemplate.value == null) {
+                        detailChild = KeyedSubtree(
+                          key: const ValueKey('tpl_detail_empty'),
+                          child: _buildFadeSlideIn(
+                            id: 'empty_prompt',
+                            delayMs: 60,
+                            child: Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border:
+                                    Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Icon(Icons.assignment_turned_in_outlined,
+                                      size: 40, color: Color(0xFF94A3B8)),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    'Select a Permit to Begin',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF334155),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'Choose the permit type above to load location details, PPE requirements, and safety checkpoints.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF94A3B8),
+                                      height: 1.35,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      );
-                    }
+                          ),
+                        );
+                      } else {
+                        final detail = controller.selectedTemplateDetail.value;
+                        final permitDesc = _resolvePermitDescription(
+                            detail, controller.selectedTemplate.value);
+                        final tplIdKey =
+                            controller.selectedTemplate.value?.id ?? 0;
 
-                    if (controller.selectedTemplate.value == null) {
-                      return Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Icon(Icons.assignment_turned_in_outlined,
-                                size: 40, color: Color(0xFF94A3B8)),
-                            SizedBox(height: 10),
-                            Text(
-                              'Select a Permit to Begin',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF334155),
+                        detailChild = KeyedSubtree(
+                          key: ValueKey('tpl_detail_loaded_$tplIdKey'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Permit Details Card (FORMAT NO, REVISION NO, ISSUED DATE, REF NO, PROJECT, PTW NO)
+                              _buildFadeSlideIn(
+                                id: 'meta_$tplIdKey',
+                                delayMs: 0,
+                                child: _buildPermitMetaCard(detail),
                               ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Choose the permit type above to load location details, PPE requirements, and safety checkpoints.',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF94A3B8),
-                                height: 1.35,
+
+                              // Permit Information Banner
+                              if (permitDesc.isNotEmpty)
+                                _buildFadeSlideIn(
+                                  id: 'desc_$tplIdKey',
+                                  delayMs: 50,
+                                  child: _buildPermitDescriptionCard(permitDesc),
+                                ),
+
+                              // ─── Step B: Work Details & Location ──────────────
+                              _buildFadeSlideIn(
+                                id: 'step_b_$tplIdKey',
+                                delayMs: 90,
+                                child: _buildSectionHeaderCard(
+                                  letter: 'B',
+                                  title: 'WORK DETAILS & LOCATION',
+                                  subtitle:
+                                      'Provide scope of work, wing, floor & workforce',
+                                  isRequired: true,
+                                ),
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    final detail = controller.selectedTemplateDetail.value;
-                    final permitDesc = _resolvePermitDescription(
-                        detail, controller.selectedTemplate.value);
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Permit Details Card (FORMAT NO, REVISION NO, ISSUED DATE, REF NO, PROJECT, PTW NO)
-                        _buildPermitMetaCard(detail),
-
-                        // Permit Information Banner
-                        if (permitDesc.isNotEmpty)
-                          _buildPermitDescriptionCard(permitDesc),
-
-                        // ─── Step B: Work Details & Location ──────────────
-                        _buildSectionHeaderCard(
-                          letter: 'B',
-                          title: 'WORK DETAILS & LOCATION',
-                          subtitle:
-                              'Provide scope of work, wing, floor & workforce',
-                          isRequired: true,
-                        ),
                         const SizedBox(height: 8),
                         _buildPermitDetailsCard(detail),
 
@@ -403,22 +585,47 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
 
                         const SizedBox(height: 32),
                       ],
-                    );
-                  }),
-                ],
-              ),
-            ),
-          );
-        }),
-        bottomNavigationBar: Obx(() {
-          if (!controller.isMaker.value ||
-              controller.selectedTemplate.value == null) {
-            return const SizedBox.shrink();
-          }
-          final isSubmitting = controller.isSubmitting.value;
+                    ),
+                  );
+                }
 
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 240),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: detailChild,
+                );
+              }),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: bodyChild,
+    );
+  }),
+  bottomNavigationBar: Obx(() {
+    final bool visible = controller.isMaker.value &&
+        controller.selectedTemplate.value != null &&
+        !controller.isTemplateDetailLoading.value;
+    if (!visible) {
+      return const AnimatedSwitcher(
+        duration: Duration(milliseconds: 220),
+        child: SizedBox.shrink(key: ValueKey('bottom_empty')),
+      );
+    }
+    final isSubmitting = controller.isSubmitting.value;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      child: Container(
+        key: const ValueKey('bottom_actions'),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
@@ -469,10 +676,16 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                             height: 48,
                             child: OutlinedButton.icon(
                               onPressed: () async {
-                                await controller.submitSafePermit(
+                                final ok = await controller.submitSafePermit(
                                   context: context,
                                   isDraft: true,
                                 );
+                                if (!ok &&
+                                    controller
+                                        .invalidFieldKey.value.isNotEmpty) {
+                                  _scrollToInvalidField(
+                                      controller.invalidFieldKey.value);
+                                }
                               },
                               icon: const Icon(
                                 Icons.save_outlined,
@@ -507,10 +720,16 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                             height: 48,
                             child: ElevatedButton.icon(
                               onPressed: () async {
-                                await controller.submitSafePermit(
+                                final ok = await controller.submitSafePermit(
                                   context: context,
                                   isDraft: false,
                                 );
+                                if (!ok &&
+                                    controller
+                                        .invalidFieldKey.value.isNotEmpty) {
+                                  _scrollToInvalidField(
+                                      controller.invalidFieldKey.value);
+                                }
                               },
                               icon: const Icon(
                                 Icons.send_rounded,
@@ -539,7 +758,8 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                       ],
                     ),
             ),
-          );
+          ),
+        );
         }),
       ),
     );
@@ -605,7 +825,7 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                     children: [
                       if (isRequired)
                         const TextSpan(
-                          text: ' *',
+                          text: '\u00A0*',
                           style: TextStyle(
                             color: Colors.red,
                             fontWeight: FontWeight.bold,
@@ -748,6 +968,218 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
     );
   }
 
+  Widget _buildFadeSlideIn({
+      required Widget child,
+      required String id,
+      int delayMs = 0,
+    }) {
+      final int totalMs = 300 + delayMs;
+      final double start = (delayMs / totalMs).clamp(0.0, 0.45);
+      return TweenAnimationBuilder<double>(
+        key: ValueKey('anim_$id'),
+        tween: Tween<double>(begin: 0.0, end: 1.0),
+        duration: Duration(milliseconds: totalMs),
+        curve: Interval(start, 1.0, curve: Curves.easeOutCubic),
+        builder: (context, value, widgetChild) {
+          return Opacity(
+            opacity: value.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset(0, (1.0 - value) * 12),
+              child: widgetChild,
+            ),
+          );
+        },
+        child: child,
+      );
+    }
+
+    Widget _shimmerBox({
+      double? width,
+      required double height,
+      double radius = 8,
+    }) {
+      return Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      );
+    }
+
+    Widget _buildFullScreenShimmer() {
+      return Shimmer.fromColors(
+        baseColor: const Color(0xFFE2E8F0),
+        highlightColor: const Color(0xFFF8FAFC),
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Step A Header Skeleton
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    _shimmerBox(width: 34, height: 34, radius: 10),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _shimmerBox(width: 170, height: 13, radius: 6),
+                          const SizedBox(height: 6),
+                          _shimmerBox(width: 220, height: 10, radius: 5),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              // Permit Type Dropdown Card Skeleton
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _shimmerBox(width: 120, height: 12, radius: 5),
+                    const SizedBox(height: 8),
+                    _shimmerBox(height: 46, radius: 10),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildTemplateDetailShimmerContent(),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget _buildTemplateDetailShimmer() {
+      return Shimmer.fromColors(
+        baseColor: const Color(0xFFE2E8F0),
+        highlightColor: const Color(0xFFF8FAFC),
+        child: _buildTemplateDetailShimmerContent(),
+      );
+    }
+
+    Widget _buildTemplateDetailShimmerContent() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Permit Details Meta Card Skeleton
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _shimmerBox(width: 105, height: 13, radius: 6),
+                const SizedBox(height: 12),
+                for (int r = 0; r < 3; r++) ...[
+                  if (r > 0) const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(child: _shimmerBox(height: 46, radius: 8)),
+                      const SizedBox(width: 8),
+                      Expanded(child: _shimmerBox(height: 46, radius: 8)),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Description Banner Skeleton
+          _shimmerBox(height: 62, radius: 12),
+          const SizedBox(height: 14),
+          // Step B Header Skeleton
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                _shimmerBox(width: 34, height: 34, radius: 10),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _shimmerBox(width: 185, height: 13, radius: 6),
+                      const SizedBox(height: 6),
+                      _shimmerBox(width: 230, height: 10, radius: 5),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Work Details Form Card Skeleton
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _shimmerBox(height: 44, radius: 10)),
+                    const SizedBox(width: 10),
+                    Expanded(child: _shimmerBox(height: 44, radius: 10)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _shimmerBox(height: 44, radius: 10),
+                const SizedBox(height: 12),
+                _shimmerBox(height: 68, radius: 10),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Checklist Question Cards Skeleton
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _shimmerBox(width: 160, height: 13, radius: 6),
+                const SizedBox(height: 12),
+                _shimmerBox(height: 74, radius: 10),
+                const SizedBox(height: 10),
+                _shimmerBox(height: 74, radius: 10),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
   Widget _buildMetaTile(String label, String value, {bool isLoading = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -771,12 +1203,16 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
           ),
           const SizedBox(height: 4),
           isLoading
-              ? const SizedBox(
-                  width: 12,
-                  height: 12,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Color(0xFFFF7A22),
+              ? Shimmer.fromColors(
+                  baseColor: const Color(0xFFE2E8F0),
+                  highlightColor: const Color(0xFFF8FAFC),
+                  child: Container(
+                    width: 110,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                 )
               : Text(
@@ -894,37 +1330,48 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
               }
             }
 
+            final bool isInvalid =
+                controller.invalidFieldKey.value == 'template';
             return Container(
+              key: _templateKey,
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: const Color(0xFFE2E8F0),
-                  width: 1.1,
+                  color: isInvalid
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFE2E8F0),
+                  width: isInvalid ? 1.6 : 1.1,
                 ),
               ),
               child: isLoading
-                  ? Row(
-                      children: const [
-                        SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Color(0xFFFF7A22),
+                  ? Shimmer.fromColors(
+                      baseColor: const Color(0xFFE2E8F0),
+                      highlightColor: const Color(0xFFF8FAFC),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(5),
+                            ),
                           ),
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Loading permits...',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Color(0xFF94A3B8),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Container(
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     )
                   : DropdownButtonHideUnderline(
                       child: DropdownButton<SafetyTemplateModel>(
@@ -968,6 +1415,7 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                           );
                         }).toList(),
                         onChanged: (SafetyTemplateModel? newValue) {
+                          controller.clearValidationError('template');
                           controller.selectedTemplate.value = newValue;
                           if (newValue?.id != null) {
                             controller.fetchTemplateDetail(newValue!.id!);
@@ -1136,26 +1584,56 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
           const SizedBox(height: 14),
 
           // Type & Scope of Work
-          _buildFieldLabel('Type & Scope of Work *'),
+          Obx(() {
+            final scopeLabel =
+                controller.configuredLabels['scope_of_work'] ??
+                    'Type & Scope of Work';
+            return _buildFieldLabel('$scopeLabel *');
+          }),
           const SizedBox(height: 6),
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: TextField(
-              controller: controller.typeAndScopeCtrl,
-              maxLines: 2,
-              style: const TextStyle(fontSize: 12.5, color: Color(0xFF0F172A)),
-              decoration: const InputDecoration(
-                hintText: 'Enter description & scope of work...',
-                hintStyle: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                contentPadding: EdgeInsets.all(10),
-                border: InputBorder.none,
+          Obx(() {
+            final isInvalid =
+                controller.invalidFieldKey.value == 'type_scope';
+            return Container(
+              key: _typeScopeKey,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isInvalid
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFE2E8F0),
+                  width: isInvalid ? 1.6 : 1.0,
+                ),
               ),
-            ),
-          ),
+              child: TextField(
+                controller: controller.typeAndScopeCtrl,
+                focusNode: _typeScopeFocus,
+                maxLines: 2,
+                style:
+                    const TextStyle(fontSize: 12.5, color: Color(0xFF0F172A)),
+                decoration: const InputDecoration(
+                  hintText: 'Enter description & scope of work...',
+                  hintStyle:
+                      TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                  contentPadding: EdgeInsets.all(10),
+                  border: InputBorder.none,
+                ),
+              ),
+            );
+          }),
+
+          // Template-configured Extra Fields (e.g. equipment_machineries)
+          Obx(() {
+            final extraFields = controller.configuredExtraFields;
+            if (extraFields.isEmpty) return const SizedBox.shrink();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: extraFields
+                  .map((field) => _buildConfiguredExtraField(field))
+                  .toList(),
+            );
+          }),
 
           const SizedBox(height: 14),
 
@@ -1167,94 +1645,123 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
               // Wing Dropdown
               Expanded(
                 flex: 4,
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: Obx(
-                      () {
-                        if (controller.isProjectBuildingLoading.value) {
-                          return Row(
-                            children: const [
-                              SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Color(0xFFFF7A22),
+                child: Obx(
+                  () {
+                    final isInvalid =
+                        controller.invalidFieldKey.value == 'wing';
+                    return Container(
+                      key: _wingKey,
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isInvalid
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFFE2E8F0),
+                          width: isInvalid ? 1.6 : 1.0,
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: () {
+                          if (controller.isProjectBuildingLoading.value) {
+                            return Row(
+                              children: const [
+                                SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Color(0xFFFF7A22),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Loading...',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF94A3B8),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Loading...',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF94A3B8),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          );
-                        }
-
-                        String currentValue = controller.selectedWing.value;
-                        if (!controller.wingsList.contains(currentValue)) {
-                          currentValue = controller.wingsList.isNotEmpty
-                              ? controller.wingsList.first
-                              : 'Select Wing';
-                        }
-
-                        return DropdownButton<String>(
-                          isExpanded: true,
-                          value: currentValue,
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                              size: 18, color: Color(0xFF64748B)),
-                          items: controller.wingsList.map((String wing) {
-                            return DropdownMenuItem<String>(
-                              value: wing,
-                              child: Text(
-                                wing,
-                                style: const TextStyle(
-                                    fontSize: 12, color: Color(0xFF334155)),
-                              ),
+                              ],
                             );
-                          }).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              controller.selectedWing.value = val;
-                            }
-                          },
-                        );
-                      },
-                    ),
-                  ),
+                          }
+
+                          String currentValue = controller.selectedWing.value;
+                          if (!controller.wingsList.contains(currentValue)) {
+                            currentValue = controller.wingsList.isNotEmpty
+                                ? controller.wingsList.first
+                                : 'Select Wing';
+                          }
+
+                          return DropdownButton<String>(
+                            isExpanded: true,
+                            value: currentValue,
+                            icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: Color(0xFF64748B)),
+                            items: controller.wingsList.map((String wing) {
+                              return DropdownMenuItem<String>(
+                                value: wing,
+                                child: Text(
+                                  wing,
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Color(0xFF334155)),
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                controller.selectedWing.value = val;
+                                if (val != 'Select Wing' &&
+                                    val.trim().isNotEmpty &&
+                                    val != 'No buildings available') {
+                                  controller.clearValidationError('wing');
+                                }
+                              }
+                            },
+                          );
+                        }(),
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 8),
               // Floor
               Expanded(
                 flex: 3,
-                child: _buildTextInput(
-                  controller: controller.floorCtrl,
-                  hint: 'Floor',
-                  icon: Icons.stairs_outlined,
-                  height: 44,
-                ),
+                child: Obx(() => Container(
+                      key: _floorKey,
+                      child: _buildTextInput(
+                        controller: controller.floorCtrl,
+                        focusNode: _floorFocus,
+                        hint: 'Floor',
+                        icon: Icons.stairs_outlined,
+                        height: 44,
+                        hasError:
+                            controller.invalidFieldKey.value == 'floor',
+                      ),
+                    )),
               ),
               const SizedBox(width: 8),
               // Area / Flat
               Expanded(
                 flex: 4,
-                child: _buildTextInput(
-                  controller: controller.areaFlatCtrl,
-                  hint: 'Area / Flat',
-                  icon: Icons.meeting_room_outlined,
-                  height: 44,
-                ),
+                child: Obx(() => Container(
+                      key: _areaFlatKey,
+                      child: _buildTextInput(
+                        controller: controller.areaFlatCtrl,
+                        focusNode: _areaFlatFocus,
+                        hint: 'Area / Flat',
+                        icon: Icons.meeting_room_outlined,
+                        height: 44,
+                        hasError:
+                            controller.invalidFieldKey.value == 'area_flat',
+                      ),
+                    )),
               ),
             ],
           ),
@@ -1273,13 +1780,19 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                   children: [
                     _buildFieldLabel('Workmen Count *'),
                     const SizedBox(height: 6),
-                    _buildTextInput(
-                      controller: controller.workmenCountCtrl,
-                      hint: '0',
-                      icon: Icons.groups_outlined,
-                      keyboardType: TextInputType.number,
-                      height: 44,
-                    ),
+                    Obx(() => Container(
+                          key: _workmenKey,
+                          child: _buildTextInput(
+                            controller: controller.workmenCountCtrl,
+                            focusNode: _workmenFocus,
+                            hint: '0',
+                            icon: Icons.groups_outlined,
+                            keyboardType: TextInputType.number,
+                            height: 44,
+                            hasError: controller.invalidFieldKey.value ==
+                                'workmen_count',
+                          ),
+                        )),
                   ],
                 ),
               ),
@@ -1293,44 +1806,73 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                     _buildFieldLabel('Contractor *'),
                     const SizedBox(height: 6),
                     Obx(() {
-                      final isOther =
+                      final bool lockToPrefContractor =
+                          controller.isLockedContractor;
+                      final String lockedName =
+                          controller.rawContractorPref.value.trim();
+
+                      final List<String> dropdownOptions;
+                      if (lockToPrefContractor) {
+                        dropdownOptions = [lockedName];
+                      } else {
+                        dropdownOptions = [
+                          'Internal (Assigned to Internal Team)',
+                        ];
+                        for (final c in controller.contractorList) {
+                          final name = c.name?.trim() ?? '';
+                          if (name.isNotEmpty &&
+                              !dropdownOptions.contains(name) &&
+                              name.toLowerCase() != 'other') {
+                            dropdownOptions.add(name);
+                          }
+                        }
+                        dropdownOptions.add('Other');
+                      }
+
+                      final bool isOther = !lockToPrefContractor &&
                           controller.selectedContractor.value == 'Other';
 
-                      final List<String> dropdownOptions = [
-                        'Internal (Assigned to Internal Team)',
-                      ];
-                      for (final c in controller.contractorList) {
-                        final name = c.name?.trim() ?? '';
-                        if (name.isNotEmpty &&
-                            !dropdownOptions.contains(name) &&
-                            name.toLowerCase() != 'other') {
-                          dropdownOptions.add(name);
-                        }
-                      }
-                      dropdownOptions.add('Other');
-
-                      String currentVal = controller.selectedContractor.value;
+                      String currentVal = lockToPrefContractor
+                          ? lockedName
+                          : controller.selectedContractor.value;
                       if (!dropdownOptions.contains(currentVal)) {
                         currentVal = dropdownOptions.first;
                       }
 
+                      final bool isContractorInvalid =
+                          controller.invalidFieldKey.value == 'contractor';
                       return Container(
+                        key: _contractorKey,
                         height: 44,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isOther
-                                ? const Color(0xFFFF7A22)
-                                : const Color(0xFFE2E8F0),
-                            width: isOther ? 1.4 : 1.0,
+                            color: isContractorInvalid
+                                ? const Color(0xFFEF4444)
+                                : (isOther
+                                    ? const Color(0xFFFF7A22)
+                                    : const Color(0xFFE2E8F0)),
+                            width: isContractorInvalid
+                                ? 1.6
+                                : (isOther ? 1.4 : 1.0),
                           ),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             isExpanded: true,
                             value: currentVal,
+                            disabledHint: Text(
+                              lockedName,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF334155),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             icon: const Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 18,
@@ -1351,17 +1893,26 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                                 ),
                               );
                             }).toList(),
-                            onChanged: (val) {
-                              if (val != null) {
-                                controller.selectedContractor.value = val;
-                              }
-                            },
+                            onChanged: lockToPrefContractor
+                                ? null
+                                : (val) {
+                                    if (val != null) {
+                                      controller.selectedContractor.value = val;
+                                      controller
+                                          .clearValidationError('contractor');
+                                      if (val != 'Other') {
+                                        controller.clearValidationError(
+                                            'other_contractor');
+                                      }
+                                    }
+                                  },
                           ),
                         ),
                       );
                     }),
                     Obx(() {
-                      if (controller.selectedContractor.value != 'Other') {
+                      if (controller.isLockedContractor ||
+                          controller.selectedContractor.value != 'Other') {
                         return const SizedBox.shrink();
                       }
                       return Column(
@@ -1370,11 +1921,17 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                           const SizedBox(height: 10),
                           _buildFieldLabel('Enter Contractor Name *'),
                           const SizedBox(height: 6),
-                          _buildTextInput(
-                            controller: controller.otherContractorCtrl,
-                            hint: 'Enter Contractor Name',
-                            icon: Icons.business_outlined,
-                            height: 44,
+                          Container(
+                            key: _otherContractorKey,
+                            child: _buildTextInput(
+                              controller: controller.otherContractorCtrl,
+                              focusNode: _otherContractorFocus,
+                              hint: 'Enter Contractor Name',
+                              icon: Icons.business_outlined,
+                              height: 44,
+                              hasError: controller.invalidFieldKey.value ==
+                                  'other_contractor',
+                            ),
                           ),
                         ],
                       );
@@ -1395,7 +1952,25 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
           // Required PPEs
           _buildFieldLabel('Required PPEs *'),
           const SizedBox(height: 8),
-          _buildPpeChips(),
+          Obx(() {
+            final isPpeInvalid = controller.invalidFieldKey.value == 'ppes';
+            return Container(
+              key: _ppeKey,
+              width: double.infinity,
+              padding: isPpeInvalid ? const EdgeInsets.all(8) : EdgeInsets.zero,
+              decoration: isPpeInvalid
+                  ? BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFFEF4444),
+                        width: 1.5,
+                      ),
+                    )
+                  : null,
+              child: _buildPpeChips(),
+            );
+          }),
         ],
       ),
     );
@@ -1743,6 +2318,14 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
     return controller.questionComments[qId]!;
   }
 
+  TextEditingController _getTextAnswerController(int qId) {
+    if (!controller.questionTextAnswers.containsKey(qId)) {
+      controller.questionTextAnswers[qId] =
+          TextEditingController(text: controller.questionAnswers[qId] ?? '');
+    }
+    return controller.questionTextAnswers[qId]!;
+  }
+
   // ─── Single Question Card Item ────────────────────────────────
   Widget _buildQuestionItem(Questions q, int index, {bool showTbt = false}) {
     final qId = q.id ?? index;
@@ -1750,24 +2333,44 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
     final options = (q.options != null && q.options!.isNotEmpty)
         ? q.options!
         : ['YES', 'NO', 'N/A'];
+    final String qInputType = (q.rawJson?['input_type'] ??
+            q.inputType ??
+            q.type ??
+            'single_choice')
+        .toString()
+        .trim()
+        .toLowerCase();
+    final bool isTextQuestion =
+        qInputType == 'text' || qInputType == 'textarea';
 
     final commentCtrl = _getCommentController(qId);
+    final textAnswerCtrl =
+        isTextQuestion ? _getTextAnswerController(qId) : null;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+    return Obx(() {
+      final isInvalid =
+          controller.invalidFieldKey.value == 'question_$qId';
+      return Container(
+        key: _getQuestionKey(qId),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isInvalid
+                ? const Color(0xFFEF4444)
+                : const Color(0xFFE2E8F0),
+            width: isInvalid ? 1.6 : 1.1,
           ),
-        ],
-      ),
-      child: Column(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ─── 1. Question Header: Circle number + Text ──────────────────
@@ -1857,69 +2460,109 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
 
           const SizedBox(height: 14),
 
-          // ─── 2. Answer Selection: YES / NO / N/A ───────────────────────
-          Obx(() {
-            final currentAnswer = controller.questionAnswers[qId];
+          // ─── 2. Answer Input (Text Box or Single-Choice Options) ─────
+          if (isTextQuestion) ...[
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isInvalid
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFCBD5E1),
+                  width: isInvalid ? 1.4 : 1.0,
+                ),
+              ),
+              child: TextField(
+                controller: textAnswerCtrl,
+                minLines: 2,
+                maxLines: 4,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF0F172A),
+                ),
+                onChanged: (val) {
+                  controller.questionAnswers[qId] = val;
+                  if (val.trim().isNotEmpty) {
+                    controller.clearValidationError('question_$qId');
+                  }
+                },
+                decoration: const InputDecoration(
+                  isDense: true,
+                  hintText: 'Enter your answer...',
+                  hintStyle: TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)),
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+          ] else ...[
+            Obx(() {
+              final currentAnswer = controller.questionAnswers[qId];
 
-            return Row(
-              children: options.map((opt) {
-                final upper = opt.toUpperCase();
-                final isSelected = currentAnswer != null &&
-                    currentAnswer.toUpperCase() == upper;
+              return Row(
+                children: options.map((opt) {
+                  final upper = opt.toUpperCase();
+                  final isSelected = currentAnswer != null &&
+                      currentAnswer.toUpperCase() == upper;
 
-                Color activeColor = const Color(0xFF10B981);
-                Color unselectedBg = const Color(0xFFF0FDF4);
-                Color unselectedBorder = const Color(0xFFBBF7D0);
+                  Color activeColor = const Color(0xFF10B981);
+                  Color unselectedBg = const Color(0xFFF0FDF4);
+                  Color unselectedBorder = const Color(0xFFBBF7D0);
 
-                if (upper == 'NO') {
-                  activeColor = const Color(0xFFEF4444);
-                  unselectedBg = const Color(0xFFFEF2F2);
-                  unselectedBorder = const Color(0xFFFECACA);
-                } else if (upper == 'N/A' || upper == 'NA') {
-                  activeColor = const Color(0xFFF59E0B);
-                  unselectedBg = const Color(0xFFFFFBEB);
-                  unselectedBorder = const Color(0xFFFDE68A);
-                }
+                  if (upper == 'NO') {
+                    activeColor = const Color(0xFFEF4444);
+                    unselectedBg = const Color(0xFFFEF2F2);
+                    unselectedBorder = const Color(0xFFFECACA);
+                  } else if (upper == 'N/A' || upper == 'NA') {
+                    activeColor = const Color(0xFFF59E0B);
+                    unselectedBg = const Color(0xFFFFFBEB);
+                    unselectedBorder = const Color(0xFFFDE68A);
+                  }
 
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () {
-                      controller.questionAnswers[qId] = opt;
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected ? activeColor : unselectedBg,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isSelected ? activeColor : unselectedBorder,
-                          width: 1.2,
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () {
+                        controller.questionAnswers[qId] = opt;
+                        controller.clearValidationError('question_$qId');
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected ? activeColor : unselectedBg,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isSelected ? activeColor : unselectedBorder,
+                            width: 1.2,
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        opt,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? Colors.white
-                              : (upper == 'NO'
-                                  ? const Color(0xFFDC2626)
-                                  : upper == 'YES'
-                                      ? const Color(0xFF059669)
-                                      : const Color(0xFFD97706)),
+                        child: Text(
+                          opt,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: isSelected
+                                ? Colors.white
+                                : (upper == 'NO'
+                                    ? const Color(0xFFDC2626)
+                                    : upper == 'YES'
+                                        ? const Color(0xFF059669)
+                                        : const Color(0xFFD97706)),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
-            );
-          }),
+                  );
+                }).toList(),
+              );
+            }),
+          ],
 
           const SizedBox(height: 14),
 
@@ -2122,6 +2765,7 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
         ],
       ),
     );
+    });
   }
 
   // ─── Discussion & Logs Content Helper ─────────────────────────
@@ -2305,18 +2949,164 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
   }
 
   // ─── PPE Mobile Chips ─────────────────────────────────────────
+  Widget _buildConfiguredExtraField(Map<String, dynamic> field) {
+    final String key = field['key'].toString();
+    final String label = field['label'].toString();
+    final String fieldType = field['field_type'].toString();
+    final bool isRequired = field['required'] == true;
+    final String placeholder = field['placeholder'].toString();
+    final List<Map<String, String>> options =
+        (field['options'] as List? ?? [])
+            .whereType<Map>()
+            .map((e) => {
+                  'value': (e['value'] ?? '').toString(),
+                  'label': (e['label'] ?? e['value'] ?? '').toString(),
+                })
+            .toList();
+
+    final ctrl = controller.extraFieldControllers.putIfAbsent(
+      key,
+      () => TextEditingController(
+          text: (field['default_value'] ?? '').toString()),
+    );
+
+    return Padding(
+      key: _getExtraFieldKey(key),
+      padding: const EdgeInsets.only(top: 14),
+      child: Obx(() {
+        final bool isInvalid =
+            controller.invalidFieldKey.value == 'extra_field_$key';
+
+        if (fieldType == 'select' || fieldType == 'dropdown') {
+          final currentVal = controller.extraFieldSelectValues[key] ?? '';
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildFieldLabel(isRequired ? '$label *' : label),
+              const SizedBox(height: 6),
+              Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isInvalid
+                        ? const Color(0xFFEF4444)
+                        : const Color(0xFFE2E8F0),
+                    width: isInvalid ? 1.6 : 1.0,
+                  ),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: options.any((o) => o['value'] == currentVal)
+                        ? currentVal
+                        : null,
+                    hint: Text(
+                      placeholder.isNotEmpty
+                          ? placeholder
+                          : 'Select $label',
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF94A3B8)),
+                    ),
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                        size: 20, color: Color(0xFF64748B)),
+                    items: options.map((opt) {
+                      return DropdownMenuItem<String>(
+                        value: opt['value'],
+                        child: Text(
+                          opt['label'] ?? '',
+                          style: const TextStyle(
+                              fontSize: 12.5, color: Color(0xFF0F172A)),
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        ctrl.text = val;
+                        controller.extraFieldSelectValues[key] = val;
+                        controller.clearValidationError('extra_field_$key');
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+
+        final bool isNumber = fieldType == 'number' ||
+            fieldType == 'integer' ||
+            fieldType == 'decimal';
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildFieldLabel(isRequired ? '$label *' : label),
+            const SizedBox(height: 6),
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isInvalid
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFE2E8F0),
+                  width: isInvalid ? 1.6 : 1.0,
+                ),
+              ),
+              child: TextField(
+                controller: ctrl,
+                keyboardType: isNumber
+                    ? TextInputType.number
+                    : TextInputType.text,
+                maxLines: isNumber ? 1 : 2,
+                minLines: 1,
+                style:
+                    const TextStyle(fontSize: 12.5, color: Color(0xFF0F172A)),
+                onChanged: (val) {
+                  if (val.trim().isNotEmpty) {
+                    controller.clearValidationError('extra_field_$key');
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText: placeholder.isNotEmpty
+                      ? placeholder
+                      : 'Enter $label...',
+                  hintStyle:
+                      const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
   Widget _buildPpeChips() {
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: controller.defaultPpeList.map((ppe) {
-        return Obx(() {
+    return Obx(() {
+      final list = controller.activePpeList.isNotEmpty
+          ? controller.activePpeList
+          : controller.defaultPpeList;
+      return Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: list.map((ppe) {
           final isChecked = controller.selectedPpes[ppe] ?? false;
 
           return InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () {
-              controller.selectedPpes[ppe] = !isChecked;
+              final next = !isChecked;
+              controller.selectedPpes[ppe] = next;
+              if (next) {
+                controller.clearValidationError('ppes');
+              }
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
@@ -2360,9 +3150,9 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
               ),
             ),
           );
-        });
-      }).toList(),
-    );
+        }).toList(),
+      );
+    });
   }
 
   // ─── Permit Start Time & End Time Row ─────────────────────────
@@ -2370,35 +3160,44 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 320;
-        final startWidget = _buildTimeField(
-          label: 'Permit Start Time *',
-          hintSubtitle: 'Time when permit work will commence',
-          onTap: () async {
-            final initial = controller.permitStartTime.value ?? TimeOfDay.now();
-            final picked = await showTimePicker(
-              context: context,
-              initialTime: initial,
-            );
-            if (picked != null) {
-              controller.permitStartTime.value = picked;
-            }
-          },
+        final startWidget = Container(
+          key: _startTimeKey,
+          child: _buildTimeField(
+            label: 'Permit Start Time *',
+            hintSubtitle: 'Time when permit work will commence',
+            onTap: () async {
+              final initial =
+                  controller.permitStartTime.value ?? TimeOfDay.now();
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: initial,
+              );
+              if (picked != null) {
+                controller.permitStartTime.value = picked;
+                controller.clearValidationError('start_time');
+              }
+            },
+          ),
         );
 
-        final endWidget = _buildTimeField(
-          label: 'Permit End Time *',
-          hintSubtitle: 'Time when permit work will conclude',
-          onTap: () async {
-            final initial = controller.permitEndTime.value ??
-                (controller.permitStartTime.value ?? TimeOfDay.now());
-            final picked = await showTimePicker(
-              context: context,
-              initialTime: initial,
-            );
-            if (picked != null) {
-              controller.permitEndTime.value = picked;
-            }
-          },
+        final endWidget = Container(
+          key: _endTimeKey,
+          child: _buildTimeField(
+            label: 'Permit End Time *',
+            hintSubtitle: 'Time when permit work will conclude',
+            onTap: () async {
+              final initial = controller.permitEndTime.value ??
+                  (controller.permitStartTime.value ?? TimeOfDay.now());
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: initial,
+              );
+              if (picked != null) {
+                controller.permitEndTime.value = picked;
+                controller.clearValidationError('end_time');
+              }
+            },
+          ),
         );
 
         if (isNarrow) {
@@ -2466,6 +3265,9 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                 ? controller.displayStartTime
                 : controller.displayEndTime;
 
+            final isInvalid = controller.invalidFieldKey.value ==
+                (isStart ? 'start_time' : 'end_time');
+
             return Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -2473,9 +3275,12 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                 color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color:
-                      isSet ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
-                  width: isSet ? 1.2 : 1.0,
+                  color: isInvalid
+                      ? const Color(0xFFEF4444)
+                      : (isSet
+                          ? const Color(0xFF2563EB)
+                          : const Color(0xFFE2E8F0)),
+                  width: isInvalid ? 1.6 : (isSet ? 1.2 : 1.0),
                 ),
               ),
               child: Row(
@@ -2533,9 +3338,11 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
   Widget _buildTextInput({
     required TextEditingController controller,
     required String hint,
+    FocusNode? focusNode,
     IconData? icon,
     TextInputType keyboardType = TextInputType.text,
     double height = 44,
+    bool hasError = false,
   }) {
     return Container(
       height: height,
@@ -2543,10 +3350,14 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: hasError ? const Color(0xFFEF4444) : const Color(0xFFE2E8F0),
+          width: hasError ? 1.6 : 1.0,
+        ),
       ),
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
         keyboardType: keyboardType,
         style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
         decoration: InputDecoration(
@@ -2721,7 +3532,9 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
   }
 
   Widget _buildSingleSpecialSectionContainer(SpecialSection sec, int secIdx) {
-    final secKey = 'spec_sec_${sec.id ?? secIdx}';
+    final secKey = (sec.key != null && sec.key!.trim().isNotEmpty)
+        ? sec.key!.trim()
+        : 'spec_sec_${sec.id ?? secIdx}';
     final title = sec.title ?? sec.name ?? 'Special Permit Requirements';
 
     final isConditionalGroup = (sec.sectionType == 'conditional_group') ||
@@ -3146,53 +3959,148 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
     final cleanLabel = rawLabel.endsWith('*')
         ? rawLabel.substring(0, rawLabel.length - 1).trim()
         : rawLabel;
+    final bool isRequired = field['required'] == true;
     final fieldType = (field['field_type'] ?? field['type'] ?? 'text')
         .toString()
         .toLowerCase();
     final placeholder = field['placeholder']?.toString() ?? '';
     final fullFieldKey = '${secKey}_$key';
-
-    // Sub-conditional check (e.g. show_when: energy_to_be_isolated == 'other')
-    final showWhen = (field['show_when'] as Map<String, dynamic>?) ??
-        (field['showWhen'] as Map<String, dynamic>?);
-    if (showWhen != null) {
-      final targetField = showWhen['field']?.toString() ?? '';
-      final targetValue =
-          (showWhen['value'] ?? '').toString().toLowerCase().trim();
-      final parentCtrlVal = controller
-              .specialSectionValues['${secKey}_$targetField']?.text
-              .toLowerCase()
-              .trim() ??
-          '';
-      if (parentCtrlVal != targetValue) {
-        return const SizedBox.shrink();
-      }
-    }
+    final String errKey = 'special_${secKey}_$key';
 
     final ctrl = _getSpecialSectionTextController(fullFieldKey,
         defaultValue: field['default_value']?.toString() ?? '');
 
-    // 1. Select / Dropdown
-    if (fieldType == 'select' ||
-        fieldType == 'dropdown' ||
-        (field['options'] is List && (field['options'] as List).isNotEmpty)) {
-      final rawOptions = field['options'] as List? ?? [];
-      final List<Map<String, String>> optionsList = [];
-      for (final opt in rawOptions) {
-        if (opt is Map) {
-          optionsList.add({
-            'label': (opt['label'] ?? opt['value'] ?? '').toString(),
-            'value': (opt['value'] ?? opt['label'] ?? '').toString(),
-          });
-        } else if (opt != null) {
-          optionsList.add({
-            'label': opt.toString(),
-            'value': opt.toString(),
-          });
+    return Obx(() {
+      // Sub-conditional check (e.g. show_when: energy_to_be_isolated == 'other')
+      final showWhen = (field['show_when'] as Map<String, dynamic>?) ??
+          (field['showWhen'] as Map<String, dynamic>?);
+      if (showWhen != null) {
+        final targetField = showWhen['field']?.toString() ?? '';
+        final targetValue =
+            (showWhen['value'] ?? '').toString().toLowerCase().trim();
+        final parentVal = (controller
+                    .specialSectionSelectValues['${secKey}_$targetField'] ??
+                controller.specialSectionValues['${secKey}_$targetField']?.text ??
+                '')
+            .toLowerCase()
+            .trim();
+        if (parentVal != targetValue) {
+          return const SizedBox.shrink();
         }
       }
 
+      final String backendErrMsg =
+          controller.backendFieldErrors[errKey] ?? '';
+      final bool isInvalid =
+          controller.invalidFieldKey.value == errKey || backendErrMsg.isNotEmpty;
+
+      // 1. Select / Dropdown
+      if (fieldType == 'select' ||
+          fieldType == 'dropdown' ||
+          (field['options'] is List && (field['options'] as List).isNotEmpty)) {
+        final rawOptions = field['options'] as List? ?? [];
+        final List<Map<String, String>> optionsList = [];
+        for (final opt in rawOptions) {
+          if (opt is Map) {
+            optionsList.add({
+              'label': (opt['label'] ?? opt['value'] ?? '').toString(),
+              'value': (opt['value'] ?? opt['label'] ?? '').toString(),
+            });
+          } else if (opt != null) {
+            optionsList.add({
+              'label': opt.toString(),
+              'value': opt.toString(),
+            });
+          }
+        }
+
+        final selectedVal =
+            controller.specialSectionSelectValues[fullFieldKey] ?? ctrl.text;
+
+        return Column(
+          key: _getSpecialFieldKey(errKey),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                text: cleanLabel,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1E293B),
+                ),
+                children: [
+                  if (isRequired)
+                    const TextSpan(
+                      text: '\u00A0*',
+                      style: TextStyle(
+                        color: Color(0xFFEF4444),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isInvalid
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFCBD5E1),
+                  width: isInvalid ? 1.5 : 1.0,
+                ),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: optionsList.any((e) => e['value'] == selectedVal)
+                      ? selectedVal
+                      : null,
+                  hint: Text(
+                    placeholder.isNotEmpty ? placeholder : 'Select Option',
+                    style: const TextStyle(
+                        fontSize: 12.5, color: Color(0xFF64748B)),
+                  ),
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                      size: 20, color: Color(0xFF64748B)),
+                  items: optionsList.map((opt) {
+                    return DropdownMenuItem<String>(
+                      value: opt['value'],
+                      child: Text(
+                        opt['label']!,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      ctrl.text = val;
+                      controller.specialSectionValues[fullFieldKey] = ctrl;
+                      controller.specialSectionSelectValues[fullFieldKey] = val;
+                      controller.specialSectionToggles['${fullFieldKey}_toggle'] =
+                          true;
+                      controller.clearValidationError(errKey);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      // 2. Text Input (including name_signature, text, etc.)
       return Column(
+        key: _getSpecialFieldKey(errKey),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RichText(
@@ -3203,14 +4111,15 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF1E293B),
               ),
-              children: const [
-                TextSpan(
-                  text: ' *',
-                  style: TextStyle(
-                    color: Color(0xFFEF4444),
-                    fontWeight: FontWeight.w700,
+              children: [
+                if (isRequired)
+                  const TextSpan(
+                    text: '\u00A0*',
+                    style: TextStyle(
+                      color: Color(0xFFEF4444),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -3220,101 +4129,50 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFCBD5E1), width: 1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isInvalid
+                    ? const Color(0xFFEF4444)
+                    : const Color(0xFFCBD5E1),
+                width: isInvalid ? 1.5 : 1.0,
+              ),
             ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: optionsList.any((e) => e['value'] == ctrl.text)
-                    ? ctrl.text
-                    : null,
-                hint: Text(
-                  placeholder.isNotEmpty ? placeholder : 'Select Option',
-                  style:
-                      const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
-                ),
-                icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                    size: 20, color: Color(0xFF64748B)),
-                items: optionsList.map((opt) {
-                  return DropdownMenuItem<String>(
-                    value: opt['value'],
-                    child: Text(
-                      opt['label']!,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) {
-                    ctrl.text = val;
-                    controller.specialSectionValues[fullFieldKey] = ctrl;
-                    controller.specialSectionToggles['${fullFieldKey}_toggle'] =
-                        true;
-                  }
-                },
+            child: TextField(
+              controller: ctrl,
+              onChanged: (val) {
+                if (val.trim().isNotEmpty) {
+                  controller.clearValidationError(errKey);
+                }
+              },
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF0F172A),
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: placeholder.isNotEmpty ? placeholder : null,
+                hintStyle:
+                    const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 11),
               ),
             ),
           ),
+          if (backendErrMsg.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              backendErrMsg,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFDC2626),
+              ),
+            ),
+          ],
         ],
       );
-    }
-
-    // 2. Text Input (including name_signature, text, etc. - matching single web input box)
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            text: cleanLabel,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF1E293B),
-            ),
-            children: const [
-              TextSpan(
-                text: ' *',
-                style: TextStyle(
-                  color: Color(0xFFEF4444),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: const Color(0xFFCBD5E1), width: 1),
-          ),
-          child: TextField(
-            controller: ctrl,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF0F172A),
-            ),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: placeholder.isNotEmpty ? placeholder : null,
-              hintStyle:
-                  const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 11),
-            ),
-          ),
-        ),
-      ],
-    );
+    });
   }
 
   // ─── Helper to Resolve Gas / Special Section Rows ────────────
@@ -3442,6 +4300,22 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
             '-')
         .toString();
 
+    const standardGasKeys = [
+      'explosivity',
+      'carbon_monoxide',
+      'oxygen',
+      'carbon_dioxide',
+      'h2s',
+      'temperature',
+    ];
+    final String rowKey = (row['key'] ??
+            (index < standardGasKeys.length
+                ? standardGasKeys[index]
+                : 'row_$index'))
+        .toString()
+        .trim();
+    final String rowErrKey = 'special_row_${secKey}_$rowKey';
+
     final readingKey = '${secKey}_gas_${index}_reading';
     final remarkKey = '${secKey}_gas_${index}_remark';
 
@@ -3452,229 +4326,302 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
 
     final hasLimit = limit.isNotEmpty && limit != '-';
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 3,
-            offset: const Offset(0, 1),
+    return Obx(() {
+      final String backendErrMsg = controller.backendFieldErrors[rowErrKey] ??
+          controller.backendFieldErrors['special_row_gas_test_$rowKey'] ??
+          '';
+      final bool isRowInvalid =
+          controller.invalidFieldKey.value == rowErrKey ||
+              controller.invalidFieldKey.value ==
+                  'special_row_gas_test_$rowKey' ||
+              backendErrMsg.isNotEmpty;
+
+      return Container(
+        key: _getSpecialRowKey(rowErrKey),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isRowInvalid ? const Color(0xFFFFF5F5) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isRowInvalid
+                ? const Color(0xFFEF4444)
+                : const Color(0xFFE2E8F0),
+            width: isRowInvalid ? 1.5 : 1.0,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ─── Top Row: Number, Gas Name & Limit Chip ─────────────
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF7A22),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    '$sNo',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  gasName,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: hasLimit
-                      ? const Color(0xFFEFF6FF)
-                      : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: hasLimit
-                        ? const Color(0xFFBFDBFE)
-                        : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (hasLimit) ...[
-                      const Icon(Icons.verified_outlined,
-                          size: 11, color: Color(0xFF1D4ED8)),
-                      const SizedBox(width: 4),
-                    ],
-                    Text(
-                      hasLimit ? 'Limit: $limit' : 'Limit: -',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: hasLimit
-                            ? const Color(0xFF1D4ED8)
-                            : const Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          // ─── Inputs: Reading & Remark ──────────────────────────
-          Row(
-            children: [
-              // Reading Input
-              Expanded(
-                flex: 5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Reading *',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFCBD5E1)),
-                      ),
-                      child: TextField(
-                        controller: readingCtrl,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF0F172A),
-                        ),
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          hintText: 'e.g. 0% / 20.8%',
-                          hintStyle: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF94A3B8),
-                            fontWeight: FontWeight.normal,
-                          ),
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // Remark Input
-              Expanded(
-                flex: 5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Remark',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFCBD5E1)),
-                      ),
-                      child: TextField(
-                        controller: remarkCtrl,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF0F172A),
-                        ),
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          hintText: 'Add remark...',
-                          hintStyle: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF94A3B8),
-                          ),
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // ─── Carried Out By Contractor EHS Coordinator ─────────
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(6),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.015),
+              blurRadius: 3,
+              offset: const Offset(0, 1),
             ),
-            child: Row(
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ─── Top Row: Number, Gas Name & Limit Chip ─────────────
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Icon(Icons.shield_outlined,
-                    size: 12, color: Color(0xFF64748B)),
-                const SizedBox(width: 5),
-                const Text(
-                  'Carried Out By Contractor EHS Coordinator: ',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF64748B),
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: isRowInvalid
+                        ? const Color(0xFFDC2626)
+                        : const Color(0xFFFF7A22),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '$sNo',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
-                Text(
-                  carriedBy.isNotEmpty ? carriedBy : '-',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF334155),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    gasName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
+                    ),
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: hasLimit
+                        ? const Color(0xFFEFF6FF)
+                        : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: hasLimit
+                          ? const Color(0xFFBFDBFE)
+                          : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (hasLimit) ...[
+                        const Icon(Icons.verified_outlined,
+                            size: 11, color: Color(0xFF1D4ED8)),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        hasLimit ? 'Limit: $limit' : 'Limit: -',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: hasLimit
+                              ? const Color(0xFF1D4ED8)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
+
+            const SizedBox(height: 10),
+
+            // ─── Inputs: Reading & Remark ──────────────────────────
+            Row(
+              children: [
+                // Reading Input
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Reading *',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: isRowInvalid
+                              ? Colors.white
+                              : const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isRowInvalid
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFFCBD5E1),
+                            width: isRowInvalid ? 1.4 : 1.0,
+                          ),
+                        ),
+                        child: TextField(
+                          controller: readingCtrl,
+                          onChanged: (_) {
+                            controller.clearValidationError(rowErrKey);
+                            controller.clearValidationError(
+                                'special_row_gas_test_$rowKey');
+                          },
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F172A),
+                          ),
+                          decoration: const InputDecoration(
+                            isDense: true,
+                            hintText: 'e.g. 0% / 20.8%',
+                            hintStyle: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF94A3B8),
+                              fontWeight: FontWeight.normal,
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(width: 8),
+
+                // Remark Input
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Remark',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                        ),
+                        child: TextField(
+                          controller: remarkCtrl,
+                          onChanged: (_) {
+                            controller.clearValidationError(rowErrKey);
+                            controller.clearValidationError(
+                                'special_row_gas_test_$rowKey');
+                          },
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF0F172A),
+                          ),
+                          decoration: const InputDecoration(
+                            isDense: true,
+                            hintText: 'Add remark...',
+                            hintStyle: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF94A3B8),
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            if (backendErrMsg.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      size: 14,
+                      color: Color(0xFFDC2626),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        backendErrMsg,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF991B1B),
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 8),
+
+            // ─── Carried Out By Contractor EHS Coordinator ─────────
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.shield_outlined,
+                      size: 12, color: Color(0xFF64748B)),
+                  const SizedBox(width: 5),
+                  const Text(
+                    'Carried Out By Contractor EHS Coordinator: ',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                  Text(
+                    carriedBy.isNotEmpty ? carriedBy : '-',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   // ─── Special Section Fields Renderer ──────────────────────────
@@ -4249,6 +5196,19 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                       flex: 6,
                       child: ElevatedButton.icon(
                         onPressed: () {
+                          for (int i = 0;
+                              i < controller.tbtAttendanceRows.length;
+                              i++) {
+                            final ctrlName = controller
+                                .specialSectionValues['tbt_person_${i}_name']
+                                ?.text
+                                .trim();
+                            if (ctrlName != null && ctrlName.isNotEmpty) {
+                              controller.tbtAttendanceRows[i]['name'] =
+                                  ctrlName;
+                            }
+                          }
+                          controller.tbtAttendanceRows.refresh();
                           controller.isTbtAttendanceSaved.value = true;
                           Navigator.pop(ctx);
                           Get.snackbar(
@@ -4459,7 +5419,7 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                             () => Text(
                               controller.tbtDateOfTraining.value.isNotEmpty
                                   ? controller.tbtDateOfTraining.value
-                                  : 'MM/DD/YYYY',
+                                  : 'DD/MM/YYYY',
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -5169,72 +6129,177 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Declaration / Consent Checkbox
+          // 1. Declaration / Consent Tile
           Obx(
-            () => InkWell(
-              onTap: () {
-                controller.consentAccepted.toggle();
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Checkbox(
-                      value: controller.consentAccepted.value,
-                      activeColor: const Color(0xFFFF7A22),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
+            () {
+              final bool isAccepted = controller.consentAccepted.value;
+              final bool isConsentInvalid =
+                  controller.invalidFieldKey.value == 'consent';
+
+              final Color tileBg = isConsentInvalid
+                  ? const Color(0xFFFEF2F2)
+                  : (isAccepted
+                      ? const Color(0xFFF0FDF4)
+                      : const Color(0xFFF8FAFC));
+              final Color tileBorder = isConsentInvalid
+                  ? const Color(0xFFEF4444)
+                  : (isAccepted
+                      ? const Color(0xFFBBF7D0)
+                      : const Color(0xFFE2E8F0));
+
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: _consentKey,
+                  onTap: () {
+                    controller.consentAccepted.toggle();
+                    if (controller.consentAccepted.value) {
+                      controller.clearValidationError('consent');
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: tileBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: tileBorder,
+                        width: isConsentInvalid ? 1.5 : 1.1,
                       ),
-                      onChanged: (val) {
-                        if (val != null) {
-                          controller.consentAccepted.value = val;
-                        }
-                      },
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 22,
+                          height: 22,
+                          margin: const EdgeInsets.only(top: 1),
+                          decoration: BoxDecoration(
+                            color: isAccepted
+                                ? const Color(0xFFFF7A22)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: isAccepted
+                                  ? const Color(0xFFFF7A22)
+                                  : (isConsentInvalid
+                                      ? const Color(0xFFEF4444)
+                                      : const Color(0xFFCBD5E1)),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: isAccepted
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 15,
+                                  color: Colors.white,
+                                )
+                              : null,
+                        ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.verified_user_outlined,
+                                    size: 13,
+                                    color: isAccepted
+                                        ? const Color(0xFF16A34A)
+                                        : const Color(0xFF64748B),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    isAccepted
+                                        ? 'Safety Declaration Confirmed'
+                                        : 'Safety Declaration',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: isAccepted
+                                          ? const Color(0xFF15803D)
+                                          : const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              const Text.rich(
+                                TextSpan(
+                                  text:
+                                      'I hereby confirm and declare that all the required safety equipment, site precautions, and hazard controls have been physically checked and verified at site.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF1E293B),
+                                    height: 1.4,
+                                  ),
+                                  children: [
+                                    TextSpan(
+                                      text: '\u00A0*',
+                                      style: TextStyle(
+                                        color: Color(0xFFEF4444),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'I hereby confirm and declare that all the required safety equipment, site precautions, and hazard controls have been physically checked and verified at site. *',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1E293B),
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
 
           const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
           const SizedBox(height: 14),
 
           // 2. Maker Signature Section
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Applicant / Maker Signature *',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+              const Icon(Icons.draw_outlined,
+                  size: 15, color: Color(0xFF475569)),
+              const SizedBox(width: 6),
+              const Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    text: 'Applicant / Maker Signature',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
+                    ),
+                    children: [
+                      TextSpan(
+                        text: '\u00A0*',
+                        style: TextStyle(
+                          color: Color(0xFFEF4444),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Obx(() {
@@ -5243,41 +6308,75 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                     onTap: () {
                       controller.makerSignatureBytes.value = null;
                     },
-                    child: const Text(
-                      'Clear Signature',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFFEF4444),
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFFECACA)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.delete_outline_rounded,
+                              size: 12, color: Color(0xFFDC2626)),
+                          SizedBox(width: 4),
+                          Text(
+                            'Clear',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFDC2626),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
                 }
-                return const SizedBox.shrink();
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFFDE68A)),
+                  ),
+                  child: const Text(
+                    'Required',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFB45309),
+                    ),
+                  ),
+                );
               }),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
 
           Obx(() {
             final sigBytes = controller.makerSignatureBytes.value;
             if (sigBytes != null) {
               return Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFBBF7D0)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 100,
-                      height: 50,
-                      padding: const EdgeInsets.all(2),
+                      width: 104,
+                      height: 54,
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFF86EFAC)),
                       ),
                       child: Image.memory(
@@ -5286,30 +6385,30 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Row(
                             children: [
                               Icon(Icons.check_circle_rounded,
                                   size: 14, color: Color(0xFF16A34A)),
-                              SizedBox(width: 4),
+                              SizedBox(width: 5),
                               Text(
                                 'Signature Added',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF16A34A),
+                                  color: Color(0xFF15803D),
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: 2),
+                          SizedBox(height: 3),
                           Text(
-                            'Tap edit to re-sign',
+                            'Tap Edit to re-sign',
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: 11,
                               color: Color(0xFF64748B),
                             ),
                           ),
@@ -5318,22 +6417,30 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                     ),
                     InkWell(
                       onTap: () => _showMakerSignatureDialog(context),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(8),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 7),
+                            horizontal: 11, vertical: 7),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: const Color(0xFF86EFAC)),
                         ),
-                        child: const Text(
-                          'Edit',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF16A34A),
-                          ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.edit_outlined,
+                                size: 13, color: Color(0xFF16A34A)),
+                            SizedBox(width: 4),
+                            Text(
+                              'Edit',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF16A34A),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -5342,35 +6449,91 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
               );
             }
 
-            return InkWell(
-              onTap: () => _showMakerSignatureDialog(context),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7ED),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFFFED7AA),
-                    width: 1.2,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.draw_rounded,
-                        size: 18, color: Color(0xFFFF7A22)),
-                    SizedBox(width: 8),
-                    Text(
-                      'Provide Maker Signature',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFFF7A22),
-                      ),
+            final isSignatureInvalid =
+                controller.invalidFieldKey.value == 'signature';
+            return Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: _signatureKey,
+                onTap: () => _showMakerSignatureDialog(context),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isSignatureInvalid
+                          ? const [Color(0xFFFEF2F2), Color(0xFFFFF5F5)]
+                          : const [Color(0xFFFFF7ED), Color(0xFFFFFBF7)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
                     ),
-                  ],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSignatureInvalid
+                          ? const Color(0xFFEF4444)
+                          : const Color(0xFFFED7AA),
+                      width: isSignatureInvalid ? 1.6 : 1.2,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: isSignatureInvalid
+                              ? const Color(0xFFFEE2E2)
+                              : const Color(0xFFFFEDD5),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.draw_rounded,
+                          size: 19,
+                          color: isSignatureInvalid
+                              ? const Color(0xFFDC2626)
+                              : const Color(0xFFEA580C),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Provide Maker Signature',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: isSignatureInvalid
+                                    ? const Color(0xFFDC2626)
+                                    : const Color(0xFFEA580C),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Tap to open digital signature pad',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: isSignatureInvalid
+                                    ? const Color(0xFF991B1B)
+                                    : const Color(0xFF9A3412)
+                                        .withValues(alpha: 0.75),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: isSignatureInvalid
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFFEA580C),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -5393,127 +6556,314 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
       barrierDismissible: false,
       builder: (dlgContext) {
         return Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           insetPadding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-          child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(maxWidth: 520),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Applicant / Maker Signature',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                    InkWell(
-                      onTap: () {
-                        sigController.dispose();
-                        Navigator.pop(dlgContext);
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: const Icon(Icons.close_rounded,
-                          size: 20, color: Color(0xFF64748B)),
-                    ),
-                  ],
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, child) {
+              return Opacity(
+                opacity: value.clamp(0.0, 1.0),
+                child: Transform.scale(
+                  scale: 0.94 + (0.06 * value),
+                  child: child,
                 ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Draw your signature below and tap Save Signature.',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  height: 220,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+              );
+            },
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(maxWidth: 520),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.14),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Signature(
-                    controller: sigController,
-                    height: 220,
-                    backgroundColor: Colors.white,
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Top Header Banner
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFFFF7ED), Color(0xFFFFFFFF)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      border: Border(
+                        bottom: BorderSide(color: Color(0xFFF1F5F9)),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEDD5),
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: const Color(0xFFFED7AA)),
+                          ),
+                          child: const Icon(
+                            Icons.draw_rounded,
+                            size: 20,
+                            color: Color(0xFFEA580C),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Applicant / Maker Signature',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF0F172A),
+                                  letterSpacing: -0.1,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Draw your signature inside the pad below',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        InkWell(
+                          onTap: () {
+                            sigController.dispose();
+                            Navigator.pop(dlgContext);
+                          },
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(10),
+                              border:
+                                  Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => sigController.clear(),
-                      icon: const Icon(Icons.refresh_rounded, size: 14),
-                      label: const Text('Clear'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+
+                  // Signature Canvas Area
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Container(
+                        height: 220,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: const Color(0xFFCBD5E1), width: 1.2),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      16, 12, 16, 36),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Text(
+                                            'X',
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFFCBD5E1),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Container(
+                                              height: 1,
+                                              color: const Color(0xFFE2E8F0),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      const Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          'Sign above the line',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF94A3B8),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Signature(
+                              controller: sigController,
+                              height: 220,
+                              backgroundColor: Colors.transparent,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    OutlinedButton(
-                      onPressed: () {
-                        sigController.dispose();
-                        Navigator.pop(dlgContext);
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
-                        side: const BorderSide(color: Color(0xFFCBD5E1)),
-                      ),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (sigController.isEmpty) {
-                          Get.snackbar(
-                            'Signature Required',
-                            'Please draw your signature before saving.',
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: const Color(0xFFEF4444),
-                            colorText: Colors.white,
-                          );
-                          return;
-                        }
-                        final Uint8List? signatureBytes =
-                            await sigController.toPngBytes();
-                        if (signatureBytes != null) {
-                          controller.makerSignatureBytes.value = signatureBytes;
-                        }
-                        sigController.dispose();
-                        if (dlgContext.mounted) {
-                          Navigator.pop(dlgContext);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF7A22),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                      ),
-                      child: const Text(
-                        'Save Signature',
-                        style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w700),
+                  ),
+
+                  // Footer Actions
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFAFAFA),
+                      border: Border(
+                        top: BorderSide(color: Color(0xFFF1F5F9)),
                       ),
                     ),
-                  ],
-                ),
-              ],
+                    child: Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => sigController.clear(),
+                          icon: const Icon(Icons.refresh_rounded, size: 14),
+                          label: const Text(
+                            'Clear',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF475569),
+                            backgroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            minimumSize: const Size(0, 38),
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        OutlinedButton(
+                          onPressed: () {
+                            sigController.dispose();
+                            Navigator.pop(dlgContext);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF475569),
+                            backgroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            minimumSize: const Size(0, 38),
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            if (sigController.isEmpty) {
+                              Get.snackbar(
+                                'Signature Required',
+                                'Please draw your signature before saving.',
+                                snackPosition: SnackPosition.BOTTOM,
+                                backgroundColor: const Color(0xFFEF4444),
+                                colorText: Colors.white,
+                              );
+                              return;
+                            }
+                            final Uint8List? signatureBytes =
+                                await sigController.toPngBytes();
+                            if (signatureBytes != null) {
+                              controller.makerSignatureBytes.value =
+                                  signatureBytes;
+                              controller.clearValidationError('signature');
+                            }
+                            sigController.dispose();
+                            if (dlgContext.mounted) {
+                              Navigator.pop(dlgContext);
+                            }
+                          },
+                          icon: const Icon(
+                            Icons.check_rounded,
+                            size: 15,
+                            color: Colors.white,
+                          ),
+                          label: const Text(
+                            'Save Signature',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFFF7A22),
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            minimumSize: const Size(0, 38),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

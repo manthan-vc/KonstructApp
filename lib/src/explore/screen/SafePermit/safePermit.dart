@@ -12,14 +12,40 @@ class SafePermit extends StatefulWidget {
   State<SafePermit> createState() => _SafePermitState();
 }
 
-class _SafePermitState extends State<SafePermit> {
+class _SafePermitState extends State<SafePermit>
+    with SingleTickerProviderStateMixin {
   final SafePermitController controller = Get.put(SafePermitController());
   final TextEditingController _searchCtrl = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  late final AnimationController _entryController;
+  late final Animation<double> _headerFade;
+  late final Animation<Offset> _headerSlide;
+  late final Animation<double> _fabScale;
 
   @override
   void initState() {
     super.initState();
+    _entryController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+    _headerFade = CurvedAnimation(
+      parent: _entryController,
+      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
+    );
+    _headerSlide = Tween<Offset>(
+      begin: const Offset(0, -0.06),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _entryController,
+      curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
+    ));
+    _fabScale = CurvedAnimation(
+      parent: _entryController,
+      curve: const Interval(0.25, 1.0, curve: Curves.easeOutBack),
+    );
+    _entryController.forward();
+
     _scrollController.addListener(_onScroll);
     if (controller.permitList.isEmpty) {
       controller.fetchPermits(refreshWorkflow: false);
@@ -37,6 +63,7 @@ class _SafePermitState extends State<SafePermit> {
 
   @override
   void dispose() {
+    _entryController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchCtrl.dispose();
@@ -171,50 +198,109 @@ class _SafePermitState extends State<SafePermit> {
           actions: [
             // Download Register Action Button
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Get.snackbar(
-                    'Download Register',
-                    'Downloading PTW register report...',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: const Color(0xFF0F172A),
-                    colorText: Colors.white,
-                    margin: const EdgeInsets.all(16),
-                    borderRadius: 8,
-                    duration: const Duration(seconds: 2),
-                    icon: const Icon(Icons.file_download_outlined,
-                        color: Color(0xFF10B981)),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF059669),
-                  side: const BorderSide(color: Color(0xFFA7F3D0)),
-                  backgroundColor: const Color(0xFFECFDF5),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                  minimumSize: const Size(0, 30),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+              padding: const EdgeInsets.only(right: 12, top: 14, bottom: 14),
+              child: Obx(() {
+                final isDownloading = controller.isDownloadingRegister.value;
+                final isDone = controller.registerDownloadDone.value;
+
+                final Color bgColor = isDone
+                    ? const Color(0xFFDCFCE7)
+                    : (isDownloading
+                        ? const Color(0xFFF0FDF4)
+                        : const Color(0xFFECFDF5));
+                final Color borderColor = isDone
+                    ? const Color(0xFF4ADE80)
+                    : (isDownloading
+                        ? const Color(0xFF6EE7B7)
+                        : const Color(0xFFA7F3D0));
+                final Color fgColor = isDone
+                    ? const Color(0xFF15803D)
+                    : const Color(0xFF059669);
+
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: isDownloading
+                        ? null
+                        : () => controller.downloadRegisterExcel(),
+                    borderRadius: BorderRadius.circular(8),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: bgColor,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: AnimatedSize(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              transitionBuilder: (child, anim) =>
+                                  ScaleTransition(
+                                scale: anim,
+                                child: FadeTransition(
+                                    opacity: anim, child: child),
+                              ),
+                              child: isDownloading
+                                  ? SizedBox(
+                                      key: const ValueKey('loading'),
+                                      width: 13,
+                                      height: 13,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: fgColor,
+                                      ),
+                                    )
+                                  : isDone
+                                      ? Icon(
+                                          Icons.check_circle_rounded,
+                                          key: const ValueKey('done'),
+                                          size: 14,
+                                          color: fgColor,
+                                        )
+                                      : Icon(
+                                          Icons.file_download_outlined,
+                                          key: const ValueKey('idle'),
+                                          size: 14,
+                                          color: fgColor,
+                                        ),
+                            ),
+                            const SizedBox(width: 5),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 180),
+                              child: Text(
+                                isDownloading
+                                    ? 'Downloading...'
+                                    : (isDone
+                                        ? 'Downloaded'
+                                        : 'Download Register'),
+                                key: ValueKey(
+                                  isDownloading
+                                      ? 'lbl_loading'
+                                      : (isDone ? 'lbl_done' : 'lbl_idle'),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: fgColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                icon: const Icon(Icons.description_outlined, size: 13),
-                label: const Text(
-                  'Register',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+                );
+              }),
             ),
-            IconButton(
-              icon: const Icon(Icons.refresh_rounded,
-                  color: Color(0xFF475569), size: 20),
-              tooltip: "Refresh List",
-              onPressed: () => controller.refreshPermits(),
-            ),
-            const SizedBox(width: 4),
           ],
           bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1),
@@ -225,49 +311,70 @@ class _SafePermitState extends State<SafePermit> {
       body: Column(
         children: [
           // Primary Navigation Tabs: My Permits, Action Required, All / Closed
-          _buildPrimaryTabs(),
+          // _buildPrimaryTabs(),
 
           // Search & Filter Header
-          _buildSearchAndFilters(),
+          FadeTransition(
+            opacity: _headerFade,
+            child: SlideTransition(
+              position: _headerSlide,
+              child: _buildSearchAndFilters(),
+            ),
+          ),
 
           // Permit List Content
           Expanded(
             child: RefreshIndicator(
               color: const Color(0xFFEA580C),
-              onRefresh: () async => controller.refreshPermits(refreshWorkflow: true, isSilent: true),
+              onRefresh: () async => controller.refreshPermits(
+                  refreshWorkflow: true, isSilent: true),
               child: Obx(() {
+                Widget child;
                 if (controller.isLoading.value) {
-                  return _buildLoadingSkeleton();
-                }
-
-                if (controller.errorMessage.isNotEmpty &&
+                  child = KeyedSubtree(
+                    key: const ValueKey('permit_loading'),
+                    child: _buildLoadingSkeleton(),
+                  );
+                } else if (controller.errorMessage.isNotEmpty &&
                     controller.permitList.isEmpty) {
-                  return _buildErrorState();
+                  child = KeyedSubtree(
+                    key: const ValueKey('permit_error'),
+                    child: _buildErrorState(),
+                  );
+                } else {
+                  final items = controller.filteredPermitList;
+                  if (items.isEmpty) {
+                    child = KeyedSubtree(
+                      key: const ValueKey('permit_empty'),
+                      child: _buildEmptyState(),
+                    );
+                  } else {
+                    final bool showFooter = controller.isLoadingMore.value ||
+                        controller.hasMore.value;
+                    child = ListView.separated(
+                      key: const ValueKey('permit_list'),
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(
+                          left: 16, right: 16, top: 12, bottom: 90),
+                      itemCount: items.length + (showFooter ? 1 : 0),
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        if (index == items.length) {
+                          return _buildPaginationFooter();
+                        }
+                        final item = items[index];
+                        return _buildAnimatedPermitCard(item, index);
+                      },
+                    );
+                  }
                 }
 
-                final items = controller.filteredPermitList;
-
-                if (items.isEmpty) {
-                  return _buildEmptyState();
-                }
-
-                final bool showFooter = controller.isLoadingMore.value ||
-                    controller.hasMore.value;
-
-                return ListView.separated(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(
-                      left: 16, right: 16, top: 12, bottom: 90),
-                  itemCount: items.length + (showFooter ? 1 : 0),
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    if (index == items.length) {
-                      return _buildPaginationFooter();
-                    }
-                    final item = items[index];
-                    return _buildPermitCard(item);
-                  },
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: child,
                 );
               }),
             ),
@@ -278,28 +385,52 @@ class _SafePermitState extends State<SafePermit> {
         if (!controller.isMaker.value) {
           return const SizedBox.shrink();
         }
-        return FloatingActionButton.extended(
-          onPressed: () async {
-            await Get.to(() => RaiseSafePermit(
-                  templates: controller.templatesList,
-                  contractors: controller.apiContractorsList,
-                ));
-            controller.refreshPermits();
-          },
-          elevation: 3,
-          backgroundColor: const Color(0xFFEA580C),
-          icon: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
-          label: const Text(
-            "Raise Permit",
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-              letterSpacing: 0.2,
+        return ScaleTransition(
+          scale: _fabScale,
+          child: FloatingActionButton.extended(
+            onPressed: () async {
+              await Get.to(() => RaiseSafePermit(
+                    templates: controller.templatesList,
+                    contractors: controller.apiContractorsList,
+                  ));
+              controller.refreshPermits();
+            },
+            elevation: 3,
+            backgroundColor: const Color(0xFFEA580C),
+            icon: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
+            label: const Text(
+              "Raise Permit",
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildAnimatedPermitCard(Map<String, dynamic> item, int index) {
+    final int cappedIndex = index < 6 ? index : 0;
+    final double beginInterval = (cappedIndex * 0.07).clamp(0.0, 0.42);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('ptw_card_${item['id'] ?? index}'),
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: index < 6 ? 460 : 280),
+      curve: Interval(beginInterval, 1.0, curve: Curves.easeOutCubic),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - value) * 16),
+            child: child,
+          ),
+        );
+      },
+      child: _buildPermitCard(item),
     );
   }
 
@@ -431,6 +562,7 @@ class _SafePermitState extends State<SafePermit> {
   */
 
   // ─── Primary Navigation Tabs (All Permits, Action Required, My Permits, Closed) ──
+  /*
   Widget _buildPrimaryTabs() {
     return Container(
       color: Colors.white,
@@ -562,12 +694,13 @@ class _SafePermitState extends State<SafePermit> {
       ),
     );
   }
+  */
 
   // ─── Search & Quick Filter Chips ─────────────────────────────
   Widget _buildSearchAndFilters() {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 12),
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
       child: Column(
         children: [
           // Search & Filter Actions row
@@ -618,10 +751,11 @@ class _SafePermitState extends State<SafePermit> {
               ),
               const SizedBox(width: 8),
 
-              // Filter Button (Contractor & Date range)
+              // Filter Button (Type, Contractor & Date range)
               Obx(() {
                 final hasAdvancedFilter = controller
                         .fromDate.value.isNotEmpty ||
+                    controller.selectedTypeFilter.value != 'All Types' ||
                     controller.selectedContractor.value != 'All Contractors';
 
                 return InkWell(
@@ -672,9 +806,10 @@ class _SafePermitState extends State<SafePermit> {
               // Clear All Filters button (if active)
               Obx(() {
                 final isFiltered = controller.selectedStatusFilter.value !=
-                        'All' ||
+                        'Pending for Approval' ||
                     controller.searchQuery.isNotEmpty ||
                     controller.fromDate.value.isNotEmpty ||
+                    controller.selectedTypeFilter.value != 'All Types' ||
                     controller.selectedContractor.value != 'All Contractors';
                 if (!isFiltered) return const SizedBox.shrink();
 
@@ -683,8 +818,9 @@ class _SafePermitState extends State<SafePermit> {
                     _searchCtrl.clear();
                     controller.searchQuery.value = '';
                     controller.clearDateRange();
+                    controller.selectedTypeFilter.value = 'All Types';
                     controller.selectedContractor.value = 'All Contractors';
-                    controller.setStatusFilter('All');
+                    controller.setStatusFilter('Pending for Approval');
                   },
                   style: TextButton.styleFrom(
                     padding:
@@ -713,6 +849,7 @@ class _SafePermitState extends State<SafePermit> {
               final selected = controller.selectedStatusFilter.value;
 
               final filterTabs = [
+                /*
                 {
                   'key': 'All',
                   'label': 'All',
@@ -721,6 +858,7 @@ class _SafePermitState extends State<SafePermit> {
                   'color': const Color(0xFF0F172A),
                   'bg': const Color(0xFFF1F5F9),
                 },
+                */
                 {
                   'key': 'Pending for Approval',
                   'label': 'Pending for Approval',
@@ -866,9 +1004,20 @@ class _SafePermitState extends State<SafePermit> {
         (item['work_type'] ?? 'GENERAL WORK').toString().toUpperCase();
     final String status = item['status'] ?? 'Pending';
     final String subStatus = item['sub_status'] ?? status;
-    final String contractor = item['contractor'] ?? 'Internal';
+    final String rawContractor = (item['contractor'] ?? '').toString().trim();
+    final String contractor =
+        rawContractor.isNotEmpty ? rawContractor : 'Internal';
+    final String wing = (item['wing'] ?? '').toString().trim();
+    final String timeWindow = (item['time_window'] ?? '').toString().trim();
+    final bool isOverdue = item['is_overdue'] == true;
+    final String remainingTime =
+        (item['remaining_time'] ?? '').toString().trim();
+    final String startTimeDisplay =
+        (item['start_time_display'] ?? '').toString().trim();
     final String createdAt = item['created_at'] ?? '';
     final String waitingOn = item['waiting_on'] ?? '';
+    final String currentlyWith =
+        (item['currently_with'] ?? waitingOn).toString().trim();
     final int rejectionCount = item['rejection_count'] ?? 0;
     final String rejectionType = item['rejection_type'] ?? 'Approval Rejection';
     final int rejectionMax = item['rejection_max'] ?? 3;
@@ -896,14 +1045,15 @@ class _SafePermitState extends State<SafePermit> {
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
-          onTap: () {
+          onTap: () async {
             if (item['id'] != null) {
-              Navigator.push(
+              await Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (_) => RaiseSafePermitDetails(permitId: item['id']),
                 ),
               );
+              controller.refreshPermits(refreshWorkflow: true, isSilent: true);
             }
           },
           child: Padding(
@@ -952,45 +1102,61 @@ class _SafePermitState extends State<SafePermit> {
                     ),
                     const SizedBox(width: 8),
 
-                    // View Action Pill Button
-                    InkWell(
-                      borderRadius: BorderRadius.circular(6),
-                      onTap: () {
-                        if (item['id'] != null) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  RaiseSafePermitDetails(permitId: item['id']),
+                    // View / Action Pill Button
+                    Obx(() {
+                      final bool showAction =
+                          controller.canUserTakeAction(item);
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () async {
+                          if (item['id'] != null) {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    RaiseSafePermitDetails(permitId: item['id']),
+                              ),
+                            );
+                            controller.refreshPermits(
+                                refreshWorkflow: true, isSilent: true);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 3.5),
+                          decoration: BoxDecoration(
+                            color: showAction
+                                ? const Color(0xFFFFF7ED)
+                                : const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: showAction
+                                  ? const Color(0xFFFED7AA)
+                                  : const Color(0xFFBFDBFE),
                             ),
-                          );
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 3.5),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFBFDBFE)),
-                        ),
-                        child: const Text(
-                          'View',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF2563EB),
+                          ),
+                          child: Text(
+                            showAction ? 'Action' : 'View',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: showAction
+                                  ? const Color(0xFFEA580C)
+                                  : const Color(0xFF2563EB),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    }),
                   ],
                 ),
 
                 const SizedBox(height: 10),
 
-                // Tags Row: Contractor & PTW Number
-                Row(
+                // Tags Row: Contractor, Wing & PTW Number
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     // Contractor Tag (e.g. 👤 Internal)
                     Container(
@@ -1018,42 +1184,245 @@ class _SafePermitState extends State<SafePermit> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
 
-                    // PTW No Tag (e.g. 📄 PTW No.: ADL-AN-PTW-GW-82)
-                    Expanded(
-                      child: Container(
+                    // Wing Tag (e.g. 🏢 Wing: Tower 1)
+                    if (wing.isNotEmpty)
+                      Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(5),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.description_outlined,
+                            const Icon(Icons.apartment_rounded,
                                 size: 13, color: Color(0xFF475569)),
                             const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                "PTW No.: $ptwNo",
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF334155),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  const TextSpan(
+                                    text: 'Wing: ',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: wing,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
+
+                    // PTW No Tag (e.g. 📄 PTW No.: ADL-AN-PTW-GW-1329)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.description_outlined,
+                              size: 13, color: Color(0xFF475569)),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              "PTW No.: $ptwNo",
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF334155),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
+
+                if (currentlyWith.isNotEmpty ||
+                    timeWindow.isNotEmpty ||
+                    isOverdue ||
+                    remainingTime.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (currentlyWith.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.manage_accounts_outlined,
+                                  size: 13, color: Color(0xFF475569)),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: RichText(
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  text: TextSpan(
+                                    children: [
+                                      const TextSpan(
+                                        text: 'Currently With: ',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: currentlyWith,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF0F172A),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (timeWindow.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: isOverdue
+                                ? const Color(0xFFFEF2F2)
+                                : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                              color: isOverdue
+                                  ? const Color(0xFFFECACA)
+                                  : const Color(0xFFE2E8F0),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.access_time_rounded,
+                                size: 13,
+                                color: isOverdue
+                                    ? const Color(0xFFDC2626)
+                                    : const Color(0xFF475569),
+                              ),
+                              const SizedBox(width: 4),
+                              RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: 'Time: ',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: isOverdue
+                                            ? const Color(0xFF991B1B)
+                                            : const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: timeWindow,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: isOverdue
+                                            ? const Color(0xFFDC2626)
+                                            : const Color(0xFF0F172A),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (isOverdue)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: const Color(0xFFFECACA)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.error_outline_rounded,
+                                  size: 13, color: Color(0xFFDC2626)),
+                              SizedBox(width: 4),
+                              Text(
+                                'Overdue',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFDC2626),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (remainingTime.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFBEB),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFFDE68A)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.access_time_rounded,
+                                  size: 13, color: Color(0xFFD97706)),
+                              const SizedBox(width: 4),
+                              Text(
+                                remainingTime,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFB45309),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
 
                 const SizedBox(height: 10),
 
@@ -1136,66 +1505,14 @@ class _SafePermitState extends State<SafePermit> {
                       ],
                     ),
                   ),
-                ] else if (status == 'Issued') ...[
+                ] else ...[
                   Text(
-                    issuedDate.isNotEmpty ? issuedDate : createdAt,
+                    'Start Time: ${startTimeDisplay.isNotEmpty ? startTimeDisplay : (issuedDate.isNotEmpty ? issuedDate : createdAt)}',
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: Color(0xFF64748B),
                       fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ] else ...[
-                  // Pending for Approval / Pending for Closer
-                  Row(
-                    children: [
-                      Text(
-                        createdAt,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      if (waitingOn.isNotEmpty) ...[
-                        const SizedBox(width: 6),
-                        const Text(
-                          "·",
-                          style: TextStyle(
-                            color: Color(0xFF94A3B8),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: RichText(
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            text: TextSpan(
-                              children: [
-                                const TextSpan(
-                                  text: "Waiting on: ",
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF64748B),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: waitingOn,
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF334155),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
                   ),
                 ],
 
@@ -1213,116 +1530,145 @@ class _SafePermitState extends State<SafePermit> {
                 ],
 
                 // Action Buttons matching Screenshot:
-                // 1) Issued: [Request Closure] (Orange button)
-                if (status == 'Issued' || canRequestClosure) ...[
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 32,
-                    child: ElevatedButton(
-                      onPressed: () => _showRequestClosureDialog(
-                        context,
-                        permitId: item['id'],
-                        ptwNo: ptwNo,
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEA580C),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 0),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
+                // 1) Issued: [Request Closure] (Orange button) - Maker only
+                if (status == 'Issued' || canRequestClosure)
+                  Obx(() {
+                    if (!controller.isMaker.value) {
+                      return const SizedBox.shrink();
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          height: 32,
+                          child: ElevatedButton(
+                            onPressed: () => _showRequestClosureDialog(
+                              context,
+                              permitId: item['id'],
+                              ptwNo: ptwNo,
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFEA580C),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            child: const Text(
+                              'Request Closure',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'Request Closure',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                      ],
+                    );
+                  }),
 
                 // 2) Closed: [Download Report] (Green) & [Download TBT Attendance] (Purple)
                 if (status == 'Closed') ...[
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      SizedBox(
-                        height: 32,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Get.snackbar(
-                              'Download Report',
-                              'Downloading PTW Report ($ptwNo)...',
-                              snackPosition: SnackPosition.BOTTOM,
-                              backgroundColor: const Color(0xFF047857),
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(16),
-                              borderRadius: 8,
-                              icon: const Icon(Icons.file_download_outlined,
-                                  color: Colors.white),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF059669),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 0),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
+                  Obx(() {
+                    final activeKey = controller.downloadingPermitKey.value;
+                    final isReportLoading =
+                        activeKey == '${item['id']}_report';
+                    final isTbtLoading =
+                        activeKey == '${item['id']}_tbt-attendance-report';
+
+                    return Row(
+                      children: [
+                        SizedBox(
+                          height: 32,
+                          child: ElevatedButton(
+                            onPressed: isReportLoading
+                                ? null
+                                : () {
+                                    controller.downloadPermitReport(
+                                      permitId: item['id'],
+                                      ptwNo: ptwNo,
+                                    );
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF059669),
+                              disabledBackgroundColor:
+                                  const Color(0xFF059669).withValues(alpha: 0.7),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                             ),
-                          ),
-                          child: const Text(
-                            'Download Report',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        height: 32,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Get.snackbar(
-                              'TBT Attendance',
-                              'Downloading TBT Attendance ($ptwNo)...',
-                              snackPosition: SnackPosition.BOTTOM,
-                              backgroundColor: const Color(0xFF6D28D9),
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(16),
-                              borderRadius: 8,
-                              icon: const Icon(Icons.people_outline_rounded,
-                                  color: Colors.white),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF7C3AED),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 0),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                          child: const Text(
-                            'Download TBT Attendance',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            child: isReportLoading
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Download Report',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          height: 32,
+                          child: ElevatedButton(
+                            onPressed: isTbtLoading
+                                ? null
+                                : () {
+                                    controller.downloadTbtAttendanceReport(
+                                      permitId: item['id'],
+                                      ptwNo: ptwNo,
+                                    );
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF7C3AED),
+                              disabledBackgroundColor:
+                                  const Color(0xFF7C3AED).withValues(alpha: 0.7),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            child: isTbtLoading
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Download TBT Attendance',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
                 ],
 
                 // 3) Rejected: [Resubmit] (Blue button)
@@ -1331,16 +1677,18 @@ class _SafePermitState extends State<SafePermit> {
                   SizedBox(
                     height: 32,
                     child: ElevatedButton(
-                      onPressed: () {
-                        Get.snackbar(
-                          'Resubmit',
-                          'Opening resubmission form for $ptwNo...',
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: const Color(0xFF2563EB),
-                          colorText: Colors.white,
-                          margin: const EdgeInsets.all(16),
-                          borderRadius: 8,
-                        );
+                      onPressed: () async {
+                        if (item['id'] != null) {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  RaiseSafePermitDetails(permitId: item['id']),
+                            ),
+                          );
+                          controller.refreshPermits(
+                              refreshWorkflow: true, isSilent: true);
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2563EB),
@@ -1904,12 +2252,19 @@ class _SafePermitState extends State<SafePermit> {
 
   // ─── Empty State ──────────────────────────────────────────────
   Widget _buildEmptyState() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(32),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 64).clamp(0.0, double.infinity),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
             Container(
               padding: const EdgeInsets.all(18),
               decoration: const BoxDecoration(
@@ -1945,7 +2300,10 @@ class _SafePermitState extends State<SafePermit> {
               onPressed: () {
                 _searchCtrl.clear();
                 controller.searchQuery.value = '';
-                controller.selectedStatusFilter.value = 'All';
+                controller.clearDateRange();
+                controller.selectedTypeFilter.value = 'All Types';
+                controller.selectedContractor.value = 'All Contractors';
+                controller.setStatusFilter('Pending for Approval');
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFFEA580C),
@@ -1959,7 +2317,10 @@ class _SafePermitState extends State<SafePermit> {
             ),
           ],
         ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -2028,10 +2389,19 @@ class _SafePermitState extends State<SafePermit> {
     );
   }
 
-  // ─── Contractor & Date Range Filter Bottom Sheet ─────────────
+  // ─── Type, Contractor & Date Range Filter Bottom Sheet ───────
   void _showFilterBottomSheet(BuildContext context) {
+    if (controller.templatesList.isEmpty &&
+        !controller.isTemplatesLoading.value) {
+      controller.fetchTemplates();
+    }
+    if (controller.apiContractorsList.isEmpty &&
+        !controller.isContractorsLoading.value) {
+      controller.fetchContractors();
+    }
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -2066,6 +2436,87 @@ class _SafePermitState extends State<SafePermit> {
                   const Divider(height: 1, color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 16),
 
+                  // Type Dropdown
+                  const Text(
+                    'Type',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF475569),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Obx(() {
+                    final typeOptions = controller.workTypes.isNotEmpty
+                        ? controller.workTypes
+                        : <String>['All Types'];
+                    final safeTypeVal = typeOptions
+                            .contains(controller.selectedTypeFilter.value)
+                        ? controller.selectedTypeFilter.value
+                        : 'All Types';
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
+                      ),
+                      child: controller.isTemplatesLoading.value &&
+                              typeOptions.length <= 1
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xFFEA580C),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Loading permit types...',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: safeTypeVal,
+                                isExpanded: true,
+                                items: typeOptions.map((t) {
+                                  return DropdownMenuItem<String>(
+                                    value: t,
+                                    child: Text(
+                                      t,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFF0F172A),
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setModalState(() {
+                                      controller.selectedTypeFilter.value = val;
+                                    });
+                                  }
+                                },
+                              ),
+                            ),
+                    );
+                  }),
+                  const SizedBox(height: 16),
+
                   // Contractor Dropdown
                   const Text(
                     'Contractor',
@@ -2077,6 +2528,15 @@ class _SafePermitState extends State<SafePermit> {
                   ),
                   const SizedBox(height: 6),
                   Obx(() {
+                    final contractorOptions =
+                        controller.contractorsList.isNotEmpty
+                            ? controller.contractorsList
+                            : <String>['All Contractors'];
+                    final safeContractorVal = contractorOptions
+                            .contains(controller.selectedContractor.value)
+                        ? controller.selectedContractor.value
+                        : 'All Contractors';
+
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
@@ -2084,31 +2544,57 @@ class _SafePermitState extends State<SafePermit> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFCBD5E1)),
                       ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: controller.selectedContractor.value,
-                          isExpanded: true,
-                          items: controller.contractorsList.map((c) {
-                            return DropdownMenuItem<String>(
-                              value: c,
-                              child: Text(
-                                c,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Color(0xFF0F172A),
-                                ),
+                      child: controller.isContractorsLoading.value &&
+                              contractorOptions.length <= 1
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xFFEA580C),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Loading contractors...',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            );
-                          }).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              setModalState(() {
-                                controller.selectedContractor.value = val;
-                              });
-                            }
-                          },
-                        ),
-                      ),
+                            )
+                          : DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: safeContractorVal,
+                                isExpanded: true,
+                                items: contractorOptions.map((c) {
+                                  return DropdownMenuItem<String>(
+                                    value: c,
+                                    child: Text(
+                                      c,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFF0F172A),
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setModalState(() {
+                                      controller.selectedContractor.value = val;
+                                    });
+                                  }
+                                },
+                              ),
+                            ),
                     );
                   }),
                   const SizedBox(height: 16),
@@ -2211,6 +2697,7 @@ class _SafePermitState extends State<SafePermit> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () {
+                            controller.selectedTypeFilter.value = 'All Types';
                             controller.selectedContractor.value =
                                 'All Contractors';
                             controller.clearDateRange();

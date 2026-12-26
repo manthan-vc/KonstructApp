@@ -7,6 +7,7 @@ import 'package:konstruct/src/explore/myMIRs/my_mirs_screen.dart';
 import 'package:konstruct/src/explore/screen/EditImage/edit_image_screen.dart';
 import 'package:konstruct/src/explore/screen/Ncr/ncr.dart';
 import 'package:konstruct/src/explore/screen/NewHoto/newHoto.dart';
+import 'package:konstruct/src/explore/screen/NewSafetyObservation/newSafetyObservation.dart';
 import 'package:konstruct/src/explore/screen/SafePermit/safePermit.dart';
 import 'package:konstruct/src/explore/screen/new_forms/screen/new_form_screen.dart';
 import 'package:konstruct/src/explore/screen/observation/observation_list_items_screen.dart';
@@ -69,8 +70,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
         color: const Color(0xFFDB2777),
         description: 'Safety Observations & Hazards',
         onTap: () {
+          // Get.to(
+          //   () => const SafetyObservation(),
+          //   transition: Transition.cupertino,
+          // );
           Get.to(
-            () => const SafetyObservation(),
+            () => const NewSafetyObservation(),
             transition: Transition.cupertino,
           );
         },
@@ -132,32 +137,32 @@ class _ExploreScreenState extends State<ExploreScreen> {
           );
         },
       ),
-      _ExploreModuleItem(
-        title: 'Training & Events',
-        tag: 'EVENTS',
-        icon: Icons.event_available_rounded,
-        color: const Color(0xFF0D9488),
-        description: 'Schedule and join events',
-        onTap: () {
-          Get.to(
-            () => TrainingEventScreen(),
-            transition: Transition.cupertino,
-          );
-        },
-      ),
-      _ExploreModuleItem(
-        title: 'Incident Report',
-        tag: 'REPORT',
-        icon: Icons.warning_amber_rounded,
-        color: const Color(0xFFDC2626),
-        description: 'Report safety incidents',
-        onTap: () {
-          Get.to(
-            () => IncidentReportScreen(),
-            transition: Transition.cupertino,
-          );
-        },
-      ),
+      // _ExploreModuleItem(
+      //   title: 'Training & Events',
+      //   tag: 'EVENTS',
+      //   icon: Icons.event_available_rounded,
+      //   color: const Color(0xFF0D9488),
+      //   description: 'Schedule and join events',
+      //   onTap: () {
+      //     Get.to(
+      //       () => TrainingEventScreen(),
+      //       transition: Transition.cupertino,
+      //     );
+      //   },
+      // ),
+      // _ExploreModuleItem(
+      //   title: 'Incident Report',
+      //   tag: 'REPORT',
+      //   icon: Icons.warning_amber_rounded,
+      //   color: const Color(0xFFDC2626),
+      //   description: 'Report safety incidents',
+      //   onTap: () {
+      //     Get.to(
+      //       () => IncidentReportScreen(),
+      //       transition: Transition.cupertino,
+      //     );
+      //   },
+      // ),
       _ExploreModuleItem(
         title: 'MIR',
         tag: 'MATERIAL',
@@ -184,19 +189,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
           );
         },
       ),
-      _ExploreModuleItem(
-        title: 'HOTO',
-        tag: 'HANDOVER',
-        icon: Icons.handshake_outlined,
-        color: const Color(0xFFBE185D),
-        description: 'Handover & takeover checklists',
-        onTap: () {
-          Get.to(
-            () => const NewHoto(),
-            transition: Transition.cupertino,
-          );
-        },
-      ),
+
+      // _ExploreModuleItem(
+      //   title: 'HOTO',
+      //   tag: 'HANDOVER',
+      //   icon: Icons.handshake_outlined,
+      //   color: const Color(0xFFBE185D),
+      //   description: 'Handover & takeover checklists',
+      //   onTap: () {
+      //     Get.to(
+      //       () => const NewHoto(),
+      //       transition: Transition.cupertino,
+      //     );
+      //   },
+      // ),
       // _ExploreModuleItem(
       //   title: 'HOTO',
       //   tag: 'HANDOVER',
