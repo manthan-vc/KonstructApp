@@ -139,6 +139,9 @@ class RaiseSafePermitDetailsController extends GetxController {
   var isSubmittingAction = false.obs;
   var lastActionError = ''.obs;
   var showRejectRemarkHighlight = false.obs;
+  var closureOverallRemarks = ''.obs;
+  final closureReviewPhotos = <File>[].obs;
+  var showClosureRejectHighlight = false.obs;
 
   Future<void> fetchPermitDetails(dynamic permitId) async {
     if (permitId == null) return;
@@ -152,6 +155,9 @@ class RaiseSafePermitDetailsController extends GetxController {
       resubmissionComments.clear();
       resubmissionAnswers.clear();
       showRejectRemarkHighlight.value = false;
+      closureOverallRemarks.value = '';
+      closureReviewPhotos.clear();
+      showClosureRejectHighlight.value = false;
       permitDetail.value = null;
     }
 
@@ -702,6 +708,14 @@ class RaiseSafePermitDetailsController extends GetxController {
   bool get isClosed => currentStatus.toLowerCase() == 'closed';
   bool get isPermitClosed => isClosed;
   bool get isIssued => currentStatus.toLowerCase() == 'issued';
+  bool get isClosureInProgress {
+    final s = currentStatus.toLowerCase().trim();
+    return s == 'closure_in_progress' ||
+        s.replaceAll('_', ' ') == 'closure in progress' ||
+        s.contains('closure') ||
+        s.contains('closer');
+  }
+
   bool get isRejected =>
       currentStatus.toLowerCase().trim().contains('reject');
   bool get isCancelled => currentStatus.toLowerCase() == 'cancelled';
@@ -2012,6 +2026,151 @@ class RaiseSafePermitDetailsController extends GetxController {
     }
   }
 
+  String _formatClosureLogTimestamp(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return '';
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed == null) return trimmed;
+    final local = parsed.toLocal();
+    final dd = local.day.toString().padLeft(2, '0');
+    final mm = local.month.toString().padLeft(2, '0');
+    final yyyy = local.year.toString();
+    final hour24 = local.hour;
+    final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
+    final min = local.minute.toString().padLeft(2, '0');
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    return '$dd/$mm/$yyyy • ${hour12.toString().padLeft(2, '0')}:$min $period';
+  }
+
+  /// Extracts Maker Closure Request & prior closure-stage remarks from workflow_logs
+  List<Map<String, String>> get closurePriorRemarks {
+    final List<Map<String, String>> items = [];
+    final logs = permitDetail.value?['workflow_logs'];
+    if (logs is List) {
+      for (final log in logs) {
+        if (log is! Map) continue;
+        final action = (log['action'] ?? '').toString().toLowerCase().trim();
+        final statusTo =
+            (log['status_to'] ?? '').toString().toLowerCase().trim();
+        final statusFrom =
+            (log['status_from'] ?? '').toString().toLowerCase().trim();
+        final stageType = (log['stage_type'] ?? log['phase'] ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+        final bool isClosureLog = action == 'request_closure' ||
+            action.contains('closure') ||
+            statusTo.contains('closure') ||
+            statusFrom.contains('closure') ||
+            stageType.contains('closure');
+        if (!isClosureLog) continue;
+
+        final remark = (log['remarks'] ??
+                log['remark'] ??
+                log['comment'] ??
+                log['comments'] ??
+                '')
+            .toString()
+            .trim();
+        if (remark.isEmpty && action != 'request_closure') continue;
+
+        final actor = (log['performed_by_name'] ??
+                log['actor_name'] ??
+                log['user_name'] ??
+                applicantName)
+            .toString()
+            .trim();
+        final groupName =
+            (log['actor_group_name'] ?? log['actor_group_code'] ?? '')
+                .toString()
+                .trim();
+        final String badge = action == 'request_closure'
+            ? 'Closure Requested By / Maker'
+            : (groupName.isNotEmpty
+                ? groupName.replaceAll('_', ' ')
+                : (action == 'reject'
+                    ? 'Closure Rejected'
+                    : (action == 'approve'
+                        ? 'Closure Approved'
+                        : 'Closure Update')));
+        final rawTime = (log['performed_at_display'] ??
+                log['signed_at_display'] ??
+                log['performed_at'] ??
+                log['created_at'] ??
+                '')
+            .toString();
+
+        items.add({
+          'actor': actor.isNotEmpty ? actor : 'Maker',
+          'badge': badge,
+          'time': _formatClosureLogTimestamp(rawTime),
+          'remark': remark.isNotEmpty ? remark : 'Closure requested by Maker.',
+          'action': action,
+        });
+      }
+    }
+
+    if (items.isEmpty) {
+      final fallbackRemark = (permitDetail.value?['closure_remarks'] ??
+              permitDetail.value?['closure_request_remarks'] ??
+              permitDetail.value?['remarks'] ??
+              '')
+          .toString()
+          .trim();
+      final fallbackActor =
+          (permitDetail.value?['closure_requested_by_name'] ?? applicantName)
+              .toString()
+              .trim();
+      final fallbackTime = (permitDetail.value?['closure_requested_at_display'] ??
+              permitDetail.value?['closure_requested_at'] ??
+              '')
+          .toString();
+      if (fallbackRemark.isNotEmpty || isClosureInProgress) {
+        items.add({
+          'actor': fallbackActor.isNotEmpty ? fallbackActor : 'Maker',
+          'badge': 'Closure Requested By / Maker',
+          'time': _formatClosureLogTimestamp(fallbackTime),
+          'remark': fallbackRemark.isNotEmpty
+              ? fallbackRemark
+              : 'Closure requested by Maker.',
+          'action': 'request_closure',
+        });
+      }
+    }
+
+    return items;
+  }
+
+  void setClosureOverallRemarks(String value) {
+    closureOverallRemarks.value = value;
+    if (value.trim().isNotEmpty && showClosureRejectHighlight.value) {
+      showClosureRejectHighlight.value = false;
+    }
+  }
+
+  Future<void> pickClosurePhoto(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: source,
+        imageQuality: 80,
+      );
+      if (image != null) {
+        closureReviewPhotos.add(File(image.path));
+        closureReviewPhotos.refresh();
+      }
+    } catch (e) {
+      debugPrint("Error picking closure photo: $e");
+    }
+  }
+
+  void removeClosurePhoto(int index) {
+    if (index >= 0 && index < closureReviewPhotos.length) {
+      closureReviewPhotos.removeAt(index);
+      closureReviewPhotos.refresh();
+    }
+  }
+
   void removeReviewPhoto(dynamic qId, int index) {
     if (qId == null || !questionPhotos.containsKey(qId)) return;
     final currentList = List<File>.from(questionPhotos[qId] ?? []);
@@ -2076,8 +2235,10 @@ class RaiseSafePermitDetailsController extends GetxController {
       }
 
       // 2. Action, remarks and consent
+      final resolvedRemarks = overallRemarks?.trim() ??
+          (isClosureInProgress ? closureOverallRemarks.value.trim() : '');
       request.fields['action'] = action.toLowerCase().trim();
-      request.fields['remarks'] = overallRemarks?.trim() ?? '';
+      request.fields['remarks'] = resolvedRemarks;
       request.fields['consent_accepted'] = 'true';
 
       // 3. Signature: base64 Data URL (matches web app canvas.toDataURL())
@@ -2154,6 +2315,21 @@ class RaiseSafePermitDetailsController extends GetxController {
         }
       }
 
+      // 9. Optional closure review attachments
+      for (int i = 0; i < closureReviewPhotos.length; i++) {
+        final f = closureReviewPhotos[i];
+        if (await f.exists()) {
+          final bytes = await f.readAsBytes();
+          final compBytes = await compressImageBytes(bytes);
+          request.files.add(http.MultipartFile.fromBytes(
+            'attachments',
+            compBytes,
+            filename: 'closure_${i}_${DateTime.now().millisecondsSinceEpoch}.png',
+            contentType: MediaType('image', 'png'),
+          ));
+        }
+      }
+
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
       debugPrint("Permit Action API Status: ${response.statusCode}");
@@ -2162,6 +2338,9 @@ class RaiseSafePermitDetailsController extends GetxController {
       if (response.statusCode == 200 || response.statusCode == 201) {
         questionRemarks.clear();
         questionPhotos.clear();
+        closureOverallRemarks.value = '';
+        closureReviewPhotos.clear();
+        showClosureRejectHighlight.value = false;
 
         fetchPermitDetails(currentPermitId);
 

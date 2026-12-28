@@ -252,15 +252,18 @@ class MaterialInspectionReportController extends GetxController {
         if (type == 'store') {
           storeSignatureBytes.value = bytes;
           storeSignatureSaved.value = true;
-          debugPrint('✓ Store signature loaded from network (${bytes.length} bytes)');
+          debugPrint(
+              '✓ Store signature loaded from network (${bytes.length} bytes)');
         } else if (type == 'qc') {
           qcSignatureBytes.value = bytes;
           qcSignatureSaved.value = true;
-          debugPrint('✓ QC signature loaded from network (${bytes.length} bytes)');
+          debugPrint(
+              '✓ QC signature loaded from network (${bytes.length} bytes)');
         } else if (type == 'project') {
           projectSignatureBytes.value = bytes;
           projectSignatureSaved.value = true;
-          debugPrint('✓ Project signature loaded from network (${bytes.length} bytes)');
+          debugPrint(
+              '✓ Project signature loaded from network (${bytes.length} bytes)');
         }
       } else {
         debugPrint('✗ Failed to load $type signature: ${response.statusCode}');
@@ -326,21 +329,29 @@ class MaterialInspectionReportController extends GetxController {
     // stcMaxLimitController.text = mir.stcMaxLimit?.toString() ?? "";
     stcMaxLimitController.text = mir.stcMaxLimitTxt?.toString() ?? "";
     // inspectionMinLimitController.text = mir.inspectionMinLimit?.toString() ?? "";
-    inspectionMinLimitController.text = mir.inspectionMinLimitTxt?.toString() ?? "";
+    inspectionMinLimitController.text =
+        mir.inspectionMinLimitTxt?.toString() ?? "";
     // inspectionMaxLimitController.text = mir.inspectionMaxLimit?.toString() ?? "";
-    inspectionMaxLimitController.text = mir.inspectionMaxLimitTxt?.toString() ?? "";
+    inspectionMaxLimitController.text =
+        mir.inspectionMaxLimitTxt?.toString() ?? "";
     // inspectionActualValueController.text = mir.inspectionActualValue?.toString() ?? "";
-    inspectionActualValueController.text = mir.inspectionActualValueTxt?.toString() ?? "";
-    stcParameterNameController.text = mir.stcDocReference; // Fixed: was commented out
+    inspectionActualValueController.text =
+        mir.inspectionActualValueTxt?.toString() ?? "";
+    stcParameterNameController.text =
+        mir.stcDocReference; // Fixed: was commented out
     processCompatibilityTestController.text = mir.processCompatibilityTest;
     otherRequiredTestsController.text = mir.otherRequiredTests;
 
     // Checkbox states (with null-safe handling for backward compatibility)
     try {
-      supplierTestAccepted.value = (originalMirData.value?['stc_parameter_name'] ?? false) as bool;
-      actualInspectionAccepted.value = (originalMirData.value?['inspection_actual_value_txt'] ?? false) as bool;
+      supplierTestAccepted.value =
+          (originalMirData.value?['stc_parameter_name'] ?? false) as bool;
+      actualInspectionAccepted.value =
+          (originalMirData.value?['inspection_actual_value_txt'] ?? false)
+              as bool;
     } catch (e) {
-      debugPrint('Note: Checkbox fields not found in existing MIR data (expected for older records)');
+      debugPrint(
+          'Note: Checkbox fields not found in existing MIR data (expected for older records)');
     }
 
     // Quantities
@@ -375,7 +386,8 @@ class MaterialInspectionReportController extends GetxController {
     }
     if (mir.projectInchargeSignDate != null) {
       try {
-        projectInchargeSignDate.value = DateTime.parse(mir.projectInchargeSignDate!);
+        projectInchargeSignDate.value =
+            DateTime.parse(mir.projectInchargeSignDate!);
       } catch (e) {
         debugPrint('Error parsing project incharge sign date: $e');
       }
@@ -389,7 +401,8 @@ class MaterialInspectionReportController extends GetxController {
     if (mir.qcTeamSign != null && mir.qcTeamSign!.isNotEmpty) {
       await _loadSignatureFromNetwork(mir.qcTeamSign!, 'qc');
     }
-    if (mir.projectInchargeSign != null && mir.projectInchargeSign!.isNotEmpty) {
+    if (mir.projectInchargeSign != null &&
+        mir.projectInchargeSign!.isNotEmpty) {
       await _loadSignatureFromNetwork(mir.projectInchargeSign!, 'project');
     }
 
@@ -435,32 +448,32 @@ class MaterialInspectionReportController extends GetxController {
 
       if (result != null) {
         List<File> files = result.paths.map((path) => File(path!)).toList();
-        
+
         // Separate images and non-image files
         List<File> imageFiles = [];
         List<File> nonImageFiles = [];
-        
+
         for (var file in files) {
           final fileName = file.path.toLowerCase();
-          if (fileName.endsWith('.jpg') || 
-              fileName.endsWith('.jpeg') || 
+          if (fileName.endsWith('.jpg') ||
+              fileName.endsWith('.jpeg') ||
               fileName.endsWith('.png')) {
             imageFiles.add(file);
           } else {
             nonImageFiles.add(file);
           }
         }
-        
+
         // Compress image files
         if (imageFiles.isNotEmpty) {
           debugPrint('📦 Compressing ${imageFiles.length} image file(s)...');
           final compressedImages = await _compressMultipleImages(imageFiles);
           additionalAttachments.addAll(compressedImages);
         }
-        
+
         // Add non-image files directly (PDF, DOC, DOCX)
         additionalAttachments.addAll(nonImageFiles);
-        
+
         debugPrint('✓ Picked ${files.length} additional files');
         Fluttertoast.showToast(
           msg: '${files.length} file(s) added',
@@ -482,10 +495,10 @@ class MaterialInspectionReportController extends GetxController {
       if (image != null) {
         final File imageFile = File(image.path);
         debugPrint('📷 Compressing captured image...');
-        
+
         // Compress the image
         final compressedFile = await _compressImageIfNeeded(imageFile);
-        
+
         if (compressedFile != null) {
           additionalAttachments.add(compressedFile);
           debugPrint('✓ Image captured and compressed successfully');
@@ -512,17 +525,19 @@ class MaterialInspectionReportController extends GetxController {
       final List<XFile> images = await _picker.pickMultiImage();
       if (images.isNotEmpty) {
         debugPrint('📦 Compressing ${images.length} image(s) from gallery...');
-        
+
         // Convert XFile list to File list
-        List<File> imageFiles = images.map((xFile) => File(xFile.path)).toList();
-        
+        List<File> imageFiles =
+            images.map((xFile) => File(xFile.path)).toList();
+
         // Compress all images
         final compressedFiles = await _compressMultipleImages(imageFiles);
-        
+
         // Add compressed files to attachments
         additionalAttachments.addAll(compressedFiles);
-        
-        debugPrint('✓ ${compressedFiles.length} image(s) picked and compressed from gallery');
+
+        debugPrint(
+            '✓ ${compressedFiles.length} image(s) picked and compressed from gallery');
         Fluttertoast.showToast(
           msg: '${compressedFiles.length} image(s) added',
           backgroundColor: Colors.green,
@@ -601,7 +616,8 @@ class MaterialInspectionReportController extends GetxController {
 
       final List<File> attachmentFiles = [logoFile];
       final List<String> fieldNames = ['logo'];
-      final Map<String, String> fields = {}; // Empty fields, just uploading file
+      final Map<String, String> fields =
+          {}; // Empty fields, just uploading file
 
       final response = await postHttpTokenAttchement(
         url,
@@ -638,8 +654,8 @@ class MaterialInspectionReportController extends GetxController {
 
   Future<void> openLocationPicker() async {
     final result = await Get.to(() => GoogleMapScreen(
-      initialLocation: locationController.text,
-    ));
+          initialLocation: locationController.text,
+        ));
 
     if (result != null && result is String) {
       locationController.text = result;
@@ -682,7 +698,8 @@ class MaterialInspectionReportController extends GetxController {
         return;
       }
 
-      String url = '${ApplicationUrl.baseUrl}projects/projects/by_ownership/?organization_id=$orgID';
+      String url =
+          '${ApplicationUrl.baseUrl}projects/projects/by_ownership/?organization_id=$orgID';
       final response = await getHttp(url);
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
@@ -720,7 +737,8 @@ class MaterialInspectionReportController extends GetxController {
       final url = '${ApplicationUrl.baseUrl}users/mir/$mirId/sign_store/';
 
       final now = DateTime.now();
-      final dateString = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final dateString =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       // Prepare signature as temp file
       final signatureTempFile = await _bytesToTempFile(
@@ -736,7 +754,9 @@ class MaterialInspectionReportController extends GetxController {
 
       // Single attachment: signature file
       final List<File> attachmentFiles = [signatureTempFile];
-      final List<String> fieldNames = ['signature']; // Matches expected field name
+      final List<String> fieldNames = [
+        'signature'
+      ]; // Matches expected field name
 
       final response = await postHttpTokenAttchement(
         url,
@@ -775,7 +795,8 @@ class MaterialInspectionReportController extends GetxController {
       final url = '${ApplicationUrl.baseUrl}users/mir/$mirId/sign_qc/';
 
       final now = DateTime.now();
-      final dateString = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final dateString =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       final signatureTempFile = await _bytesToTempFile(
         qcSignatureBytes.value!,
@@ -824,10 +845,12 @@ class MaterialInspectionReportController extends GetxController {
     if (projectSignatureBytes.value == null) return;
 
     try {
-      final url = '${ApplicationUrl.baseUrl}users/mir/$mirId/sign_project_incharge/';
+      final url =
+          '${ApplicationUrl.baseUrl}users/mir/$mirId/sign_project_incharge/';
 
       final now = DateTime.now();
-      final dateString = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final dateString =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
       final signatureTempFile = await _bytesToTempFile(
         projectSignatureBytes.value!,
@@ -871,7 +894,6 @@ class MaterialInspectionReportController extends GetxController {
       );
     }
   }
-
 
   // Fetch Users
   Future fetchUsers(int projectId) async {
@@ -919,9 +941,7 @@ class MaterialInspectionReportController extends GetxController {
     applyUserFilter();
   }
 
-
-
-  void onProjectSelected() async{
+  void onProjectSelected() async {
     // selectedProject.value = project;
     final p = await LocalPreference.getSelectedProject();
     selectedProject.value = p;
@@ -1011,8 +1031,10 @@ class MaterialInspectionReportController extends GetxController {
     }
 
     try {
-      final url = 'https://konstruct.world/users/mir/${mirId.value}/attachments/';
-      debugPrint('📎 Uploading ${additionalAttachments.length} attachments to: $url');
+      final url =
+          'https://konstruct.world/users/mir/${mirId.value}/attachments/';
+      debugPrint(
+          '📎 Uploading ${additionalAttachments.length} attachments to: $url');
 
       // Prepare files
       final List<File> attachmentFiles = [];
@@ -1021,7 +1043,8 @@ class MaterialInspectionReportController extends GetxController {
       for (var file in additionalAttachments) {
         if (await file.exists()) {
           attachmentFiles.add(file);
-          fieldNames.add('files'); // 'files' is the field name expected by the API
+          fieldNames
+              .add('files'); // 'files' is the field name expected by the API
         }
       }
 
@@ -1033,7 +1056,8 @@ class MaterialInspectionReportController extends GetxController {
         return;
       }
 
-      final Map<String, String> fields = {}; // Empty fields, only uploading files
+      final Map<String, String> fields =
+          {}; // Empty fields, only uploading files
 
       final response = await postHttpTokenAttchement(
         url,
@@ -1070,7 +1094,6 @@ class MaterialInspectionReportController extends GetxController {
       );
     }
   }
-
 
   Future<void> updateMIR() async {
     debugPrint('=== MIR UPDATE STARTED ===');
@@ -1170,7 +1193,8 @@ class MaterialInspectionReportController extends GetxController {
         //'inspection_actual_value': inspectionActualValueController.text,
         //'stc_parameter_name': stcParameterNameController.text,
         'stc_parameter_name': supplierTestAccepted.value.toString(),
-        'inspection_actual_value_txt': actualInspectionAccepted.value.toString(),
+        'inspection_actual_value_txt':
+            actualInspectionAccepted.value.toString(),
         'stc_doc_reference': '',
         'inspection_doc_reference': '',
         'process_compatibility_test': processCompatibilityTestController.text,
@@ -1223,7 +1247,8 @@ class MaterialInspectionReportController extends GetxController {
           }
 
           // Compress images
-          final compressedImages = await _compressMultipleImages(imagesToCompress);
+          final compressedImages =
+              await _compressMultipleImages(imagesToCompress);
 
           // Update attachments list with compressed versions
           additionalAttachments.clear();
@@ -1271,79 +1296,80 @@ class MaterialInspectionReportController extends GetxController {
   }
 
   // Replace the old pickMaterialImage method with this:
- Future<void> pickMaterialImage(ImageSource source) async {
-  try {
-    if (source == ImageSource.gallery) {
-      // ✅ For gallery, allow multiple selection
-      final List<XFile> images = await _picker.pickMultiImage();
-      if (images.isNotEmpty) {
-        for (var image in images) {
-          materialImages.add(File(image.path));
+  Future<void> pickMaterialImage(ImageSource source) async {
+    try {
+      if (source == ImageSource.gallery) {
+        // ✅ For gallery, allow multiple selection
+        final List<XFile> images = await _picker.pickMultiImage();
+        if (images.isNotEmpty) {
+          for (var image in images) {
+            materialImages.add(File(image.path));
+          }
+          debugPrint('✅ ${images.length} material images added from gallery');
+          Fluttertoast.showToast(
+            msg: '${images.length} images added',
+            backgroundColor: Colors.green,
+          );
         }
-        debugPrint('✅ ${images.length} material images added from gallery');
-        Fluttertoast.showToast(
-          msg: '${images.length} images added',
-          backgroundColor: Colors.green,
-        );
+      } else {
+        // ✅ For camera, single selection only
+        final XFile? image = await _picker.pickImage(source: source);
+        if (image != null) {
+          materialImages.add(File(image.path));
+          debugPrint('✅ Material image added from camera: ${image.path}');
+          Fluttertoast.showToast(
+            msg: 'Image captured',
+            backgroundColor: Colors.green,
+          );
+        }
       }
-    } else {
-      // ✅ For camera, single selection only
-      final XFile? image = await _picker.pickImage(source: source);
-      if (image != null) {
-        materialImages.add(File(image.path));
-        debugPrint('✅ Material image added from camera: ${image.path}');
-        Fluttertoast.showToast(
-          msg: 'Image captured',
-          backgroundColor: Colors.green,
-        );
-      }
+    } catch (e) {
+      debugPrint('Error picking material image: $e');
+      Fluttertoast.showToast(
+        msg: 'Error picking image: $e',
+        backgroundColor: Colors.red,
+      );
     }
-  } catch (e) {
-    debugPrint('Error picking material image: $e');
-    Fluttertoast.showToast(
-      msg: 'Error picking image: $e',
-      backgroundColor: Colors.red,
-    );
   }
-}
 
 // Add method to remove material image
-void removeMaterialImage(int index) {
-  if (index >= 0 && index < materialImages.length) {
-    materialImages.removeAt(index);
-    debugPrint('✅ Material image removed at index $index');
+  void removeMaterialImage(int index) {
+    if (index >= 0 && index < materialImages.length) {
+      materialImages.removeAt(index);
+      debugPrint('✅ Material image removed at index $index');
+    }
   }
-}
 
 // Add method to show image source dialog
-void showMaterialImageSourceDialog() {
-  Get.dialog(
-    AlertDialog(
-      title: const TText('Select Image Source'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading:  Icon(Icons.camera_alt, color: ColorConstant.primary),
-            title: const TText('Camera'),
-            onTap: () {
-              Get.back();
-              pickMaterialImage(ImageSource.camera);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library, color: ColorConstant.primary),
-            title: const TText('Gallery'),
-            onTap: () {
-              Get.back();
-              pickMaterialImage(ImageSource.gallery);
-            },
-          ),
-        ],
+  void showMaterialImageSourceDialog() {
+    Get.dialog(
+      AlertDialog(
+        title: const TText('Select Image Source'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.camera_alt, color: ColorConstant.primary),
+              title: const TText('Camera'),
+              onTap: () {
+                Get.back();
+                pickMaterialImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading:
+                  const Icon(Icons.photo_library, color: ColorConstant.primary),
+              title: const TText('Gallery'),
+              onTap: () {
+                Get.back();
+                pickMaterialImage(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Future pickAttachment() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.camera);
@@ -1359,7 +1385,7 @@ void showMaterialImageSourceDialog() {
       if (image != null) {
         final File imageFile = File(image.path);
         final Uint8List imageBytes = await imageFile.readAsBytes();
-        
+
         // Set current date when signature is uploaded
         final now = DateTime.now();
 
@@ -1611,7 +1637,8 @@ void showMaterialImageSourceDialog() {
         //'inspection_actual_value': inspectionActualValueController.text,
         //'stc_parameter_name': stcParameterNameController.text,
         'stc_parameter_name': supplierTestAccepted.value.toString(),
-        'inspection_actual_value_txt': actualInspectionAccepted.value.toString(),
+        'inspection_actual_value_txt':
+            actualInspectionAccepted.value.toString(),
         'process_compatibility_test': processCompatibilityTestController.text,
         'other_required_tests': otherRequiredTestsController.text,
         'material_images_caption': materialImagesCaptionController.text,
@@ -1622,7 +1649,8 @@ void showMaterialImageSourceDialog() {
         'qc_team_name': qcTeamNameController.text,
         'qc_team_sign_date': _formatDate(qcTeamSignDate.value),
         'project_incharge_name': projectInchargeNameController.text,
-        'project_incharge_sign_date': _formatDate(projectInchargeSignDate.value),
+        'project_incharge_sign_date':
+            _formatDate(projectInchargeSignDate.value),
         'forward_to_user_id': selectedUser.value!.id.toString(),
         'forward_comment': forwardCommentController.text,
         'attachments_name': additionalDisplayNameController.text,
@@ -1663,7 +1691,8 @@ void showMaterialImageSourceDialog() {
       if (materialImages.isNotEmpty) {
         try {
           debugPrint('Compressing ${materialImages.length} material images...');
-          final compressedMaterialImages = await _compressMultipleImages(materialImages);
+          final compressedMaterialImages =
+              await _compressMultipleImages(materialImages);
 
           for (var compressedFile in compressedMaterialImages) {
             if (await compressedFile.exists()) {
@@ -1671,7 +1700,8 @@ void showMaterialImageSourceDialog() {
               fieldNames.add('material_images');
             }
           }
-          debugPrint('✓ ${compressedMaterialImages.length} material images compressed');
+          debugPrint(
+              '✓ ${compressedMaterialImages.length} material images compressed');
         } catch (e) {
           debugPrint('✗ Error compressing material images: $e');
         }
@@ -1806,7 +1836,8 @@ void showMaterialImageSourceDialog() {
 
       if (storeSignatureBytes.value != null) {
         try {
-          debugPrint('Store Signature: Converting bytes (${storeSignatureBytes.value!.length} bytes)');
+          debugPrint(
+              'Store Signature: Converting bytes (${storeSignatureBytes.value!.length} bytes)');
           final temp = await _bytesToTempFile(
             storeSignatureBytes.value!,
             'store_signature.png',
@@ -1832,7 +1863,8 @@ void showMaterialImageSourceDialog() {
       // QC Signature
       if (qcSignatureBytes.value != null) {
         try {
-          debugPrint('QC Signature: Converting bytes (${qcSignatureBytes.value!.length} bytes)');
+          debugPrint(
+              'QC Signature: Converting bytes (${qcSignatureBytes.value!.length} bytes)');
           final temp = await _bytesToTempFile(
             qcSignatureBytes.value!,
             'qc_signature.png',
@@ -1858,7 +1890,8 @@ void showMaterialImageSourceDialog() {
       // Project Incharge Signature
       if (projectSignatureBytes.value != null) {
         try {
-          debugPrint('Project Signature: Converting bytes (${projectSignatureBytes.value!.length} bytes)');
+          debugPrint(
+              'Project Signature: Converting bytes (${projectSignatureBytes.value!.length} bytes)');
           final temp = await _bytesToTempFile(
             projectSignatureBytes.value!,
             'project_incharge_signature.png',
@@ -1872,7 +1905,8 @@ void showMaterialImageSourceDialog() {
             attachments.add(temp);
             fieldNames.add('project_incharge_signature');
           } else {
-            debugPrint('  WARNING: Project signature temp file creation failed!');
+            debugPrint(
+                '  WARNING: Project signature temp file creation failed!');
           }
         } catch (e) {
           debugPrint('  ERROR with project signature: $e');
@@ -1887,7 +1921,7 @@ void showMaterialImageSourceDialog() {
       debugPrint('Calling API...');
 
       final response =
-      await postHttpTokenAttchement(url, fields, attachments, fieldNames);
+          await postHttpTokenAttchement(url, fields, attachments, fieldNames);
 
       debugPrint('--- API RESPONSE ---');
       debugPrint('Status Code: ${response.statusCode}');
@@ -1921,7 +1955,9 @@ void showMaterialImageSourceDialog() {
           final error = json.decode(response.body);
           debugPrint('Error details: ${error.toString()}');
           Fluttertoast.showToast(
-            msg: error['message'] ?? error['detail'] ?? 'Failed to submit MIR ${response.statusCode}',
+            msg: error['message'] ??
+                error['detail'] ??
+                'Failed to submit MIR ${response.statusCode}',
             backgroundColor: Colors.red,
             toastLength: Toast.LENGTH_LONG,
           );
@@ -2079,8 +2115,10 @@ void showMaterialImageSourceDialog() {
 
       if (compressed != null) {
         final compressedSize = await compressed.length();
-        debugPrint('Compressed size: ${(compressedSize / 1024).toStringAsFixed(2)} KB');
-        debugPrint('✓ Saved ${((originalSize - compressedSize) / 1024).toStringAsFixed(2)} KB');
+        debugPrint(
+            'Compressed size: ${(compressedSize / 1024).toStringAsFixed(2)} KB');
+        debugPrint(
+            '✓ Saved ${((originalSize - compressedSize) / 1024).toStringAsFixed(2)} KB');
         return compressed;
       }
 

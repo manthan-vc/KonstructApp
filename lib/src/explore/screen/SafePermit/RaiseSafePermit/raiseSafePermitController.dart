@@ -23,10 +23,11 @@ class RaiseSafePermitController extends GetxController {
   var userRole = ''.obs;
   var isMakerInternal = ''.obs;
   var rawContractorPref = ''.obs;
+  var orgName = ''.obs;
   var isRoleLoading = true.obs;
 
   bool get isInternalMaker =>
-      userRole.value.trim().toLowerCase() == 'maker' &&
+      isMaker.value &&
       isMakerInternal.value.trim().toLowerCase() == 'internal';
 
   bool get isLockedContractor =>
@@ -277,8 +278,35 @@ class RaiseSafePermitController extends GetxController {
         contractorName.value = 'Internal';
       }
 
+      try {
+        final tok = await ApiServices.accessToken();
+        if (tok.isNotEmpty) {
+          final decoded = JwtDecoder.decode(tok);
+          final resolvedOrgName =
+              (decoded['organization_name'] ?? decoded['org_name'] ?? '')
+                  .toString()
+                  .trim();
+          if (resolvedOrgName.isNotEmpty &&
+              resolvedOrgName.toLowerCase() != 'null') {
+            orgName.value = resolvedOrgName;
+          }
+          if (isMakerInternal.value.isEmpty && decoded['user_type'] != null) {
+            isMakerInternal.value = decoded['user_type'].toString().trim();
+          }
+          if (rawContractorPref.value.isEmpty &&
+              decoded['contractor_name'] != null) {
+            final jwtContractor = decoded['contractor_name'].toString().trim();
+            if (jwtContractor.isNotEmpty &&
+                jwtContractor.toLowerCase() != 'null') {
+              rawContractorPref.value = jwtContractor;
+              contractorName.value = jwtContractor;
+            }
+          }
+        }
+      } catch (_) {}
+
       if (isLockedContractor) {
-        selectedContractor.value = cName;
+        selectedContractor.value = rawContractorPref.value.trim();
       }
 
       final proj = await LocalPreference.getSelectedProject();
@@ -1327,35 +1355,46 @@ class RaiseSafePermitController extends GetxController {
         "flat": areaFlatCtrl.text.trim(),
       };
 
+      final bool templateHasContractorSelection =
+          configuredLabels.containsKey('contractor_selection');
       final String contractorSelection;
       final String effectiveContractor;
 
-      if (selectedContractor.value == 'Other') {
-        contractorSelection = 'Other';
-        effectiveContractor = otherContractorCtrl.text.trim().isNotEmpty
+      if (isLockedContractor) {
+        effectiveContractor = rawContractorPref.value.trim();
+        contractorSelection = effectiveContractor;
+      } else if (selectedContractor.value == 'Other') {
+        contractorSelection = otherContractorCtrl.text.trim().isNotEmpty
             ? otherContractorCtrl.text.trim()
             : 'Other';
+        effectiveContractor = contractorSelection;
       } else if (selectedContractor.value ==
               'Internal (Assigned to Internal Team)' ||
           selectedContractor.value == 'Internal' ||
           selectedContractor.value.isEmpty) {
-        contractorSelection = 'Internal';
-        effectiveContractor =
-            contractorName.value.isNotEmpty ? contractorName.value : 'Internal';
+        final String fallbackInternalName =
+            (contractorName.value.trim().isNotEmpty &&
+                    contractorName.value.trim() != 'Internal')
+                ? contractorName.value.trim()
+                : (orgName.value.trim().isNotEmpty
+                    ? orgName.value.trim()
+                    : 'Internal');
+        contractorSelection = fallbackInternalName;
+        effectiveContractor = fallbackInternalName;
       } else {
-        contractorSelection = selectedContractor.value;
-        effectiveContractor = selectedContractor.value;
+        contractorSelection = selectedContractor.value.trim();
+        effectiveContractor = selectedContractor.value.trim();
       }
 
       final Map<String, dynamic> formData = {
         "permit_applicant": applicantName.value,
         "contractor_name": effectiveContractor,
         "location": locationMap,
-        "contractor_selection": contractorSelection,
         "scope_of_work": typeAndScopeCtrl.text.trim(),
         "workmen_count": int.tryParse(workmenCountCtrl.text.trim()) ?? 1,
         "provided_ppes": ppes,
-        "_contractor_selection": contractorSelection,
+        if (!isLockedContractor && templateHasContractorSelection)
+          "contractor_selection": contractorSelection,
         if (formattedStartTime != null) "start_time": formattedStartTime!,
         if (formattedEndTime != null) "end_time": formattedEndTime!,
       };
@@ -1673,6 +1712,7 @@ class RaiseSafePermitController extends GetxController {
               : templateId.toString();
       request.fields['consent_accepted'] =
           consentAccepted.value ? 'true' : 'false';
+      request.fields['compact'] = '1';
 
       // Attach Maker Signature (fast pass-through for small canvas signatures)
       if (makerSignatureBytes.value != null &&
@@ -1822,6 +1862,17 @@ class RaiseSafePermitController extends GetxController {
           }
         }
       }
+
+      debugPrint("─── Create Permit Request Start ───");
+      debugPrint("URL: ${request.method} ${request.url}");
+      debugPrint("Headers: ${request.headers.map((k, v) => MapEntry(k, k.toLowerCase() == 'authorization' ? 'Bearer ***' : v))}");
+      request.fields.forEach((key, value) {
+        debugPrint("Field [$key]: $value");
+      });
+      for (final f in request.files) {
+        debugPrint("File [${f.field}]: filename=${f.filename}, length=${f.length}, contentType=${f.contentType}");
+      }
+      debugPrint("─── Create Permit Request End ─────");
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);

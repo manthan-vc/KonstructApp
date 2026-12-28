@@ -1,0 +1,4 @@
+Task Topic,Description,Priority,Status,Created Date,Created Time,Due Date,Due Time,Project,Assigned To,Type,Platform,Estimated Effort,Effort Unit,Is Urgent,Tags
+Implement User Authentication API,"Setup JWT login endpoints, refresh tokens and RBAC middleware",P1,In Progress,2026-12-28,09:30,2026-12-28,17:00,Divine Connect,manthan.sawant@vibeconnect.work,Feature,Backend,6,hours,TRUE,"auth, security, api"
+Design Dashboard UI Layout,"Create responsive statistics widgets, navigation drawer and activity charts",P2,Yet to Start,2026-12-28,10:15,2026-12-30,18:30,Sugee,,Enhancement,Web,8,hours,FALSE,"ui, design, frontend"
+Database Query Optimization,Analyze slow queries and create database indices on tasks and projects,P3,Done,2026-12-28,11:00,2027-01-02,14:00,Happy Homes,,Issue,Database,4,hours,FALSE,"database, performance"

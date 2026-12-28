@@ -23,6 +23,10 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
   final Map<dynamic, TextEditingController> _questionRemarkControllers = {};
   final GlobalKey _checklistSectionKey = GlobalKey();
   final Map<dynamic, GlobalKey> _questionRemarkKeys = {};
+  final TextEditingController _closureRemarksController =
+      TextEditingController();
+  final GlobalKey _closureDecisionKey = GlobalKey();
+  final GlobalKey _closureRemarksFieldKey = GlobalKey();
 
   GlobalKey _getRemarkFieldKey(dynamic qId) {
     return _questionRemarkKeys.putIfAbsent(qId, () => GlobalKey());
@@ -41,6 +45,7 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
     for (final c in _questionRemarkControllers.values) {
       c.dispose();
     }
+    _closureRemarksController.dispose();
     super.dispose();
   }
 
@@ -310,11 +315,24 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
                     const SizedBox(height: 14),
                   ],
                   if (controller.canReact) ...[
-                    _buildSignOffAndReactionSection(),
-                    const SizedBox(height: 14),
-                    if (controller.allWorkflowSignatures.length > 1) ...[
-                      _buildSignaturesAndWorkflowSection(),
+                    if (controller.isClosureInProgress) ...[
+                      _buildAnimatedSection(
+                        _buildClosureDecisionSection(),
+                        id: 'closure_decision',
+                        step: 3,
+                      ),
                       const SizedBox(height: 14),
+                      if (controller.allWorkflowSignatures.isNotEmpty) ...[
+                        _buildSignaturesAndWorkflowSection(),
+                        const SizedBox(height: 14),
+                      ],
+                    ] else ...[
+                      _buildSignOffAndReactionSection(),
+                      const SizedBox(height: 14),
+                      if (controller.allWorkflowSignatures.length > 1) ...[
+                        _buildSignaturesAndWorkflowSection(),
+                        const SizedBox(height: 14),
+                      ],
                     ],
                   ] else ...[
                     _buildSignaturesAndWorkflowSection(),
@@ -437,9 +455,11 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
                   ],
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Review checklist questions, attach review photos or remarks, and complete Sign Off below.',
-                  style: TextStyle(
+                Text(
+                  controller.isClosureInProgress
+                      ? 'Review Maker closure request, add closure remarks or photo if needed, and Approve or Reject below.'
+                      : 'Review checklist questions, attach review photos or remarks, and complete Sign Off below.',
+                  style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: Color(0xFF7C2D12),
@@ -2083,7 +2103,8 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
                           ],
 
                           // Reaction Mode: Attach Review Photo Buttons
-                          if (controller.canReact) ...[
+                          if (controller.canReact &&
+                              !controller.isClosureInProgress) ...[
                             const SizedBox(height: 10),
                             const Text(
                               'Attach review photo (Optional)',
@@ -2434,7 +2455,8 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
                             ),
 
                           // Checker Remark input when canReact is true
-                          if (controller.canReact) ...[
+                          if (controller.canReact &&
+                              !controller.isClosureInProgress) ...[
                             const SizedBox(height: 8),
                             Obx(() {
                               final highlight =
@@ -4389,7 +4411,546 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
     );
   }
 
+  // ─── 6b. Closure Decision Section (closure_in_progress) ────────
+  Widget _buildClosureDecisionSection() {
+    final priorRemarks = controller.closurePriorRemarks;
+
+    return Container(
+      key: _closureDecisionKey,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7ED),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: const Color(0xFFFED7AA)),
+                ),
+                child: const Icon(
+                  Icons.assignment_turned_in_outlined,
+                  size: 18,
+                  color: Color(0xFFFF7A22),
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Closure Decision',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7ED),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFFED7AA)),
+                ),
+                child: const Text(
+                  'Closure Review',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFC2410C),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 14),
+
+          // MAKER CLOSURE REQUEST & PRIOR REMARKS
+          if (priorRemarks.isNotEmpty) ...[
+            const Text(
+              'MAKER CLOSURE REQUEST & PRIOR REMARKS',
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF475569),
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ...priorRemarks.map((entry) {
+              final actor = entry['actor'] ?? 'Maker';
+              final badge = entry['badge'] ?? 'Closure Requested By / Maker';
+              final time = entry['time'] ?? '';
+              final remark = entry['remark'] ?? '';
+
+              return Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0F7FF),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              Text(
+                                actor,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2.5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDBEAFE),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  badge,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF1D4ED8),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (time.isNotEmpty) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            time,
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF2563EB),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      remark,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF1E3A8A),
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 4),
+          ],
+
+          // Overall Remarks (Required for Rejection)
+          Obx(() {
+            final highlight = controller.showClosureRejectHighlight.value;
+            return Column(
+              key: _closureRemarksFieldKey,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      'Overall Remarks',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: highlight
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFF0F172A),
+                      ),
+                    ),
+                    Text(
+                      '(Required for Rejection)',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: highlight
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                TextField(
+                  controller: _closureRemarksController,
+                  minLines: 3,
+                  maxLines: 5,
+                  onChanged: controller.setClosureOverallRemarks,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: Color(0xFF0F172A),
+                  ),
+                  decoration: InputDecoration(
+                    hintText:
+                        'Enter overall closure remarks (required when rejecting)...',
+                    hintStyle: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF94A3B8),
+                    ),
+                    filled: true,
+                    fillColor:
+                        highlight ? const Color(0xFFFFF5F5) : Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: highlight
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFFCBD5E1),
+                        width: highlight ? 1.5 : 1.0,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: highlight
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFFCBD5E1),
+                        width: highlight ? 1.5 : 1.0,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: highlight
+                            ? const Color(0xFFDC2626)
+                            : const Color(0xFFFF7A22),
+                        width: 1.6,
+                      ),
+                    ),
+                  ),
+                ),
+                if (highlight) ...[
+                  const SizedBox(height: 5),
+                  const Row(
+                    children: [
+                      Icon(Icons.error_outline_rounded,
+                          size: 13, color: Color(0xFFDC2626)),
+                      SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          'Please enter overall remarks before rejecting closure.',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFDC2626),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            );
+          }),
+          const SizedBox(height: 14),
+
+          // Attach Photo (Optional)
+          const Row(
+            children: [
+              Text(
+                'Attach Photo',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+              SizedBox(width: 4),
+              Text(
+                '(Optional)',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                onPressed: () =>
+                    controller.pickClosurePhoto(ImageSource.gallery),
+                icon: const Icon(Icons.cloud_upload_outlined,
+                    size: 16, color: Color(0xFFFF7A22)),
+                label: const Text(
+                  'Select from Gallery',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFFF7A22),
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFF7ED),
+                  side: const BorderSide(color: Color(0xFFFDBA74), width: 1.1),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  minimumSize: const Size(0, 36),
+                ),
+              ),
+              const SizedBox(width: 10),
+              ElevatedButton.icon(
+                onPressed: () =>
+                    controller.pickClosurePhoto(ImageSource.camera),
+                icon: const Icon(Icons.camera_alt_rounded,
+                    size: 15, color: Colors.white),
+                label: const Text(
+                  'Take Photo',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFF7A22),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  minimumSize: const Size(0, 36),
+                ),
+              ),
+            ],
+          ),
+          Obx(() {
+            final files = controller.closureReviewPhotos;
+            if (files.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: List.generate(files.length, (photoIdx) {
+                  final file = files[photoIdx];
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.file(file, fit: BoxFit.cover),
+                      ),
+                      Positioned(
+                        top: -5,
+                        right: -5,
+                        child: InkWell(
+                          onTap: () => controller.removeClosurePhoto(photoIdx),
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFEF4444),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 11,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            );
+          }),
+          const SizedBox(height: 16),
+
+          // Applicant / Maker Declaration & Disclaimer Box
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBF5),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFFED7AA)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: const Color(0xFFFF7A22), width: 1.5),
+                      ),
+                      child: const Icon(
+                        Icons.check,
+                        size: 11,
+                        color: Color(0xFFFF7A22),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'APPLICANT / MAKER DECLARATION & DISCLAIMER',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                          letterSpacing: 0.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEDD5),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        '✓ Confirmed & Accepted by Maker',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFC2410C),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'I confirm that I have been given charge of the above mentioned work and I will take all necessary precaution to avoid danger to the workers engaged at the above site as well as property. I will abide by the recommendations of the safety engineer and implement them and will assign jobs to only trained personel',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF475569),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _handleRejectClick(BuildContext context) {
+    if (controller.isClosureInProgress) {
+      final remarksText = _closureRemarksController.text.trim();
+      controller.setClosureOverallRemarks(remarksText);
+
+      if (remarksText.isEmpty) {
+        controller.showClosureRejectHighlight.value = true;
+        final BuildContext? targetCtx =
+            _closureRemarksFieldKey.currentContext ??
+                _closureDecisionKey.currentContext;
+        if (targetCtx != null) {
+          Scrollable.ensureVisible(
+            targetCtx,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+            alignment: 0.25,
+          );
+        }
+
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFFDC2626),
+            margin: const EdgeInsets.all(14),
+            duration: const Duration(seconds: 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            content: const Row(
+              children: [
+                Icon(Icons.warning_amber_rounded,
+                    color: Colors.white, size: 19),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Please enter overall closure remarks before rejecting.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        return;
+      }
+
+      controller.showClosureRejectHighlight.value = false;
+      _showReactionSignatureDialog(
+        context,
+        action: 'reject',
+        overallRemarks: remarksText,
+      );
+      return;
+    }
+
     // Sync all remark controllers accurately (including cleared remarks)
     _questionRemarkControllers.forEach((qId, c) {
       controller.setQuestionRemark(qId, c.text.trim());
@@ -4465,6 +5026,17 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
   }
 
   void _handleApproveClick(BuildContext context) {
+    if (controller.isClosureInProgress) {
+      final remarksText = _closureRemarksController.text.trim();
+      controller.setClosureOverallRemarks(remarksText);
+      _showReactionSignatureDialog(
+        context,
+        action: 'approve',
+        overallRemarks: remarksText.isNotEmpty ? remarksText : null,
+      );
+      return;
+    }
+
     // Sync text from controllers
     _questionRemarkControllers.forEach((qId, c) {
       if (c.text.trim().isNotEmpty) {
@@ -4569,7 +5141,7 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
   }
 
   void _showReactionSignatureDialog(BuildContext context,
-      {required String action}) {
+      {required String action, String? overallRemarks}) {
     final SignatureController sigController = SignatureController(
       penStrokeWidth: 3.0,
       penColor: const Color(0xFF0F172A),
@@ -4773,10 +5345,13 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
                                         return;
                                       }
 
+                                      final bool isClosureFlow =
+                                          controller.isClosureInProgress;
                                       final success =
                                           await controller.submitPermitAction(
                                         action: action,
                                         signatureBytes: bytes,
+                                        overallRemarks: overallRemarks,
                                       );
 
                                       if (dialogCtx.mounted) {
@@ -4784,13 +5359,24 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
                                       }
 
                                       if (success) {
+                                        if (isClosureFlow) {
+                                          _closureRemarksController.clear();
+                                        }
                                         await _showActionSuccessAndNavigateBack(
-                                          title: isApprove
-                                              ? 'Permit Approved Successfully'
-                                              : 'Permit Rejected',
-                                          message: isApprove
-                                              ? 'PTW No: ${controller.ptwNo}\nYour approval has been recorded successfully.'
-                                              : 'PTW No: ${controller.ptwNo}\nThe permit has been rejected and returned for action.',
+                                          title: isClosureFlow
+                                              ? (isApprove
+                                                  ? 'Permit Closure Approved'
+                                                  : 'Permit Closure Rejected')
+                                              : (isApprove
+                                                  ? 'Permit Approved Successfully'
+                                                  : 'Permit Rejected'),
+                                          message: isClosureFlow
+                                              ? (isApprove
+                                                  ? 'PTW No: ${controller.ptwNo}\nPermit closure has been approved successfully.'
+                                                  : 'PTW No: ${controller.ptwNo}\nThe closure request has been rejected and returned.')
+                                              : (isApprove
+                                                  ? 'PTW No: ${controller.ptwNo}\nYour approval has been recorded successfully.'
+                                                  : 'PTW No: ${controller.ptwNo}\nThe permit has been rejected and returned for action.'),
                                           accentColor: isApprove
                                               ? const Color(0xFF16A34A)
                                               : const Color(0xFFDC2626),
@@ -4871,6 +5457,56 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
     final checkerSigUrl = controller.checkerSignatureUrl;
     final approverSigUrl = controller.approverSignatureUrl;
 
+    bool isClosureSig(Map<String, dynamic> sigItem) {
+      final title = (sigItem['title'] ?? '').toString().toLowerCase();
+      final roleTag = (sigItem['role_tag'] ?? '').toString().toLowerCase();
+      final subtitle = (sigItem['subtitle'] ?? '').toString().toLowerCase();
+      return title.contains('closure') ||
+          roleTag.contains('closure') ||
+          subtitle.contains('requested by ');
+    }
+
+    final issueSigs = allSigs.where((s) => !isClosureSig(s)).toList();
+    final closureSigs = allSigs.where((s) => isClosureSig(s)).toList();
+
+    Widget buildSigGroupList(List<Map<String, dynamic>> sigs) {
+      return ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: sigs.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, idx) {
+          final sigItem = sigs[idx];
+          final title = (sigItem['title'] ?? 'Signature').toString();
+          final subtitle = (sigItem['subtitle'] ?? 'Signed').toString();
+          final sigUrl = sigItem['sig_url']?.toString();
+          final roleTag = (sigItem['role_tag'] ?? 'Authorized').toString();
+          final date = (sigItem['date'] ?? '').toString();
+
+          return _buildSignatureCard(
+            title: title,
+            subtitle: (date.isNotEmpty && !subtitle.contains(date))
+                ? '$subtitle  •  $date'
+                : subtitle,
+            sigUrl: sigUrl,
+            roleTag: roleTag,
+          );
+        },
+      );
+    }
+
+    Widget buildSectionLabel(String label) {
+      return Text(
+        label,
+        style: const TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF475569),
+          letterSpacing: 0.5,
+        ),
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -4928,31 +5564,24 @@ class _RaiseSafePermitDetailsState extends State<RaiseSafePermitDetails> {
           const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
           const SizedBox(height: 12),
           if (allSigs.isNotEmpty) ...[
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: allSigs.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, idx) {
-                final sigItem = allSigs[idx];
-                final title = (sigItem['title'] ?? 'Signature').toString();
-                final subtitle = (sigItem['subtitle'] ?? 'Signed').toString();
-                final sigUrl = sigItem['sig_url']?.toString();
-                final roleTag =
-                    (sigItem['role_tag'] ?? 'Authorized').toString();
-                final date = (sigItem['date'] ?? '').toString();
-
-                return _buildSignatureCard(
-                  title: title,
-                  subtitle: (date.isNotEmpty && !subtitle.contains(date))
-                      ? '$subtitle  •  $date'
-                      : subtitle,
-                  sigUrl: sigUrl,
-                  roleTag: roleTag,
-                );
-              },
-            ),
+            if (issueSigs.isNotEmpty) ...[
+              buildSectionLabel('ISSUE SIGNATURES'),
+              const SizedBox(height: 10),
+              buildSigGroupList(issueSigs),
+            ],
+            if (issueSigs.isNotEmpty && closureSigs.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+              const SizedBox(height: 16),
+            ],
+            if (closureSigs.isNotEmpty) ...[
+              buildSectionLabel('CLOSURE SIGNATURES'),
+              const SizedBox(height: 10),
+              buildSigGroupList(closureSigs),
+            ],
           ] else ...[
+            buildSectionLabel('ISSUE SIGNATURES'),
+            const SizedBox(height: 10),
             // Fallback if allSigs is empty
             _buildSignatureCard(
               title: 'Maker Signature',
