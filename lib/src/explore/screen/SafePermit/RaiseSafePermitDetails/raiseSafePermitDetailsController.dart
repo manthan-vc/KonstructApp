@@ -1,7 +1,12 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -9,6 +14,10 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/api_services.dart';
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
@@ -63,10 +72,9 @@ class RaiseSafePermitDetailsController extends GetxController {
         loggedInFirstName.value = fn;
         loggedInLastName.value = ln;
 
-        final fullName =
-            (decoded['full_name'] ?? decoded['name'] ?? '$fn $ln')
-                .toString()
-                .trim();
+        final fullName = (decoded['full_name'] ?? decoded['name'] ?? '$fn $ln')
+            .toString()
+            .trim();
         loggedInFullName.value = fullName;
 
         final un = (decoded['username'] ?? '').toString().trim();
@@ -77,8 +85,7 @@ class RaiseSafePermitDetailsController extends GetxController {
 
         final r = decoded['roles'];
         if (r is List) {
-          loggedInRoles.value =
-              r.map((e) => e.toString().trim()).toList();
+          loggedInRoles.value = r.map((e) => e.toString().trim()).toList();
         }
 
         final List<String> grps = [];
@@ -86,8 +93,10 @@ class RaiseSafePermitDetailsController extends GetxController {
         if (g is List) {
           for (final item in g) {
             if (item is Map) {
-              if (item['name'] != null) grps.add(item['name'].toString().trim());
-              if (item['code'] != null) grps.add(item['code'].toString().trim());
+              if (item['name'] != null)
+                grps.add(item['name'].toString().trim());
+              if (item['code'] != null)
+                grps.add(item['code'].toString().trim());
             } else if (item != null) {
               grps.add(item.toString().trim());
             }
@@ -1426,21 +1435,27 @@ class RaiseSafePermitDetailsController extends GetxController {
             if (sigUrl == null || sigUrl.trim().isEmpty) continue;
 
             final actorName = (s['actor_name'] ?? performedByName).toString();
-            final boxKey = (s['signature_box_key'] ?? '').toString().toLowerCase();
-            final groupCode = (s['actor_group_code'] ?? actorGroupName).toString();
+            final boxKey =
+                (s['signature_box_key'] ?? '').toString().toLowerCase();
+            final groupCode =
+                (s['actor_group_code'] ?? actorGroupName).toString();
             final signedAt = (s['signed_at_display'] ?? performedAt).toString();
 
             String title = 'Authorized Signature';
             String roleTag = 'Authorized';
             String subtitle = 'Signed by $actorName';
 
-            if (boxKey.contains('closure_maker') || action == 'request_closure') {
+            if (boxKey.contains('closure_maker') ||
+                action == 'request_closure') {
               title = 'Closure Request Signature';
               roleTag = 'Closure Maker';
               subtitle = 'Requested by $actorName';
-            } else if (boxKey.contains('closure_checker') || (action == 'approve' && statusTo == 'closed')) {
+            } else if (boxKey.contains('closure_checker') ||
+                (action == 'approve' && statusTo == 'closed')) {
               title = 'Closure Approval Signature';
-              roleTag = groupCode.isNotEmpty ? groupCode.replaceAll('_', ' ') : 'Closure Approver';
+              roleTag = groupCode.isNotEmpty
+                  ? groupCode.replaceAll('_', ' ')
+                  : 'Closure Approver';
               subtitle = 'Approved by $actorName';
             } else if (boxKey.contains('maker') || action == 'submit') {
               title = 'Maker / Applicant Signature';
@@ -1450,7 +1465,9 @@ class RaiseSafePermitDetailsController extends GetxController {
               title = groupCode.isNotEmpty
                   ? '${groupCode.replaceAll('_', ' ')} Signature'
                   : 'Checker Verification Signature';
-              roleTag = groupCode.isNotEmpty ? groupCode.replaceAll('_', ' ') : 'Checker';
+              roleTag = groupCode.isNotEmpty
+                  ? groupCode.replaceAll('_', ' ')
+                  : 'Checker';
               subtitle = 'Verified by $actorName';
             } else if (action == 'reject') {
               title = 'Rejection Signature';
@@ -1515,12 +1532,14 @@ class RaiseSafePermitDetailsController extends GetxController {
     if (topSigs is List) {
       for (final s in topSigs) {
         if (s is Map) {
-          final u = (s['signature_url'] ?? s['signature'] ?? s['url'])?.toString();
+          final u =
+              (s['signature_url'] ?? s['signature'] ?? s['url'])?.toString();
           if (u != null && u.isNotEmpty) {
             addSig(
               url: u,
               title: (s['title'] ?? s['name'] ?? 'Signature').toString(),
-              subtitle: (s['subtitle'] ?? s['signer_name'] ?? 'Signed').toString(),
+              subtitle:
+                  (s['subtitle'] ?? s['signer_name'] ?? 'Signed').toString(),
               roleTag: (s['role'] ?? 'Signer').toString(),
             );
           }
@@ -1578,7 +1597,9 @@ class RaiseSafePermitDetailsController extends GetxController {
     for (final s in list) {
       final role = (s['role_tag'] ?? '').toString().toLowerCase();
       final title = (s['title'] ?? '').toString().toLowerCase();
-      if (role.contains('checker') || role.contains('engineer') || title.contains('checker')) {
+      if (role.contains('checker') ||
+          role.contains('engineer') ||
+          title.contains('checker')) {
         return s['sig_url']?.toString();
       }
     }
@@ -1590,7 +1611,9 @@ class RaiseSafePermitDetailsController extends GetxController {
     for (final s in list) {
       final role = (s['role_tag'] ?? '').toString().toLowerCase();
       final title = (s['title'] ?? '').toString().toLowerCase();
-      if (role.contains('approver') || role.contains('ehs') || title.contains('approver')) {
+      if (role.contains('approver') ||
+          role.contains('ehs') ||
+          title.contains('approver')) {
         return s['sig_url']?.toString();
       }
     }
@@ -1799,10 +1822,9 @@ class RaiseSafePermitDetailsController extends GetxController {
       for (final log in logs) {
         if (log is Map) {
           final actorName = (log['performed_by_name'] ?? '').toString();
-          final actorRole = (log['actor_group_code'] ??
-                  log['actor_group_name'] ??
-                  'MAKER')
-              .toString();
+          final actorRole =
+              (log['actor_group_code'] ?? log['actor_group_name'] ?? 'MAKER')
+                  .toString();
           final logDate = (log['performed_at'] ?? '').toString();
 
           for (final imgKey in [
@@ -1833,8 +1855,7 @@ class RaiseSafePermitDetailsController extends GetxController {
     return result;
   }
 
-  List<String> getPhotosForQuestion(
-      dynamic qId, Map<String, dynamic> itemMap) {
+  List<String> getPhotosForQuestion(dynamic qId, Map<String, dynamic> itemMap) {
     return getQuestionPhotoItems(qId, itemMap)
         .map((e) => e['url'] as String)
         .toList();
@@ -2345,7 +2366,8 @@ class RaiseSafePermitDetailsController extends GetxController {
         fetchPermitDetails(currentPermitId);
 
         if (Get.isRegistered<SafePermitController>()) {
-          Get.find<SafePermitController>().refreshPermits(refreshWorkflow: true, isSilent: true);
+          Get.find<SafePermitController>()
+              .refreshPermits(refreshWorkflow: true, isSilent: true);
         }
 
         return true;
@@ -2429,7 +2451,8 @@ class RaiseSafePermitDetailsController extends GetxController {
       if (response.statusCode == 200 || response.statusCode == 201) {
         fetchPermitDetails(currentPermitId);
         if (Get.isRegistered<SafePermitController>()) {
-          Get.find<SafePermitController>().refreshPermits(refreshWorkflow: true, isSilent: true);
+          Get.find<SafePermitController>()
+              .refreshPermits(refreshWorkflow: true, isSilent: true);
         }
         return true;
       } else {
@@ -2479,7 +2502,8 @@ class RaiseSafePermitDetailsController extends GetxController {
       if (response.statusCode == 200 || response.statusCode == 201) {
         fetchPermitDetails(currentPermitId);
         if (Get.isRegistered<SafePermitController>()) {
-          Get.find<SafePermitController>().refreshPermits(refreshWorkflow: true, isSilent: true);
+          Get.find<SafePermitController>()
+              .refreshPermits(refreshWorkflow: true, isSilent: true);
         }
         return true;
       } else {
@@ -2789,8 +2813,7 @@ class RaiseSafePermitDetailsController extends GetxController {
       }
 
       // Build question comments for resubmission
-      final List<Map<String, dynamic>> qComments =
-          customQuestionComments ?? [];
+      final List<Map<String, dynamic>> qComments = customQuestionComments ?? [];
       if (qComments.isEmpty) {
         resubmissionComments.forEach((rawQId, comment) {
           if (comment.trim().isNotEmpty) {

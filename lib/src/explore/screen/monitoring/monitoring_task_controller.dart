@@ -1,5 +1,10 @@
+// Dart imports:
 import 'dart:async';
+
+// Flutter imports:
 import 'package:flutter/foundation.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -109,8 +114,7 @@ class MonitoringTaskController extends GetxController {
           taskCount,
           (i) => 'Task ${i + 1} - Verify and confirm as per specification.',
         );
-    tasks.value =
-        descriptions.map((d) => TaskState(description: d)).toList();
+    tasks.value = descriptions.map((d) => TaskState(description: d)).toList();
   }
 
   void toggleTask(int index) {

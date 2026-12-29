@@ -1,5 +1,10 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -26,7 +31,7 @@ class ImageEditController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to pick image from camera: $e',
-        backgroundColor: Colors.red.withValues(alpha:0.7),
+        backgroundColor: Colors.red.withValues(alpha: 0.7),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
@@ -52,7 +57,7 @@ class ImageEditController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to pick image from gallery: $e',
-        backgroundColor: Colors.red.withValues(alpha:0.7),
+        backgroundColor: Colors.red.withValues(alpha: 0.7),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );

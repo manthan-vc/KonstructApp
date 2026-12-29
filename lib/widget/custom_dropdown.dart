@@ -1,4 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 
 class CustomDropdown<T, C extends GetxController> extends StatelessWidget {
@@ -27,14 +30,14 @@ class CustomDropdown<T, C extends GetxController> extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final calculatedWidth =
-            width ?? (constraints.hasBoundedWidth ? constraints.maxWidth : null);
+        final calculatedWidth = width ??
+            (constraints.hasBoundedWidth ? constraints.maxWidth : null);
         return Obx(() {
           final current = selectedItem.value;
           T? validSelection;
           if (current != null && items.isNotEmpty) {
-            final idx = items.indexWhere(
-                (item) => item == current || getLabel(item) == getLabel(current));
+            final idx = items.indexWhere((item) =>
+                item == current || getLabel(item) == getLabel(current));
             if (idx != -1) {
               validSelection = items[idx];
             }

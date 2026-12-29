@@ -1,6 +1,11 @@
+// Dart imports:
 import 'dart:convert';
+
+// Package imports:
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+
+// Project imports:
 import '../../../apiServices/core_http.dart';
 import '../../../constant/application_url.dart';
 import '../model/more_flat_details_model.dart';

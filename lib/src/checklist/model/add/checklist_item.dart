@@ -1,7 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:get/get.dart';
 
 class ChecklistItem {
   RxString title;
@@ -32,7 +36,6 @@ class ChecklistItem {
     };
   }
 }
-
 
 extension on OptionModel {
   Map<String, dynamic> toJson() {

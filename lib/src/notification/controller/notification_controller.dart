@@ -1,6 +1,11 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/src/notification/model/notification_item_model.dart';
@@ -13,8 +18,7 @@ class NotificationController extends GetxController {
   final RxList<NotificationItemModel> notificationList =
       <NotificationItemModel>[].obs;
 
-  int get unreadCount =>
-      notificationList.where((item) => !item.isRead).length;
+  int get unreadCount => notificationList.where((item) => !item.isRead).length;
 
   @override
   void onInit() {
@@ -63,7 +67,8 @@ class NotificationController extends GetxController {
         errorMessage.value = "Session expired. Please log in again.";
         showToastDialog(msg: "Session expired. Please log in again.");
       } else {
-        errorMessage.value = "Failed to load notifications (${response.statusCode})";
+        errorMessage.value =
+            "Failed to load notifications (${response.statusCode})";
         showToastDialog(msg: "Failed to load notifications");
       }
     } catch (e) {

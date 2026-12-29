@@ -1,4 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Project imports:
 import 'package:konstruct/widget/custom_app_bar.dart';
 
 class HotoInspectionPage extends StatelessWidget {
@@ -10,7 +13,7 @@ class HotoInspectionPage extends StatelessWidget {
       InspectionItem(
         title: 'Wire Insulation Check',
         description:
-        'Verify dielectric strength of insulation\nfor all main lines.',
+            'Verify dielectric strength of insulation\nfor all main lines.',
         status: 'VERIFIED',
         statusColor: const Color(0xFF35B56A),
         leadingType: InspectionLeadingType.success,
@@ -33,7 +36,7 @@ class HotoInspectionPage extends StatelessWidget {
       InspectionItem(
         title: 'Socket Fitting',
         description:
-        'Confirm all terminal screws are torqued\nto spec in kitchen area.',
+            'Confirm all terminal screws are torqued\nto spec in kitchen area.',
         status: 'ACTIVE',
         statusColor: const Color(0xFF4F78C9),
         leadingType: InspectionLeadingType.active,
@@ -55,7 +58,7 @@ class HotoInspectionPage extends StatelessWidget {
       InspectionItem(
         title: 'Earthing Continuity',
         description:
-        'Test continuity between main earth terminal and\nall exposed metal parts.',
+            'Test continuity between main earth terminal and\nall exposed metal parts.',
         status: '',
         statusColor: const Color(0xFF98A1B2),
         leadingType: InspectionLeadingType.pending,
@@ -115,7 +118,7 @@ class HotoInspectionPage extends StatelessWidget {
                             const _CategoryTabs(),
                             const SizedBox(height: 14),
                             ...inspections.map(
-                                  (item) => Padding(
+                              (item) => Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: _InspectionCard(item: item),
                               ),
@@ -137,8 +140,7 @@ class HotoInspectionPage extends StatelessWidget {
                                   ),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: const [
                                     Text(
                                       'Submit Batch',
@@ -344,9 +346,7 @@ class _CategoryTabs extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: selected
-                      ? Colors.white
-                      : const Color(0xFF7C8596),
+                  color: selected ? Colors.white : const Color(0xFF7C8596),
                 ),
               ),
             ),
@@ -605,8 +605,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-    selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
+    final color = selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

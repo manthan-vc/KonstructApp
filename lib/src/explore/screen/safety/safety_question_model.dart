@@ -28,31 +28,31 @@ class SafetyQuestionModel {
 
   SafetyQuestionModel(
       {this.id,
-        this.name,
-        this.projectId,
-        this.status,
-        this.safetyTemplateId,
-        this.templateTitle,
-        this.reportHeaderMeta,
-        this.reportHeaderFields,
-        this.assignedCheckerId,
-        this.workflowAssignments,
-        this.currentAssigneeId,
-        this.currentAssigneeName,
-        this.currentAssigneeRole,
-        this.reviewState,
-        this.makerName,
-        this.checkerName,
-        this.makerSignature,
-        this.checkerSignature,
-        this.contractorCheckerSignoff,
-        this.internalCheckerSignoff,
-        this.safetyFlowMode,
-        this.currentCheckerScope,
-        this.contractorCheckerName,
-        this.contractorCheckerRespondedAt,
-        this.items,
-        this.createdAt});
+      this.name,
+      this.projectId,
+      this.status,
+      this.safetyTemplateId,
+      this.templateTitle,
+      this.reportHeaderMeta,
+      this.reportHeaderFields,
+      this.assignedCheckerId,
+      this.workflowAssignments,
+      this.currentAssigneeId,
+      this.currentAssigneeName,
+      this.currentAssigneeRole,
+      this.reviewState,
+      this.makerName,
+      this.checkerName,
+      this.makerSignature,
+      this.checkerSignature,
+      this.contractorCheckerSignoff,
+      this.internalCheckerSignoff,
+      this.safetyFlowMode,
+      this.currentCheckerScope,
+      this.contractorCheckerName,
+      this.contractorCheckerRespondedAt,
+      this.items,
+      this.createdAt});
 
   SafetyQuestionModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -202,19 +202,19 @@ class ReportHeaderMeta {
 
   ReportHeaderMeta(
       {this.formatNo,
-        this.revisionNo,
-        this.issuedDate,
-        this.revisionDate,
-        this.project,
-        this.inspectionReportNo,
-        this.nameOfContractor,
-        this.dateOfInspection,
-        this.makeModel,
-        this.customField13,
-        this.customField14,
-        this.customField15,
-        this.location,
-        this.identificationNo});
+      this.revisionNo,
+      this.issuedDate,
+      this.revisionDate,
+      this.project,
+      this.inspectionReportNo,
+      this.nameOfContractor,
+      this.dateOfInspection,
+      this.makeModel,
+      this.customField13,
+      this.customField14,
+      this.customField15,
+      this.location,
+      this.identificationNo});
 
   ReportHeaderMeta.fromJson(Map<String, dynamic> json) {
     formatNo = json['format_no'];
@@ -272,20 +272,20 @@ class ReportHeaderFields {
 
   ReportHeaderFields(
       {this.key,
-        this.label,
-        this.orderIndex,
-        this.rowIndex,
-        this.columnIndex,
-        this.source,
-        this.inputType,
-        this.defaultValue,
-        this.systemKey,
-        this.required,
-        this.editableByMaker,
-        this.visibleInReport,
-        this.visibleInPreview,
-        this.validationConfig,
-        this.value});
+      this.label,
+      this.orderIndex,
+      this.rowIndex,
+      this.columnIndex,
+      this.source,
+      this.inputType,
+      this.defaultValue,
+      this.systemKey,
+      this.required,
+      this.editableByMaker,
+      this.visibleInReport,
+      this.visibleInPreview,
+      this.validationConfig,
+      this.value});
 
   ReportHeaderFields.fromJson(Map<String, dynamic> json) {
     key = json['key'];
@@ -386,13 +386,13 @@ class ReviewState {
 
   ReviewState(
       {this.approvalMode,
-        this.maxReviewRounds,
-        this.completedReviewRounds,
-        this.currentRound,
-        this.isFirstReview,
-        this.maxRoundReached,
-        this.isClosed,
-        this.closedReason});
+      this.maxReviewRounds,
+      this.completedReviewRounds,
+      this.currentRound,
+      this.isFirstReview,
+      this.maxRoundReached,
+      this.isClosed,
+      this.closedReason});
 
   ReviewState.fromJson(Map<String, dynamic> json) {
     approvalMode = json['approval_mode'];
@@ -431,19 +431,20 @@ class Items {
 
   Items(
       {this.id,
-        this.title,
-        this.description,
-        this.quantityValue,
-        this.status,
-        this.photoRequired,
-        this.options,
-        this.submissions});
+      this.title,
+      this.description,
+      this.quantityValue,
+      this.status,
+      this.photoRequired,
+      this.options,
+      this.submissions});
 
   Items.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     title = json['title'];
     description = json['description'];
-    quantityValue = json['quantity_value']?.toString() ?? json['quantity']?.toString();
+    quantityValue =
+        json['quantity_value']?.toString() ?? json['quantity']?.toString();
     status = json['status'];
     photoRequired = json['photo_required'];
     if (json['options'] != null) {
@@ -500,37 +501,44 @@ class Submissions {
 
   Submissions(
       {this.id,
-        this.rowIndex,
-        this.status,
-        this.makerId,
-        this.checkerId,
-        this.hasPhoto,
-        this.latestMakerAnswer,
-        this.latestMakerRoundNo,
-        this.latestMakerName,
-        this.isRejectedForMaker,
-        this.hasCheckerObjection,
-        this.isPendingChecker,
-        this.isResubmittedAfterRejection,
-        this.photoUrl,
-        this.makerRemarks,
-        this.checkerRemarks,
-        this.supervisorRemarks,
-        this.latestMakerRemarks,
-        this.latestCheckerRemarks,
-        this.latestCheckerRejectRemarks,
-        this.latestMakerPhotoUrl,
-        this.latestCheckerPhotoUrl,
-        this.latestCheckerRejectPhotoUrl});
+      this.rowIndex,
+      this.status,
+      this.makerId,
+      this.checkerId,
+      this.hasPhoto,
+      this.latestMakerAnswer,
+      this.latestMakerRoundNo,
+      this.latestMakerName,
+      this.isRejectedForMaker,
+      this.hasCheckerObjection,
+      this.isPendingChecker,
+      this.isResubmittedAfterRejection,
+      this.photoUrl,
+      this.makerRemarks,
+      this.checkerRemarks,
+      this.supervisorRemarks,
+      this.latestMakerRemarks,
+      this.latestCheckerRemarks,
+      this.latestCheckerRejectRemarks,
+      this.latestMakerPhotoUrl,
+      this.latestCheckerPhotoUrl,
+      this.latestCheckerRejectPhotoUrl});
 
   Submissions.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    rowIndex = json['row_index'] ?? json['row_no'] ?? json['row'] ?? json['item_no'] ?? json['index'];
+    rowIndex = json['row_index'] ??
+        json['row_no'] ??
+        json['row'] ??
+        json['item_no'] ??
+        json['index'];
     status = json['status'];
     makerId = json['maker_id'];
     checkerId = json['checker_id'];
     hasPhoto = json['has_photo'];
-    latestMakerAnswer = json['latest_maker_answer'] ?? json['answer'] ?? json['maker_answer'] ?? json['value'];
+    latestMakerAnswer = json['latest_maker_answer'] ??
+        json['answer'] ??
+        json['maker_answer'] ??
+        json['value'];
     latestMakerRoundNo = json['latest_maker_round_no'];
     latestMakerName = json['latest_maker_name'];
     isRejectedForMaker = json['is_rejected_for_maker'];
@@ -542,10 +550,14 @@ class Submissions {
     checkerRemarks = json['checker_remarks'];
     supervisorRemarks = json['supervisor_remarks'];
     latestMakerRemarks = json['latest_maker_remarks'] ?? json['maker_remarks'];
-    latestCheckerRemarks = json['latest_checker_remarks'] ?? json['checker_remarks'];
+    latestCheckerRemarks =
+        json['latest_checker_remarks'] ?? json['checker_remarks'];
     latestCheckerRejectRemarks = json['latest_checker_reject_remarks'];
-    latestMakerPhotoUrl = json['latest_maker_photo_url'] ?? json['maker_photo_url'] ?? json['photo_url'];
-    latestCheckerPhotoUrl = json['latest_checker_photo_url'] ?? json['checker_photo_url'];
+    latestMakerPhotoUrl = json['latest_maker_photo_url'] ??
+        json['maker_photo_url'] ??
+        json['photo_url'];
+    latestCheckerPhotoUrl =
+        json['latest_checker_photo_url'] ?? json['checker_photo_url'];
     latestCheckerRejectPhotoUrl = json['latest_checker_reject_photo_url'];
   }
 
@@ -615,4 +627,3 @@ class Signoff {
     return data;
   }
 }
-

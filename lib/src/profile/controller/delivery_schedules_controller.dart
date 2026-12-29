@@ -1,15 +1,20 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/explore/screen/EditImage/edit_image_screen.dart';
-
 import '../model/delivery_schedule_model.dart';
 
 class DeliverySchedulesController extends GetxController {
@@ -86,7 +91,7 @@ class DeliverySchedulesController extends GetxController {
   void _setupScrollListener() {
     scrollController.addListener(() {
       if (scrollController.position.pixels >=
-          scrollController.position.maxScrollExtent - 200 &&
+              scrollController.position.maxScrollExtent - 200 &&
           !isLoadingMore.value &&
           hasMoreData.value) {
         loadMoreSchedules();
@@ -198,9 +203,9 @@ class DeliverySchedulesController extends GetxController {
 
     if (image != null) {
       Get.to(() => EditImageScreen(
-        imageFile: File(image.path),
-        isSnagging: false,
-      ));
+            imageFile: File(image.path),
+            isSnagging: false,
+          ));
     }
   }
 
@@ -231,8 +236,18 @@ class DeliverySchedulesController extends GetxController {
 
   String _getMonth(int month) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return months[month - 1];
   }

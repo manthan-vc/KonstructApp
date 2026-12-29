@@ -1,4 +1,6 @@
 // lib/src/explore/my_wirs/wir_model.dart
+
+// Dart imports:
 import 'dart:convert';
 
 class WirModel {
@@ -145,11 +147,13 @@ class WirModel {
       clientSubtitle: json['client_subtitle'] ?? '',
       extraData: json['extra_data'] ?? {},
       attachments: (json['attachments'] as List?)
-          ?.map((attachment) => Attachment.fromJson(attachment))
-          .toList() ?? [],
+              ?.map((attachment) => Attachment.fromJson(attachment))
+              .toList() ??
+          [],
       actions: (json['actions'] as List?)
-          ?.map((action) => WirAction.fromJson(action))
-          .toList() ?? [],
+              ?.map((action) => WirAction.fromJson(action))
+              .toList() ??
+          [],
     );
   }
 
@@ -199,7 +203,8 @@ class WirModel {
       'client_name': clientName,
       'client_subtitle': clientSubtitle,
       'extra_data': extraData,
-      'attachments': attachments.map((attachment) => attachment.toJson()).toList(),
+      'attachments':
+          attachments.map((attachment) => attachment.toJson()).toList(),
       'actions': actions.map((action) => action.toJson()).toList(),
     };
   }

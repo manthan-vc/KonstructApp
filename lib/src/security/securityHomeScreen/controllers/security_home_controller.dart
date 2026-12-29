@@ -1,4 +1,7 @@
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/sessions/local_preference.dart';
 import '../../../profile/model/profile_model.dart';
 

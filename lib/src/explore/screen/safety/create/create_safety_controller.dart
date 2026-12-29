@@ -1,11 +1,21 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:camera/camera.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -15,12 +25,9 @@ import 'package:konstruct/src/explore/screen/safety/create/safety_category_model
 import 'package:konstruct/src/explore/screen/safety/create/safety_question_model.dart';
 import 'package:konstruct/src/explore/screen/safety/create/safety_template_model.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:signature/signature.dart';
 import '../../../../../widget/camera/custom_camera.dart';
 import '../../../../../widget/photo_annotation_screen.dart';
 import '../../../MIRForm/projects_model.dart';
-import 'package:intl/intl.dart';
 import '../safety_controller.dart';
 
 class CreateSafetyController extends GetxController {
@@ -278,7 +285,8 @@ class CreateSafetyController extends GetxController {
     final old = answers[key];
     if (old == null) return;
     // If the same option is clicked again, unselect it
-    final isSameAnswer = old.answer.trim().toLowerCase() == answer.trim().toLowerCase();
+    final isSameAnswer =
+        old.answer.trim().toLowerCase() == answer.trim().toLowerCase();
     answers[key] = SafetyAnswerModel(
       templateQuestionId: old.templateQuestionId,
       rowIndex: rowIndex,
@@ -531,13 +539,19 @@ class CreateSafetyController extends GetxController {
           controllerField.text = value;
         }
 
-        formatNoController.text = safetyQuestion.value?.reportHeaderMeta?.formatNo ?? "";
-        revisionNoController.text = safetyQuestion.value?.reportHeaderMeta?.revisionNo ?? "";
-        issuedDateController.text = safetyQuestion.value?.reportHeaderMeta?.issuedDate ?? "";
-        revisionDateController.text = safetyQuestion.value?.reportHeaderMeta?.revisionDate ?? "";
+        formatNoController.text =
+            safetyQuestion.value?.reportHeaderMeta?.formatNo ?? "";
+        revisionNoController.text =
+            safetyQuestion.value?.reportHeaderMeta?.revisionNo ?? "";
+        issuedDateController.text =
+            safetyQuestion.value?.reportHeaderMeta?.issuedDate ?? "";
+        revisionDateController.text =
+            safetyQuestion.value?.reportHeaderMeta?.revisionDate ?? "";
         projectController.text = selectedProject?.projectName ?? "";
-        inspectionReportNoController.text = "${safetyQuestion.value?.reportHeaderMeta?.inspectionReportPrefix ?? ""}-Auto";
-        dateOfInspectionController.text = DateFormat("dd-MM-yyyy").format(DateTime.now());
+        inspectionReportNoController.text =
+            "${safetyQuestion.value?.reportHeaderMeta?.inspectionReportPrefix ?? ""}-Auto";
+        dateOfInspectionController.text =
+            DateFormat("dd-MM-yyyy").format(DateTime.now());
 
         // Reset to 1 row
         answers.clear();
@@ -715,9 +729,8 @@ class CreateSafetyController extends GetxController {
         final key = field.key ?? "";
 
         if (key == "name_of_contractor") {
-          reportMeta[key] =
-          role.value.trim().toLowerCase() == "maker" &&
-              isMakerInternal.value.trim().toLowerCase() == "internal"
+          reportMeta[key] = role.value.trim().toLowerCase() == "maker" &&
+                  isMakerInternal.value.trim().toLowerCase() == "internal"
               ? selectedContractorID.value
               : contractorName.value;
         } else {
@@ -771,8 +784,8 @@ class CreateSafetyController extends GetxController {
       for (int i = 0; i < files.length; i++) {
         print(
           "  [$i] "
-              "Field: '${fileFieldNames[i]}' "
-              "=> File Path: '${files[i].path}'",
+          "Field: '${fileFieldNames[i]}' "
+          "=> File Path: '${files[i].path}'",
         );
       }
 
@@ -907,9 +920,8 @@ class CreateSafetyController extends GetxController {
 
       final editable = field.editableByMaker != false;
       final rawLabel = (field.label ?? "").trim();
-      final displayLabel = rawLabel.isNotEmpty
-          ? (rawLabel.replaceAll('*', '').trim())
-          : "Field";
+      final displayLabel =
+          rawLabel.isNotEmpty ? (rawLabel.replaceAll('*', '').trim()) : "Field";
 
       // Validate all editable header fields or required fields from app side
       if (editable || field.required == true) {

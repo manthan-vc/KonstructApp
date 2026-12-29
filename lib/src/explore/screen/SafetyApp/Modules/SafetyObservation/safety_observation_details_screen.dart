@@ -1,9 +1,14 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import '../../../../../../widget/custom_text_t.dart';
-import 'safety_observation_model.dart';
 import 'safety_observation_controller.dart';
+import 'safety_observation_model.dart';
 
 class SafetyObservationDetailsScreen extends StatelessWidget {
   final SafetyObservationModel observation;
@@ -15,7 +20,8 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SafetyObservationController controller = Get.find<SafetyObservationController>();
+    final SafetyObservationController controller =
+        Get.find<SafetyObservationController>();
     final padding = MediaQuery.of(context).size.width * 0.04;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -67,7 +73,7 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha:0.2),
+                              color: Colors.orange.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(
@@ -83,7 +89,7 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: "Inter",
                                 fontSize: 16,
-                                color: Colors.white.withValues(alpha:0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -93,7 +99,7 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: "Inter",
                               fontSize: 14,
-                              color: Colors.white.withValues(alpha:0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -115,9 +121,12 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
-                              color: controller.getStatusColor(observation.status).withValues(alpha:0.9),
+                              color: controller
+                                  .getStatusColor(observation.status)
+                                  .withValues(alpha: 0.9),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: TText(
@@ -132,9 +141,12 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                           ),
                           SizedBox(width: 8),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
-                              color: controller.getPriorityColor(observation.priority).withValues(alpha:0.9),
+                              color: controller
+                                  .getPriorityColor(observation.priority)
+                                  .withValues(alpha: 0.9),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: TText(
@@ -167,10 +179,11 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -220,10 +233,11 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -265,10 +279,11 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -318,10 +333,11 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorConstant.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withValues(alpha:0.1)),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.1)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha:0.1),
+                            color: Colors.grey.withValues(alpha: 0.1),
                             spreadRadius: 1,
                             blurRadius: 6,
                             offset: const Offset(0, 2),
@@ -510,7 +526,7 @@ class SafetyObservationDetailsScreen extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: ColorConstant.primary.withValues(alpha:0.1),
+            color: ColorConstant.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(

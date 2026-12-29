@@ -1,9 +1,17 @@
+// Dart imports:
+import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/home/model/project_by_user_model.dart';
-import 'package:signature/signature.dart';
 import 'raiseSafetyObservationController.dart';
 
 class RaiseSafetyObservation extends StatefulWidget {

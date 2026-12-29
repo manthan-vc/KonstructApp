@@ -1,5 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Project imports:
 import 'custom_text_t.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -38,7 +40,6 @@ class CustomTextField extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8.0),
               child: TText(label!),
             ),
-
           TextFormField(
             controller: controller,
             obscureText: isObscured ?? false,
@@ -48,13 +49,9 @@ class CustomTextField extends StatelessWidget {
               suffixIcon: suffixIcon, // Added this line
               hintText: hintText,
               enabledBorder: enableBorder ??
-                  OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0)
-                  ),
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(10.0)),
               focusedBorder: focusedBorder ??
-                  OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0)
-                  ),
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(10.0)),
             ),
           )
         ],

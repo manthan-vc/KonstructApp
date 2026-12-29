@@ -1,7 +1,12 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
+
+// Project imports:
 import '../SafetyObservation/MakerViewObservation/makerViewObservation.dart';
 import '../SafetyObservation/RaiseSafetyObservation/raise_safety_observation.dart';
 import 'NewSafetyObservationController.dart';
@@ -496,8 +501,7 @@ class _NewSafetyObservationState extends State<NewSafetyObservation> {
             // Overdue indicator
             if (s.overdueObservations > 0)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF1F2),
                   borderRadius: BorderRadius.circular(8),
@@ -789,8 +793,8 @@ class _NewSafetyObservationState extends State<NewSafetyObservation> {
                 if (hasRisk)
                   _buildFilterBadge(
                     "Risk: ${controller.selectedRiskFilter.value}",
-                    () => controller.toggleRiskFilter(
-                        controller.selectedRiskFilter.value),
+                    () => controller
+                        .toggleRiskFilter(controller.selectedRiskFilter.value),
                   ),
                 if (hasCat)
                   _buildFilterBadge(

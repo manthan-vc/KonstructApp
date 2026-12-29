@@ -1,21 +1,28 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
+import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/explore/screen/Ncr/NcrDetails/ncrDetails.dart';
 import 'package:konstruct/src/explore/screen/SafePermit/RaiseSafePermitDetails/raiseSafePermitDetails.dart';
-import 'package:konstruct/src/explore/screen/observation/observation_item_detail_screen.dart';
 import 'package:konstruct/src/explore/screen/new_forms/controller/manual_checklist_controller.dart';
 import 'package:konstruct/src/explore/screen/new_forms/screen/new_form_question_screen.dart';
 import 'package:konstruct/src/explore/screen/new_forms/screen/new_form_screen.dart';
+import 'package:konstruct/src/explore/screen/observation/observation_item_detail_screen.dart';
 import 'package:konstruct/src/home/model/checklist_details_screen.dart';
-import 'package:konstruct/sessions/local_preference.dart';
 import '../firebase_options.dart';
 
 @pragma('vm:entry-point')
@@ -48,7 +55,7 @@ Future<void> handleBackgroundMessage(RemoteMessage message) async {
           AndroidInitializationSettings('@mipmap/ic_launcher');
       const InitializationSettings initSettings =
           InitializationSettings(android: androidSettings);
-      await localNotification.initialize(initSettings);
+      await localNotification.initialize(settings: initSettings);
 
       const AndroidNotificationChannel channel = AndroidNotificationChannel(
         'high_importance_channel',
@@ -65,10 +72,10 @@ Future<void> handleBackgroundMessage(RemoteMessage message) async {
           ?.createNotificationChannel(channel);
 
       await localNotification.show(
-        message.hashCode,
-        title ?? 'Konstruct',
-        body ?? '',
-        NotificationDetails(
+        id: message.hashCode,
+        title: title ?? 'Konstruct',
+        body: body ?? '',
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             channel.id,
             channel.name,
@@ -190,7 +197,7 @@ class FirebaseApi {
     );
 
     await localNotification.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (payload) async {
         if (payload.payload != null) {
           try {
@@ -236,9 +243,8 @@ class FirebaseApi {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       final notification = message.notification;
       final String? title = notification?.title ?? message.data['title'];
-      final String? body = notification?.body ??
-          message.data['body'] ??
-          message.data['message'];
+      final String? body =
+          notification?.body ?? message.data['body'] ?? message.data['message'];
 
       if (title == null && body == null) return;
 
@@ -248,10 +254,10 @@ class FirebaseApi {
       if (body != null) combined['body'] ??= body;
 
       localNotification.show(
-        notification?.hashCode ?? message.hashCode,
-        title ?? 'Konstruct',
-        body ?? '',
-        NotificationDetails(
+        id: notification?.hashCode ?? message.hashCode,
+        title: title ?? 'Konstruct',
+        body: body ?? '',
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _androidChannel.id,
             _androidChannel.name,
@@ -316,8 +322,7 @@ class FirebaseApi {
         "token": token,
         "platform": platform,
       };
-      final response2 =
-          await postHttpToken(urlUsers, jsonEncode(bodyUsers));
+      final response2 = await postHttpToken(urlUsers, jsonEncode(bodyUsers));
       log("FCM Token Register (Users) Status: ${response2.statusCode}, Body: ${response2.body}");
     } catch (e) {
       log("FCM Token Register Error: $e");
@@ -336,7 +341,7 @@ class FirebaseApi {
     );
 
     await localNotification.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         final filePath = response.payload;
         if (filePath != null) {
@@ -348,10 +353,10 @@ class FirebaseApi {
 
   Future<void> showTestNotification() async {
     await localNotification.show(
-      DateTime.now().millisecond,
-      'Konstruct Test Notification',
-      'Notifications are configured and working properly on your device!',
-      NotificationDetails(
+      id: DateTime.now().millisecond,
+      title: 'Konstruct Test Notification',
+      body: 'Notifications are configured and working properly on your device!',
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _androidChannel.id,
           _androidChannel.name,
@@ -373,10 +378,10 @@ class FirebaseApi {
 
   Future<void> showTestPermitNotification({dynamic permitId = 1047}) async {
     await localNotification.show(
-      DateTime.now().millisecond,
-      'Test Permit #$permitId Notification',
-      'Tap this notification to test deep linking to Permit #$permitId',
-      NotificationDetails(
+      id: DateTime.now().millisecond,
+      title: 'Test Permit #$permitId Notification',
+      body: 'Tap this notification to test deep linking to Permit #$permitId',
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _androidChannel.id,
           _androidChannel.name,
@@ -402,10 +407,10 @@ class FirebaseApi {
 
   Future<void> showTestQcFormNotification({dynamic formId = '1'}) async {
     await localNotification.show(
-      DateTime.now().millisecond,
-      'Test QC Form #$formId Notification',
-      'Tap this notification to test deep linking to QC Form #$formId questions',
-      NotificationDetails(
+      id: DateTime.now().millisecond,
+      title: 'Test QC Form #$formId Notification',
+      body: 'Tap this notification to test deep linking to QC Form #$formId questions',
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _androidChannel.id,
           _androidChannel.name,
@@ -500,13 +505,21 @@ class FirebaseApi {
     String? idStr = rawId?.toString().trim();
 
     // 4. Fallback: inspect notification title and body if module or id is missing
-    final String titleText = (payload['title'] ?? payload['notification_title'] ?? '').toString();
-    final String bodyText = (payload['body'] ?? payload['notification_body'] ?? payload['message'] ?? '').toString();
+    final String titleText =
+        (payload['title'] ?? payload['notification_title'] ?? '').toString();
+    final String bodyText = (payload['body'] ??
+            payload['notification_body'] ??
+            payload['message'] ??
+            '')
+        .toString();
     final String fullText = '$titleText $bodyText'.toLowerCase();
 
     if (idStr == null || idStr.isEmpty) {
       // Look specifically for #1234 or form 1234 or permit 1234 (avoid matching 4-digit years like 2026)
-      final match = RegExp(r'(?:#|form\s*[:=#]?\s*|qc\s*[:=#]?\s*|permit\s*[:=#]?\s*|ncr\s*[:=#]?\s*|obs(?:ervation)?\s*[:=#]?\s*|id\s*[:=#]\s*)(\d+)', caseSensitive: false).firstMatch(fullText);
+      final match = RegExp(
+              r'(?:#|form\s*[:=#]?\s*|qc\s*[:=#]?\s*|permit\s*[:=#]?\s*|ncr\s*[:=#]?\s*|obs(?:ervation)?\s*[:=#]?\s*|id\s*[:=#]\s*)(\d+)',
+              caseSensitive: false)
+          .firstMatch(fullText);
       if (match != null) {
         idStr = match.group(1);
       }
@@ -560,7 +573,8 @@ class FirebaseApi {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (isPermit) {
-        final dynamic finalPermitId = parsedIntId ?? (idStr != null && idStr.isNotEmpty ? idStr : null);
+        final dynamic finalPermitId =
+            parsedIntId ?? (idStr != null && idStr.isNotEmpty ? idStr : null);
         if (finalPermitId != null) {
           log('Routing directly to RaiseSafePermitDetails with permitId: $finalPermitId');
           // Navigate first so nothing can block screen transition
@@ -577,7 +591,8 @@ class FirebaseApi {
           log('Permit ID is missing in payload: $payload');
         }
       } else if (isObservation) {
-        final int targetItemId = parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
+        final int targetItemId =
+            parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
         if (targetItemId > 0) {
           log('Routing directly to ObservationItemDetailScreen with itemId: $targetItemId');
           Get.to(() => ObservationItemDetailScreen(itemId: targetItemId));
@@ -591,7 +606,8 @@ class FirebaseApi {
           } catch (_) {}
         }
       } else if (isNcr) {
-        final int targetNcrId = parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
+        final int targetNcrId =
+            parsedIntId ?? (idStr != null ? int.tryParse(idStr) ?? 0 : 0);
         if (targetNcrId > 0) {
           log('Routing directly to NcrDetails with ncrId: $targetNcrId');
           Get.to(() => NcrDetails(ncrId: targetNcrId));
@@ -623,10 +639,17 @@ class FirebaseApi {
             ?.toString()
             .trim();
 
-        final String? notifId = (payload['notification_id'] ?? payload['notificationId'])?.toString().trim();
-        final String? candidateId = (idStr ?? payload['id']?.toString())?.trim();
+        final String? notifId =
+            (payload['notification_id'] ?? payload['notificationId'])
+                ?.toString()
+                .trim();
+        final String? candidateId =
+            (idStr ?? payload['id']?.toString())?.trim();
 
-        if ((targetFormId == null || targetFormId.isEmpty || targetFormId == '0' || targetFormId == 'null') &&
+        if ((targetFormId == null ||
+                targetFormId.isEmpty ||
+                targetFormId == '0' ||
+                targetFormId == 'null') &&
             candidateId != null &&
             candidateId.isNotEmpty &&
             candidateId != '0' &&
@@ -635,7 +658,10 @@ class FirebaseApi {
           targetFormId = candidateId;
         }
 
-        if (targetFormId != null && targetFormId.isNotEmpty && targetFormId != '0' && targetFormId != 'null') {
+        if (targetFormId != null &&
+            targetFormId.isNotEmpty &&
+            targetFormId != '0' &&
+            targetFormId != 'null') {
           final String resolvedFormId = targetFormId;
           log('Routing directly to NewFormQuestionScreen with form id: $resolvedFormId');
           Get.to(() => NewFormQuestionScreen(id: resolvedFormId));
@@ -649,8 +675,10 @@ class FirebaseApi {
           } catch (_) {}
         } else {
           // If no specific form ID was passed in notification, check allManualList or go to NewFormScreen
-          if (formCtrl.allManualList.isNotEmpty && formCtrl.allManualList.first.id != null) {
-            final String latestFormId = formCtrl.allManualList.first.id.toString();
+          if (formCtrl.allManualList.isNotEmpty &&
+              formCtrl.allManualList.first.id != null) {
+            final String latestFormId =
+                formCtrl.allManualList.first.id.toString();
             log('Opening latest form #$latestFormId as targetFormId was absent in notification payload');
             Get.to(() => NewFormQuestionScreen(id: latestFormId));
           } else {

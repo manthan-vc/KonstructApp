@@ -1,8 +1,12 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
-import 'package:konstruct/widget/toast_dialog.dart';
 
+// Project imports:
+import 'package:konstruct/widget/toast_dialog.dart';
 import '../sessions/local_preference.dart';
 
 class LanguageGetxController extends GetxController {
@@ -10,7 +14,7 @@ class LanguageGetxController extends GetxController {
   final RxBool isLoading = false.obs;
 
   final OnDeviceTranslatorModelManager _modelManager =
-  OnDeviceTranslatorModelManager();
+      OnDeviceTranslatorModelManager();
 
   OnDeviceTranslator? _translator;
 
@@ -44,9 +48,9 @@ class LanguageGetxController extends GetxController {
   }
 
   Future<void> changeLanguage(
-      TranslateLanguage language, {
-        BuildContext? context,
-      }) async {
+    TranslateLanguage language, {
+    BuildContext? context,
+  }) async {
     try {
       isLoading.value = true;
 

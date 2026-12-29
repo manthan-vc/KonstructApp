@@ -22,8 +22,9 @@ class ExcelMeta {
     maxRow = json['max_row'];
     totalWidthUnits = json['total_width_units']?.toDouble();
     if (json['col_widths'] != null) {
-      colWidths =
-          (json['col_widths'] as List).map((v) => (v as num).toDouble()).toList();
+      colWidths = (json['col_widths'] as List)
+          .map((v) => (v as num).toDouble())
+          .toList();
     }
   }
 }

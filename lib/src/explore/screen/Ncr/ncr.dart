@@ -1,8 +1,13 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/explore/screen/Ncr/NcrDetails/ncrDetails.dart';
-import 'ncrController.dart';
 import 'NewNcr/newNcr.dart';
+import 'ncrController.dart';
 
 class Ncr extends StatefulWidget {
   const Ncr({super.key});

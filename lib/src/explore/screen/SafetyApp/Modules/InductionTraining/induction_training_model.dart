@@ -44,7 +44,9 @@ class InductionTrainingModel {
   String get formattedTime {
     final hour = scheduledTime.hour > 12
         ? scheduledTime.hour - 12
-        : scheduledTime.hour == 0 ? 12 : scheduledTime.hour;
+        : scheduledTime.hour == 0
+            ? 12
+            : scheduledTime.hour;
     final minute = scheduledTime.minute.toString().padLeft(2, '0');
     final period = scheduledTime.hour < 12 ? 'AM' : 'PM';
     return '$hour:$minute $period';

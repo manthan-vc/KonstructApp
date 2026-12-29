@@ -1,8 +1,14 @@
 // safety_screen.dart  (only the changed parts sho
 // wn — replace your existing file)
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/constant/function_constant.dart';
 import 'package:konstruct/src/explore/screen/safety/create/create_safety_screen.dart';

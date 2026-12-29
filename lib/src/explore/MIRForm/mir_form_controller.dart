@@ -1,20 +1,27 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:file_picker/file_picker.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+// Package imports:
+import 'package:file_picker/file_picker.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:signature/signature.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/profile/model/profile_model.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:signature/signature.dart';
 import '../../../constant/color_constant.dart';
 import '../../../constant/function_constant.dart';
 import '../../../widget/custom_text_t.dart';

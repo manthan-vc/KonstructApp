@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/new_ui/checklist_detail_page.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
 
@@ -125,7 +130,7 @@ class ChecklistMainPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             ...checklist.map(
-                                  (item) => Padding(
+                              (item) => Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: _ChecklistTile(item: item),
                               ),
@@ -494,8 +499,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-    selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
+    final color = selected ? const Color(0xFF0B5ED7) : const Color(0xFF99A2B2);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

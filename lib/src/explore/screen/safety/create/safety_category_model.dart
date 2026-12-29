@@ -11,14 +11,14 @@ class SafetyCategoryModel {
 
   SafetyCategoryModel(
       {this.id,
-        this.orgId,
-        this.projectId,
-        this.name,
-        this.description,
-        this.active,
-        this.createdById,
-        this.createdAt,
-        this.updatedAt});
+      this.orgId,
+      this.projectId,
+      this.name,
+      this.description,
+      this.active,
+      this.createdById,
+      this.createdAt,
+      this.updatedAt});
 
   SafetyCategoryModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

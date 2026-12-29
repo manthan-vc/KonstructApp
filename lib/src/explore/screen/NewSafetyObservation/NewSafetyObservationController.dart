@@ -1,7 +1,14 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -261,13 +268,17 @@ class NewSafetyObservationController extends GetxController {
   }
 
   Future<void> loadMoreItems() async {
-    if (isLoadingMore.value || !hasMoreItems || isLoading.value || isRefreshing.value) {
+    if (isLoadingMore.value ||
+        !hasMoreItems ||
+        isLoading.value ||
+        isRefreshing.value) {
       return;
     }
     isLoadingMore.value = true;
     await Future.delayed(const Duration(milliseconds: 250));
     final total = filteredObservations.length;
-    displayedItemCount.value = (displayedItemCount.value + pageSize).clamp(0, total);
+    displayedItemCount.value =
+        (displayedItemCount.value + pageSize).clamp(0, total);
     isLoadingMore.value = false;
   }
 

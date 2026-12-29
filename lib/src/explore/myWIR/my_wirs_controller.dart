@@ -1,18 +1,26 @@
 // lib/src/explore/my_wirs/my_wirs_controller.dart
+
+// Dart imports:
 import 'dart:convert';
+import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart' hide PdfDocument;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:pdfx/pdfx.dart';
+import 'package:printing/printing.dart';
+
+// Project imports:
 import '../../../apiServices/core_http.dart';
 import '../../../constant/application_url.dart';
 import '../../../widget/pdfView/pdf_viewer_screen.dart';
 import '../MIRForm/users_model.dart';
 import 'wir_model.dart';
-import 'package:pdf/pdf.dart' hide PdfDocument;
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
-import 'package:pdfx/pdfx.dart';
-import 'package:path_provider/path_provider.dart';
-import 'dart:io';
 
 class MyWirsController extends GetxController {
   var isLoading = false.obs;
@@ -43,7 +51,8 @@ class MyWirsController extends GetxController {
         final List data = json.decode(response.body);
         wirs.value = data.map((json) => WirModel.fromJson(json)).toList();
       } else {
-        errorMessage.value = 'Failed to load WIRs. Status code: ${response.statusCode}';
+        errorMessage.value =
+            'Failed to load WIRs. Status code: ${response.statusCode}';
       }
     } catch (e) {
       errorMessage.value = 'Error: $e';
@@ -51,7 +60,6 @@ class MyWirsController extends GetxController {
       isLoading.value = false;
     }
   }
-
 
   Future<void> fetchWirDetail(int wirId) async {
     isLoadingDetail.value = true;
@@ -64,7 +72,8 @@ class MyWirsController extends GetxController {
         final data = json.decode(response.body);
         wirDetail.value = WirModel.fromJson(data);
       } else {
-        detailErrorMessage.value = 'Failed to load WIR details. Status code: ${response.statusCode}';
+        detailErrorMessage.value =
+            'Failed to load WIR details. Status code: ${response.statusCode}';
       }
     } catch (e) {
       detailErrorMessage.value = 'Error: $e';
@@ -74,7 +83,8 @@ class MyWirsController extends GetxController {
   }
 
   // Add forwardWir method
-  Future<void> forwardWir(int wirId, int toUserId, {String comment = ""}) async {
+  Future<void> forwardWir(int wirId, int toUserId,
+      {String comment = ""}) async {
     try {
       final url = "${ApplicationUrl.baseUrl}users/wir/$wirId/forward/";
       final body = jsonEncode({
@@ -110,7 +120,8 @@ class MyWirsController extends GetxController {
       users.clear();
       selectedUser.value = null;
 
-      String url = "${ApplicationUrl.baseUrl}users/by-project/?project_id=$projectId";
+      String url =
+          "${ApplicationUrl.baseUrl}users/by-project/?project_id=$projectId";
       final response = await getHttp(url);
 
       if (response.statusCode == 200) {
@@ -128,7 +139,6 @@ class MyWirsController extends GetxController {
     }
   }
 
-
   Future<void> downloadWIR(int wirId) async {
     try {
       // Show loading indicator
@@ -137,13 +147,15 @@ class MyWirsController extends GetxController {
         barrierDismissible: false,
       );
 
-      final url = '${ApplicationUrl.baseUrl}users/wir/$wirId/export-pdf/?include_attachments=1';
+      final url =
+          '${ApplicationUrl.baseUrl}users/wir/$wirId/export-pdf/?include_attachments=1';
       final response = await getHttp(url);
 
       if (response.statusCode == 200) {
         // Get the directory to save the file
         final directory = await getApplicationDocumentsDirectory();
-        final fileName = 'WIR_${wirId}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+        final fileName =
+            'WIR_${wirId}_${DateTime.now().millisecondsSinceEpoch}.pdf';
         final filePath = '${directory.path}/$fileName';
 
         // Write the file
@@ -155,7 +167,7 @@ class MyWirsController extends GetxController {
 
         // Navigate to PDF viewer screen
         Get.to(
-              () => PdfViewerScreen(
+          () => PdfViewerScreen(
             filePath: filePath,
             fileName: 'WIR_$wirId.pdf',
           ),
@@ -194,8 +206,6 @@ class MyWirsController extends GetxController {
       );
     }
   }
-
-
 
   Future<void> refreshWirs() async {
     await fetchWirs();
@@ -958,8 +968,6 @@ class MyWirsController extends GetxController {
 //     if (dateString == null || dateString.isEmpty) return '';
 //     return formatDateTime(dateString); // Use your existing formatDateTime method
 //   }
-
-
 
   // Helper method to format date with time
   String formatDateTime(String? dateString) {

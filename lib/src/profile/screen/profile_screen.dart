@@ -1,17 +1,24 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
+
+// Project imports:
 import 'package:konstruct/sessions/local_preference.dart';
+import 'package:konstruct/src/attendance/screen/attendance_screen.dart';
+import 'package:konstruct/src/attendance/screen/my_attendance_screen.dart';
 import 'package:konstruct/src/login/screen/login_screen.dart';
 import 'package:konstruct/src/profile/controller/profile_controller.dart';
 import 'package:konstruct/src/profile/screen/delivery_schedules_screen.dart';
-import 'package:konstruct/src/attendance/screen/attendance_screen.dart';
-import 'package:konstruct/src/attendance/screen/my_attendance_screen.dart';
 import 'package:konstruct/src/profile/screen/schedule_screen.dart';
-import 'package:konstruct/widget/custom_app_bar.dart';
 import 'package:konstruct/widget/camera/custom_camera.dart';
-import 'package:camera/camera.dart';
+import 'package:konstruct/widget/custom_app_bar.dart';
 import '../../../constant/application_url.dart';
 import '../../../constant/color_constant.dart';
 import '../../../language/language_selection_screen.dart';
@@ -37,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _handleProfilePhotoClick() async {
     try {
       final result = await Get.to<XFile>(
-            () => const CameraScreen(isFrontCamera: true),
+        () => const CameraScreen(isFrontCamera: true),
         transition: Transition.cupertino,
       );
 
@@ -497,8 +504,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildDeliveryScheduleOption() {
     return _buildOptionTile(
       // onTap: () => Get.to(() => DeliverySchedulesScreen(),
-      onTap: () => Get.to(() => MySchedulesScreen(),
-          transition: Transition.cupertino),
+      onTap: () =>
+          Get.to(() => MySchedulesScreen(), transition: Transition.cupertino),
       icon: Icons.schedule_rounded,
       accentColor: ColorConstant.primary,
       title: 'Delivery Schedule',
@@ -519,8 +526,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildMyAttendanceOption() {
     return _buildOptionTile(
-      onTap: () => Get.to(() => MyAttendanceScreen(),
-          transition: Transition.cupertino),
+      onTap: () =>
+          Get.to(() => MyAttendanceScreen(), transition: Transition.cupertino),
       icon: Icons.person_outline_rounded,
       accentColor: const Color(0xFF0284C7),
       title: 'My Attendance',

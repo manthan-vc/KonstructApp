@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:cached_network_image/cached_network_image.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/api_services.dart';
 import 'package:konstruct/constant/color_constant.dart';
 
@@ -90,7 +95,8 @@ class _CustomImageWidgetState extends State<CustomImageWidget> {
       }
 
       if (alternateUrl != _currentUrl) {
-        debugPrint("CustomImageWidget falling back from '$_currentUrl' to '$alternateUrl'");
+        debugPrint(
+            "CustomImageWidget falling back from '$_currentUrl' to '$alternateUrl'");
         setState(() {
           _currentUrl = alternateUrl;
           _useHeaders = true;

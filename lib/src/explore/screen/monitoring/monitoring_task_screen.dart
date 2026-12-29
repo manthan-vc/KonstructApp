@@ -1,6 +1,13 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import '../../../../constant/color_constant.dart';
 import '../../../../widget/custom_text_t.dart';
 import 'monitoring_milestone_screen.dart';
@@ -56,8 +63,7 @@ class MonitoringTaskScreen extends StatelessWidget {
                 selected: selectedMs.value,
                 onChanged: (val) {
                   selectedMs.value = val;
-                  final ms =
-                      allMilestones.firstWhere((m) => m.code == val);
+                  final ms = allMilestones.firstWhere((m) => m.code == val);
                   Get.off(
                     () => MonitoringTaskScreen(
                       projectName: projectName,
@@ -77,8 +83,7 @@ class MonitoringTaskScreen extends StatelessWidget {
           // Milestone header
           Container(
             width: double.infinity,
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: const BoxDecoration(
               color: Color(0xFFF5F6FA),
               border: Border(
@@ -114,8 +119,8 @@ class MonitoringTaskScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(6),
@@ -141,8 +146,8 @@ class MonitoringTaskScreen extends StatelessWidget {
                 return const Center(child: CircularProgressIndicator());
               }
               return ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 itemCount: controller.tasks.length,
                 separatorBuilder: (_, __) =>
                     const Divider(height: 1, color: Color(0xFFEEEEEE)),
@@ -249,8 +254,8 @@ class _TaskItem extends StatelessWidget {
               if (task.isCompleted)
                 const Padding(
                   padding: EdgeInsets.only(right: 8, top: 2),
-                  child: Icon(Icons.check_circle,
-                      color: Colors.green, size: 18),
+                  child:
+                      Icon(Icons.check_circle, color: Colors.green, size: 18),
                 ),
               Expanded(
                 child: TText(
@@ -260,9 +265,8 @@ class _TaskItem extends StatelessWidget {
                     color: task.isCompleted
                         ? const Color(0xFF888888)
                         : const Color(0xFF222222),
-                    decoration: task.isCompleted
-                        ? TextDecoration.lineThrough
-                        : null,
+                    decoration:
+                        task.isCompleted ? TextDecoration.lineThrough : null,
                     height: 1.4,
                   ),
                 ),
@@ -279,8 +283,8 @@ class _TaskItem extends StatelessWidget {
                 onTap: task.isCompleted ? null : onToggle,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   decoration: BoxDecoration(
                     color: task.isCompleted
                         ? const Color(0xFF4CAF50)

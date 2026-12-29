@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'induction_training_details_screen.dart';
 import 'induction_training_model.dart';
 
@@ -90,8 +95,12 @@ class InductionTrainingController extends GetxController {
     var filtered = trainees.where((trainee) {
       // Search filter
       bool matchesSearch = searchQuery.value.isEmpty ||
-          trainee.name.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          trainee.role.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
+          trainee.name
+              .toLowerCase()
+              .contains(searchQuery.value.toLowerCase()) ||
+          trainee.role
+              .toLowerCase()
+              .contains(searchQuery.value.toLowerCase()) ||
           trainee.id.toLowerCase().contains(searchQuery.value.toLowerCase());
 
       // Category filter
@@ -141,11 +150,10 @@ class InductionTrainingController extends GetxController {
   }
 
   void onTraineeSelected(InductionTrainingModel trainee) {
-    Get.to(
-          () => InductionTrainingDetailsScreen(trainee: trainee),
+    Get.to(() => InductionTrainingDetailsScreen(trainee: trainee),
         transition: Transition.cupertino
-      // duration: Duration(milliseconds: 300),
-    );
+        // duration: Duration(milliseconds: 300),
+        );
   }
 
   void refreshData() {

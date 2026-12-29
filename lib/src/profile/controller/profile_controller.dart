@@ -1,13 +1,20 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
-import 'package:get/get.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
+
+// Project imports:
+import 'package:konstruct/apiservices/core_http.dart';
+import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/src/profile/model/profile_model.dart';
 import 'package:konstruct/src/profile/model/updated_image_model.dart';
-import 'package:konstruct/apiservices/core_http.dart';
-import 'package:konstruct/constant/application_url.dart';
 
 class ProfileController extends GetxController {
   RxInt userID = 0.obs;
@@ -64,7 +71,8 @@ class ProfileController extends GetxController {
         final uploadImageModel = UploadImageModel.fromJson(responseData);
 
         // Update profile image in both state and local storage
-        if (uploadImageModel.photoUrl != null && uploadImageModel.photoUrl!.isNotEmpty) {
+        if (uploadImageModel.photoUrl != null &&
+            uploadImageModel.photoUrl!.isNotEmpty) {
           profileImage.value = uploadImageModel.photoUrl!;
           await LocalPreference.setProfileImage(uploadImageModel.photoUrl!);
         }

@@ -1,7 +1,12 @@
-import 'package:carousel_slider/carousel_slider.dart';
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+// Package imports:
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/project/controller/project_controller.dart';
 import 'package:konstruct/src/project/screen/units_screen.dart';
@@ -99,7 +104,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
     });
   }
 
-  Future<dynamic>? _navigateIfNotDownloading(Widget screen) => Get.to(() => screen);
+  Future<dynamic>? _navigateIfNotDownloading(Widget screen) =>
+      Get.to(() => screen);
 
   // ─── Build ────────────────────────────────────────────────────────────────
 
@@ -847,7 +853,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
               color: _inkMuted,
             ),
           ),
-          key: ValueKey('tower_phase_${towerID}_${projectController.selectedTowerPhase[towerID]}'),
+          key: ValueKey(
+              'tower_phase_${towerID}_${projectController.selectedTowerPhase[towerID]}'),
           value: projectController.towerChecklistPhase.any((phase) =>
                   phase.id == projectController.selectedTowerPhase[towerID])
               ? projectController.selectedTowerPhase[towerID]

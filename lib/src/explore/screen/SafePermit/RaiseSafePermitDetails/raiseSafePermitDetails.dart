@@ -1,11 +1,18 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:cached_network_image/cached_network_image.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:konstruct/widget/photoView/photo_view.dart';
 import 'package:signature/signature.dart';
+
+// Project imports:
+import 'package:konstruct/widget/photoView/photo_view.dart';
 import 'raiseSafePermitDetailsController.dart';
 
 class RaiseSafePermitDetails extends StatefulWidget {

@@ -1,9 +1,12 @@
+// Dart imports:
 import 'dart:convert';
 
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/sessions/local_preference.dart';
-
 import '../../../../constant/application_url.dart';
 
 class SafetyPermitController extends GetxController {

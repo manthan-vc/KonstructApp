@@ -8,17 +8,17 @@ class PhaseModel {
 
   PhaseModel(
       {this.id,
-        this.project,
-        this.purpose,
-        this.name,
-        this.isActive,
-        this.sequence});
+      this.project,
+      this.purpose,
+      this.name,
+      this.isActive,
+      this.sequence});
 
   PhaseModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     project = json['project'];
     purpose =
-    json['purpose'] != null ? Purpose.fromJson(json['purpose']) : null;
+        json['purpose'] != null ? Purpose.fromJson(json['purpose']) : null;
     name = json['name'];
     isActive = json['is_active'];
     sequence = json['sequence'];
@@ -82,7 +82,7 @@ class Name {
     id = json['id'];
     clientId = json['client_id'];
     purpose =
-    json['purpose'] != null ? PurposeInner.fromJson(json['purpose']) : null;
+        json['purpose'] != null ? PurposeInner.fromJson(json['purpose']) : null;
     assignedBy = json['assigned_by'];
     assignedAt = json['assigned_at'];
   }

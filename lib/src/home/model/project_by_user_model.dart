@@ -10,13 +10,13 @@ class ProjectByUserModel {
 
   ProjectByUserModel(
       {this.id,
-        this.name,
-        this.organizationId,
-        this.companyId,
-        this.entityId,
-        this.image,
-        this.createdBy,
-        this.buildings});
+      this.name,
+      this.organizationId,
+      this.companyId,
+      this.entityId,
+      this.image,
+      this.createdBy,
+      this.buildings});
 
   ProjectByUserModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -5,7 +5,9 @@ class ContractorModel {
   ContractorModel({this.id, this.name});
 
   ContractorModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? '');
+    id = json['id'] is int
+        ? json['id']
+        : int.tryParse(json['id']?.toString() ?? '');
     name = (json['name'] ??
             json['company_name'] ??
             json['contractor_name'] ??

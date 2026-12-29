@@ -43,7 +43,7 @@ class Name {
     id = json['id'];
     clientId = json['client_id'];
     purpose =
-    json['purpose'] != null ? Purpose.fromJson(json['purpose']) : null;
+        json['purpose'] != null ? Purpose.fromJson(json['purpose']) : null;
     assignedBy = json['assigned_by'];
     assignedAt = json['assigned_at'];
   }

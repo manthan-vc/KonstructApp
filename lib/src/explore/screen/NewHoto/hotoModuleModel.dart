@@ -1,4 +1,6 @@
 // ignore_for_file: file_names
+
+// Package imports:
 import 'package:equatable/equatable.dart';
 
 export 'genericInfoModel.dart';
@@ -27,9 +29,8 @@ class HotoModuleModel extends Equatable {
         checklists: [],
       );
     }
-    final rawList = (json['activities'] as List?) ??
-        (json['checklists'] as List?) ??
-        [];
+    final rawList =
+        (json['activities'] as List?) ?? (json['checklists'] as List?) ?? [];
     return HotoModuleModel(
       totalEntries: (json['total_count'] as num?)?.toInt() ??
           (json['total_entries'] as num?)?.toInt() ??

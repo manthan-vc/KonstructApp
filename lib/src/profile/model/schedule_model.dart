@@ -46,23 +46,23 @@ class Results {
 
   Results(
       {this.id,
-        this.projectId,
-        this.purposeId,
-        this.phaseId,
-        this.stageId,
-        this.startDate,
-        this.endDate,
-        this.remindBeforeDays,
-        this.directToCheckers,
-        this.status,
-        this.isActive,
-        this.createdById,
-        this.createdAt,
-        this.updatedAt,
-        this.counts,
-        this.checklists,
-        this.checklistIds,
-        this.targets});
+      this.projectId,
+      this.purposeId,
+      this.phaseId,
+      this.stageId,
+      this.startDate,
+      this.endDate,
+      this.remindBeforeDays,
+      this.directToCheckers,
+      this.status,
+      this.isActive,
+      this.createdById,
+      this.createdAt,
+      this.updatedAt,
+      this.counts,
+      this.checklists,
+      this.checklistIds,
+      this.targets});
 
   Results.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -79,8 +79,7 @@ class Results {
     createdById = json['created_by_id'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    counts =
-    json['counts'] != null ? Counts.fromJson(json['counts']) : null;
+    counts = json['counts'] != null ? Counts.fromJson(json['counts']) : null;
     if (json['checklists'] != null) {
       checklists = <Checklists>[];
       json['checklists'].forEach((v) {
@@ -178,12 +177,12 @@ class Targets {
 
   Targets(
       {this.id,
-        this.buildingId,
-        this.levelId,
-        this.zoneId,
-        this.subzoneId,
-        this.flatId,
-        this.roomId});
+      this.buildingId,
+      this.levelId,
+      this.zoneId,
+      this.subzoneId,
+      this.flatId,
+      this.roomId});
 
   Targets.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -1,8 +1,16 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+import 'package:ndialog/ndialog.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/src/checklist/model/add/checklist_category_model.dart';
@@ -10,10 +18,7 @@ import 'package:konstruct/src/checklist/model/add/checklist_phase_model.dart';
 import 'package:konstruct/src/checklist/model/add/checklist_purpose_model.dart';
 import 'package:konstruct/src/checklist/model/add/checklist_room_model.dart';
 import 'package:konstruct/src/checklist/model/add/checklist_stage_model.dart';
-import 'package:konstruct/src/checklist/model/add/checklist_tfu_model.dart'
-    hide Flats;
 import 'package:konstruct/src/project/model/flat_level_model.dart';
-import 'package:ndialog/ndialog.dart';
 import '../../../../sessions/local_preference.dart';
 import '../../../../widget/camera/custom_camera.dart';
 import '../../../../widget/loading_dialog.dart';
@@ -21,6 +26,9 @@ import '../../../../widget/photo_annotation_screen.dart';
 import '../../../../widget/toast_dialog.dart';
 import '../../../project/model/tower_model.dart';
 import '../../model/add/checklist_item.dart';
+
+import 'package:konstruct/src/checklist/model/add/checklist_tfu_model.dart'
+    hide Flats;
 
 class AddChecklistController extends GetxController {
   final TextEditingController titleController = TextEditingController();

@@ -72,7 +72,7 @@
 //   }
 // }
 
-
+// Package imports:
 import 'package:hive/hive.dart';
 
 part 'flat_level_model.g.dart'; // will be generated
@@ -101,10 +101,10 @@ class FlatLevelModel {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'flats': flats?.map((e) => e.toJson()).toList(),
-  };
+        'id': id,
+        'name': name,
+        'flats': flats?.map((e) => e.toJson()).toList(),
+      };
 }
 
 @HiveType(typeId: 11)
@@ -124,17 +124,16 @@ class Flats {
     return Flats(
       id: json['id'],
       number: json['number'],
-      flattype: json['flattype'] != null
-          ? Flattype.fromJson(json['flattype'])
-          : null,
+      flattype:
+          json['flattype'] != null ? Flattype.fromJson(json['flattype']) : null,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'number': number,
-    'flattype': flattype?.toJson(),
-  };
+        'id': id,
+        'number': number,
+        'flattype': flattype?.toJson(),
+      };
 }
 
 @HiveType(typeId: 12)
@@ -155,8 +154,7 @@ class Flattype {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'type_name': typeName,
-  };
+        'id': id,
+        'type_name': typeName,
+      };
 }
-

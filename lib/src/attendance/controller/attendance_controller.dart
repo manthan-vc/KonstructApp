@@ -1,17 +1,24 @@
+// Dart imports:
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
+
+// Package imports:
 import 'package:camera/camera.dart';
-import 'package:konstruct/constant/application_url.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
+import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
-import 'dart:async';
 
 class AttendanceController extends GetxController {
   // Observable variables for attendance screen
@@ -52,9 +59,9 @@ class AttendanceController extends GetxController {
   void _updateDateTime() {
     final now = DateTime.now();
     currentTime.value =
-    '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     currentDate.value =
-    '${now.day.toString().padLeft(2, '0')} ${_getMonthName(now.month)} ${now.year}';
+        '${now.day.toString().padLeft(2, '0')} ${_getMonthName(now.month)} ${now.year}';
   }
 
   void _startTimeUpdate() {

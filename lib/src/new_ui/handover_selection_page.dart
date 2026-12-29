@@ -1,8 +1,12 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/src/new_ui/hoto_inspection_page.dart';
 import 'package:konstruct/widget/custom_app_bar.dart';
-
 import 'snagging_questions_page.dart';
 
 class HandoverSelectionPage extends StatelessWidget {
@@ -104,7 +108,7 @@ class HandoverSelectionPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       ...items.map(
-                            (e) => Padding(
+                        (e) => Padding(
                           padding: const EdgeInsets.only(bottom: 14),
                           child: _HandoverCard(item: e),
                         ),

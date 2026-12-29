@@ -16,10 +16,10 @@ class SafetyFilterModel {
 
   bool get hasActiveFilters =>
       fromDate != null ||
-          toDate != null ||
-          (status != null && status!.isNotEmpty) ||
-          (contractorName != null && contractorName!.isNotEmpty) ||
-          (templateTitle != null && templateTitle!.isNotEmpty);
+      toDate != null ||
+      (status != null && status!.isNotEmpty) ||
+      (contractorName != null && contractorName!.isNotEmpty) ||
+      (templateTitle != null && templateTitle!.isNotEmpty);
 
   SafetyFilterModel copyWith({
     DateTime? fromDate,
@@ -38,9 +38,9 @@ class SafetyFilterModel {
       toDate: clearToDate ? null : (toDate ?? this.toDate),
       status: clearStatus ? null : (status ?? this.status),
       contractorName:
-      clearContractor ? null : (contractorName ?? this.contractorName),
+          clearContractor ? null : (contractorName ?? this.contractorName),
       templateTitle:
-      clearTemplate ? null : (templateTitle ?? this.templateTitle),
+          clearTemplate ? null : (templateTitle ?? this.templateTitle),
     );
   }
 

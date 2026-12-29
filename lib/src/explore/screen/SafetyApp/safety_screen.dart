@@ -1,5 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/IncidentReport/incident_report_screen.dart';
 import 'package:konstruct/src/explore/screen/SafetyApp/Modules/SafetyObservation/safety_observation_screen.dart';
@@ -52,8 +57,8 @@ class _SafetyScreen1State extends State<SafetyScreen1> {
                     end: Alignment.bottomCenter,
                     colors: [
                       ColorConstant.primary,
-                      ColorConstant.primary.withValues(alpha:0.95),
-                      ColorConstant.white.withValues(alpha:0.1),
+                      ColorConstant.primary.withValues(alpha: 0.95),
+                      ColorConstant.white.withValues(alpha: 0.1),
                       ColorConstant.white
                     ],
                     stops: const [0.0, 0.20, 0.5, 2.0],
@@ -77,15 +82,16 @@ class _SafetyScreen1State extends State<SafetyScreen1> {
                           Row(
                             children: [
                               Expanded(
-                                  child: _pendingCard("TBT", tbtCount.toString())),
+                                  child:
+                                      _pendingCard("TBT", tbtCount.toString())),
                               SizedBox(width: padding * 0.5),
                               Expanded(
-                                  child: _pendingCard(
-                                      "Work Permit", workPermitCount.toString())),
+                                  child: _pendingCard("Work Permit",
+                                      workPermitCount.toString())),
                               SizedBox(width: padding * 0.5),
                               Expanded(
-                                  child: _pendingCard(
-                                      "Safety Obs.", safetyObsCount.toString())),
+                                  child: _pendingCard("Safety Obs.",
+                                      safetyObsCount.toString())),
                             ],
                           ),
                           const SizedBox(height: 20),
@@ -107,18 +113,22 @@ class _SafetyScreen1State extends State<SafetyScreen1> {
                           const SizedBox(height: 15),
                           Row(children: [
                             Expanded(
-                                child: _card(Icons.school, "Induction\nTraining",
+                                child: _card(
+                                    Icons.school,
+                                    "Induction\nTraining",
                                     "Manage Sessions", () {
-                                      Get.to(() => InductionTrainingScreen(),
-                                          transition: Transition.cupertino);
-                                    })),
+                              Get.to(() => InductionTrainingScreen(),
+                                  transition: Transition.cupertino);
+                            })),
                             SizedBox(width: padding * 0.5),
                             Expanded(
-                                child: _card(Icons.visibility, "Safety\nObservation",
+                                child: _card(
+                                    Icons.visibility,
+                                    "Safety\nObservation",
                                     "Log Observations", () {
-                                      Get.to(() => SafetyObservationScreen(),
-                                          transition: Transition.cupertino);
-                                    })),
+                              Get.to(() => SafetyObservationScreen(),
+                                  transition: Transition.cupertino);
+                            })),
                           ]),
                           const SizedBox(height: 20),
                         ],
@@ -185,7 +195,7 @@ class _SafetyScreen1State extends State<SafetyScreen1> {
     return Container(
       padding: const EdgeInsets.all(15.0),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha:0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: Colors.white),
       ),
@@ -220,10 +230,10 @@ class _SafetyScreen1State extends State<SafetyScreen1> {
         decoration: BoxDecoration(
           color: ColorConstant.white,
           borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           boxShadow: [
             BoxShadow(
-                color: Colors.grey.withValues(alpha:0.1),
+                color: Colors.grey.withValues(alpha: 0.1),
                 spreadRadius: 1,
                 blurRadius: 3,
                 offset: const Offset(0, 1))
@@ -261,10 +271,10 @@ class _SafetyScreen1State extends State<SafetyScreen1> {
         decoration: BoxDecoration(
           color: ColorConstant.white,
           borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           boxShadow: [
             BoxShadow(
-                color: Colors.grey.withValues(alpha:0.1),
+                color: Colors.grey.withValues(alpha: 0.1),
                 spreadRadius: 1,
                 blurRadius: 3,
                 offset: const Offset(0, 1))

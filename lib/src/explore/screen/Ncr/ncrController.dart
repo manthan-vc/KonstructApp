@@ -1,7 +1,14 @@
+// Dart imports:
 import 'dart:convert';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+
+// Project imports:
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 
@@ -67,8 +74,7 @@ class NcrController extends GetxController {
             status.contains('reject');
         if (!isResubmit) return false;
       } else if (filter == 'Closed') {
-        final isClosed =
-            status.contains('close') || status.contains('approve');
+        final isClosed = status.contains('close') || status.contains('approve');
         if (!isClosed) return false;
       }
 
@@ -110,7 +116,8 @@ class NcrController extends GetxController {
     try {
       final token = await LocalPreference.getAccessToken();
 
-      String url = "${ApplicationUrl.baseUrl}checklists/ncr/?page=1&page_size=50";
+      String url =
+          "${ApplicationUrl.baseUrl}checklists/ncr/?page=1&page_size=50";
 
       final singleRole = (await LocalPreference.getRole()).trim().toUpperCase();
       isMaker.value = singleRole.contains("MAKER");

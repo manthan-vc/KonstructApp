@@ -1,6 +1,11 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:signature/signature.dart';
+
+// Project imports:
 import 'RaiseSafePermit/raiseSafePermit.dart';
 import 'RaiseSafePermitDetails/raiseSafePermitDetails.dart';
 import 'safePermitController.dart';
@@ -2042,8 +2047,7 @@ class _SafePermitState extends State<SafePermit>
                                                 duration:
                                                     const Duration(seconds: 3),
                                                 icon: const Icon(
-                                                    Icons
-                                                        .warning_amber_rounded,
+                                                    Icons.warning_amber_rounded,
                                                     color: Color(0xFFDC2626)),
                                               );
                                               return;
@@ -2065,8 +2069,7 @@ class _SafePermitState extends State<SafePermit>
                                                 duration:
                                                     const Duration(seconds: 3),
                                                 icon: const Icon(
-                                                    Icons
-                                                        .warning_amber_rounded,
+                                                    Icons.warning_amber_rounded,
                                                     color: Color(0xFFDC2626)),
                                               );
                                               return;
@@ -2107,8 +2110,7 @@ class _SafePermitState extends State<SafePermit>
                                                 duration:
                                                     const Duration(seconds: 3),
                                                 icon: const Icon(
-                                                    Icons
-                                                        .check_circle_rounded,
+                                                    Icons.check_circle_rounded,
                                                     color: Color(0xFF16A34A)),
                                               );
                                             } else {
@@ -2134,8 +2136,7 @@ class _SafePermitState extends State<SafePermit>
                                                 duration:
                                                     const Duration(seconds: 4),
                                                 icon: const Icon(
-                                                    Icons
-                                                        .error_outline_rounded,
+                                                    Icons.error_outline_rounded,
                                                     color: Color(0xFFDC2626)),
                                               );
                                             }
@@ -2155,12 +2156,10 @@ class _SafePermitState extends State<SafePermit>
                                         ? const SizedBox(
                                             width: 16,
                                             height: 16,
-                                            child:
-                                                CircularProgressIndicator(
+                                            child: CircularProgressIndicator(
                                               strokeWidth: 2,
                                               valueColor:
-                                                  AlwaysStoppedAnimation<
-                                                          Color>(
+                                                  AlwaysStoppedAnimation<Color>(
                                                       Colors.white),
                                             ),
                                           )

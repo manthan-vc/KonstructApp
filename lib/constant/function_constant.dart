@@ -1,10 +1,16 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 
+// Project imports:
 import '../widget/custom_image_widget.dart';
 import '../widget/custom_text_t.dart';
 
@@ -12,10 +18,8 @@ class FunctionConstant {
   static Future<File?> compressImage(File file) async {
     try {
       final dir = await getTemporaryDirectory();
-      final targetPath = path.join(
-          dir.path,
-          '${DateTime.now().millisecondsSinceEpoch}.jpg'
-      );
+      final targetPath =
+          path.join(dir.path, '${DateTime.now().millisecondsSinceEpoch}.jpg');
 
       var compressedFile = await FlutterImageCompress.compressAndGetFile(
         file.absolute.path,
@@ -33,10 +37,10 @@ class FunctionConstant {
   }
 
   static void showSignaturePopup(
-      String title,
-      String name,
-      String imageUrl,
-      ) {
+    String title,
+    String name,
+    String imageUrl,
+  ) {
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(
@@ -46,7 +50,7 @@ class FunctionConstant {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 16,left: 16,right: 16),
+              padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
               child: Row(
                 children: [
                   Expanded(
@@ -81,7 +85,6 @@ class FunctionConstant {
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.all(16),
               child: InteractiveViewer(

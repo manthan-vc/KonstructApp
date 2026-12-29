@@ -1,6 +1,13 @@
+// Dart imports:
 import 'dart:convert';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+
+// Project imports:
 import 'package:konstruct/sessions/local_preference.dart';
 
 class InAppBrowser extends StatefulWidget {
@@ -27,11 +34,9 @@ class _InAppBrowserState extends State<InAppBrowser> {
               widget.webUrl,
             ),
           ),
-
           onWebViewCreated: (controller) {
             webController = controller;
           },
-
           onLoadStop: (controller, url) async {
             if (injected) return;
             injected = true;

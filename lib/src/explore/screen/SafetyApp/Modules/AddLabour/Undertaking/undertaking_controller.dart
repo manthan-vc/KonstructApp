@@ -1,5 +1,10 @@
+// Dart imports:
 import 'dart:typed_data';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:signature/signature.dart';
 
@@ -28,10 +33,10 @@ class UndertakingController extends GetxController {
 
   // Computed property to check if form is valid (including signature)
   RxBool get isFormValid => (acceptCompanyRegulations.value &&
-      authorizeDocuments.value &&
-      declareInformation.value &&
-      followAllRules.value &&
-      isSignatureSaved.value)
+          authorizeDocuments.value &&
+          declareInformation.value &&
+          followAllRules.value &&
+          isSignatureSaved.value)
       .obs;
 
   // Method to handle select all functionality

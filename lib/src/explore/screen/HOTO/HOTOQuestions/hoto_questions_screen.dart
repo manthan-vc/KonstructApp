@@ -1,8 +1,12 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
+
+// Project imports:
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/widget/custom_material_button.dart';
-
 import '../../../../../widget/custom_text_t.dart';
 
 class HotoQuestionsScreen extends StatefulWidget {
@@ -74,7 +78,7 @@ class _HotoQuestionsScreenState extends State<HotoQuestionsScreen> {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: ColorConstant.primary!.withValues(alpha:0.1),
+                color: ColorConstant.primary!.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: TText(
@@ -120,7 +124,7 @@ class _HotoQuestionsScreenState extends State<HotoQuestionsScreen> {
                         border: Border.all(
                           color: selectedOption == 'Yes'
                               ? ColorConstant.primary!
-                              : Colors.grey.withValues(alpha:0.4),
+                              : Colors.grey.withValues(alpha: 0.4),
                           width: 1.5,
                         ),
                       ),
@@ -171,7 +175,7 @@ class _HotoQuestionsScreenState extends State<HotoQuestionsScreen> {
                         border: Border.all(
                           color: selectedOption == 'No'
                               ? Colors.red[600]!
-                              : Colors.grey.withValues(alpha:0.4),
+                              : Colors.grey.withValues(alpha: 0.4),
                           width: 1.5,
                         ),
                       ),
@@ -233,13 +237,13 @@ class _HotoQuestionsScreenState extends State<HotoQuestionsScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide(
-                    color: Colors.grey.withValues(alpha:0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide(
-                    color: Colors.grey.withValues(alpha:0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
@@ -259,7 +263,10 @@ class _HotoQuestionsScreenState extends State<HotoQuestionsScreen> {
             // Submit Button
             SizedBox(
               width: double.infinity,
-              child: CustomMaterialButton(title: 'Submit',onPressed: () {},),
+              child: CustomMaterialButton(
+                title: 'Submit',
+                onPressed: () {},
+              ),
             ),
           ],
         ),

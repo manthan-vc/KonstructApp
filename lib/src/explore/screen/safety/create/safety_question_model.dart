@@ -118,7 +118,8 @@ class SafetyQuestionModel {
         if (v is Map<String, dynamic>) {
           headerFields!.add(HeaderFields.fromJson(v));
         } else if (v is Map) {
-          headerFields!.add(HeaderFields.fromJson(Map<String, dynamic>.from(v)));
+          headerFields!
+              .add(HeaderFields.fromJson(Map<String, dynamic>.from(v)));
         }
       }
     }
@@ -138,7 +139,8 @@ class SafetyQuestionModel {
     version = json['version'] ?? templateMap?['version'];
     isLatest = json['is_latest'] ?? templateMap?['is_latest'];
     status = json['status'] ?? templateMap?['status'];
-    sourceExcelKey = json['source_excel_key'] ?? templateMap?['source_excel_key'];
+    sourceExcelKey =
+        json['source_excel_key'] ?? templateMap?['source_excel_key'];
     reportTemplateKey =
         json['report_template_key'] ?? templateMap?['report_template_key'];
     reportTemplateType =
@@ -161,8 +163,8 @@ class SafetyQuestionModel {
         ? ReportHeaderMeta.fromJson(Map<String, dynamic>.from(headerMetaRaw))
         : null;
 
-    final numberConfigRaw = json['report_number_config'] ??
-        templateMap?['report_number_config'];
+    final numberConfigRaw =
+        json['report_number_config'] ?? templateMap?['report_number_config'];
     reportNumberConfig = numberConfigRaw != null && numberConfigRaw is Map
         ? ReportNumberConfig.fromJson(
             Map<String, dynamic>.from(numberConfigRaw))
@@ -198,8 +200,7 @@ class SafetyQuestionModel {
       rawQuestions = (json['data'] as Map)['questions'];
     }
     if (rawQuestions == null && templateMap != null) {
-      rawQuestions =
-          templateMap['questions'] ?? templateMap['checklist_items'];
+      rawQuestions = templateMap['questions'] ?? templateMap['checklist_items'];
       if (rawQuestions == null && templateMap['data'] is Map) {
         rawQuestions = (templateMap['data'] as Map)['questions'];
       }
@@ -232,7 +233,8 @@ class SafetyQuestionModel {
         if (v is Map<String, dynamic>) {
           specialSections!.add(SpecialSection.fromJson(v));
         } else if (v is Map) {
-          specialSections!.add(SpecialSection.fromJson(Map<String, dynamic>.from(v)));
+          specialSections!
+              .add(SpecialSection.fromJson(Map<String, dynamic>.from(v)));
         }
       }
     }
@@ -280,7 +282,8 @@ class SafetyQuestionModel {
       data['questions'] = questions!.map((v) => v.toJson()).toList();
     }
     if (specialSections != null) {
-      data['special_sections'] = specialSections!.map((v) => v.toJson()).toList();
+      data['special_sections'] =
+          specialSections!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -577,10 +580,13 @@ class TemplateSection {
 
   TemplateSection.fromJson(Map<String, dynamic> json) {
     id = _parseInt(json['id']);
-    title = (json['title'] ?? json['name'] ?? json['section_name'] ?? json['label'])?.toString();
+    title =
+        (json['title'] ?? json['name'] ?? json['section_name'] ?? json['label'])
+            ?.toString();
     name = title;
     description = json['description']?.toString();
-    sortOrder = _parseInt(json['sort_order'] ?? json['order_index'] ?? json['order']);
+    sortOrder =
+        _parseInt(json['sort_order'] ?? json['order_index'] ?? json['order']);
     orderIndex = sortOrder;
   }
 
@@ -657,27 +663,41 @@ class Questions {
     rawJson = json;
     id = _parseInt(json['id']);
     key = json['key']?.toString();
-    orderIndex = _parseInt(json['order_index'] ?? json['sort_order'] ?? json['order']);
-    sortOrder = _parseInt(json['sort_order'] ?? json['order_index'] ?? json['order']);
-    
-    text = (json['question'] ?? json['text'] ?? json['title'] ?? json['name'])?.toString();
+    orderIndex =
+        _parseInt(json['order_index'] ?? json['sort_order'] ?? json['order']);
+    sortOrder =
+        _parseInt(json['sort_order'] ?? json['order_index'] ?? json['order']);
+
+    text = (json['question'] ?? json['text'] ?? json['title'] ?? json['name'])
+        ?.toString();
     question = text;
-    
+
     description = (json['description'] ?? json['help_text'])?.toString();
     helpText = description;
-    quantityValue = json['quantity_value']?.toString() ?? json['quantity']?.toString();
+    quantityValue =
+        json['quantity_value']?.toString() ?? json['quantity']?.toString();
     type = (json['type'] ?? json['input_type'])?.toString();
     inputType = type;
     referenceImage = json['reference_image']?.toString();
-    
+
     // Safely parse options array from [{"value": "YES"}, ...] or ["YES", "NO"]
     if (json['options'] != null && json['options'] is List) {
-      options = (json['options'] as List).map<String>((e) {
-        if (e is Map) {
-          return (e['value'] ?? e['name'] ?? e['label'] ?? e['title'] ?? e['text'] ?? '').toString().trim();
-        }
-        return e.toString().trim();
-      }).where((element) => element.isNotEmpty).toList();
+      options = (json['options'] as List)
+          .map<String>((e) {
+            if (e is Map) {
+              return (e['value'] ??
+                      e['name'] ??
+                      e['label'] ??
+                      e['title'] ??
+                      e['text'] ??
+                      '')
+                  .toString()
+                  .trim();
+            }
+            return e.toString().trim();
+          })
+          .where((element) => element.isNotEmpty)
+          .toList();
     }
     if (options == null || options!.isEmpty) {
       options = ['YES', 'NO', 'N/A'];
@@ -688,7 +708,7 @@ class Questions {
     photoRequired = _parseBool(json['photo_required']);
     requiresAttachment = _parseBool(json['requires_attachment']);
     requiresRemark = _parseBool(json['requires_remark']);
-    
+
     section = json['section'];
     if (section is int) {
       sectionId = section as int;
@@ -697,18 +717,26 @@ class Questions {
       sectionName = section as String;
     } else if (section is Map) {
       sectionId = _parseInt(section['id']);
-      sectionName = (section['title'] ?? section['name'] ?? section['section_name'])?.toString();
+      sectionName =
+          (section['title'] ?? section['name'] ?? section['section_name'])
+              ?.toString();
     }
-    
+
     isActive = _parseBool(json['is_active'], defaultValue: true);
-    makerComment = (json['maker_comment'] ?? json['maker_remarks'] ?? json['comment'] ?? json['remark'])?.toString();
-    checkerComment = (json['checker_comment'] ?? json['checker_remarks'])?.toString();
+    makerComment = (json['maker_comment'] ??
+            json['maker_remarks'] ??
+            json['comment'] ??
+            json['remark'])
+        ?.toString();
+    checkerComment =
+        (json['checker_comment'] ?? json['checker_remarks'])?.toString();
 
     if (json['discussions'] != null && json['discussions'] is List) {
       discussions = json['discussions'];
     } else if (json['logs'] != null && json['logs'] is List) {
       discussions = json['logs'];
-    } else if (json['discussion_logs'] != null && json['discussion_logs'] is List) {
+    } else if (json['discussion_logs'] != null &&
+        json['discussion_logs'] is List) {
       discussions = json['discussion_logs'];
     }
   }
@@ -928,18 +956,17 @@ class SpecialSectionField {
     required = _parseBool(json['required'] ?? json['is_required']);
 
     if (json['options'] != null && json['options'] is List) {
-      options = (json['options'] as List).map<String>((e) {
-        if (e is Map) {
-          return (e['value'] ??
-                  e['name'] ??
-                  e['label'] ??
-                  e['title'] ??
-                  '')
-              .toString()
-              .trim();
-        }
-        return e.toString().trim();
-      }).where((element) => element.isNotEmpty).toList();
+      options = (json['options'] as List)
+          .map<String>((e) {
+            if (e is Map) {
+              return (e['value'] ?? e['name'] ?? e['label'] ?? e['title'] ?? '')
+                  .toString()
+                  .trim();
+            }
+            return e.toString().trim();
+          })
+          .where((element) => element.isNotEmpty)
+          .toList();
     }
   }
 
@@ -957,4 +984,3 @@ class SpecialSectionField {
     return data;
   }
 }
-

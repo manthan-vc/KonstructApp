@@ -1,4 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 
 class CreateSafetyObservationController extends GetxController {
@@ -6,7 +9,8 @@ class CreateSafetyObservationController extends GetxController {
 
   // Text Controllers
   final TextEditingController detailsController = TextEditingController();
-  final TextEditingController recommendationController = TextEditingController();
+  final TextEditingController recommendationController =
+      TextEditingController();
   final TextEditingController locationController = TextEditingController();
 
   // Observable variables
@@ -106,10 +110,12 @@ class CreateSafetyObservationController extends GetxController {
   }
 
   void addPhotosVideos() {
-    if (mediaFiles.length < 6) { // 5 photos + 1 video
+    if (mediaFiles.length < 6) {
+      // 5 photos + 1 video
       // Simulate adding a media file
       String fileType = mediaFiles.length < 5 ? "photo" : "video";
-      mediaFiles.add("${fileType}_${mediaFiles.length + 1}.${fileType == 'photo' ? 'jpg' : 'mp4'}");
+      mediaFiles.add(
+          "${fileType}_${mediaFiles.length + 1}.${fileType == 'photo' ? 'jpg' : 'mp4'}");
       Get.snackbar(
         'Media Added',
         '${fileType.capitalize} added successfully (${mediaFiles.length}/6)',

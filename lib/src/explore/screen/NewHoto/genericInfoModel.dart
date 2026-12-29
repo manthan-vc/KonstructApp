@@ -1,4 +1,6 @@
 // ignore_for_file: file_names
+
+// Package imports:
 import 'package:equatable/equatable.dart';
 
 // ─── GenericInfoModel ────────────────────────────────────────────────────────

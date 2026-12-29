@@ -1,7 +1,12 @@
+// Dart imports:
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
@@ -185,8 +190,7 @@ class WebviewHelper {
               String extension = 'bin';
               if (header.contains('pdf')) {
                 extension = 'pdf';
-              } else if (header.contains('excel') ||
-                  header.contains('sheet')) {
+              } else if (header.contains('excel') || header.contains('sheet')) {
                 extension = 'xlsx';
               } else if (header.contains('word') ||
                   header.contains('document')) {

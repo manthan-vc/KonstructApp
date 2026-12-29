@@ -1,20 +1,27 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
-import 'package:get/get.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
+// Package imports:
 import 'package:camera/camera.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
-import 'package:konstruct/constant/application_url.dart';
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
+import 'package:konstruct/constant/application_url.dart';
+import 'package:konstruct/widget/camera/custom_camera.dart';
 import '../../../../../sessions/local_preference.dart';
 import '../../../../../widget/custom_text_t.dart';
 import '../models/security_staff_model.dart';
 import '../models/staff_attendance_model.dart';
-import 'package:konstruct/widget/camera/custom_camera.dart';
-import 'package:geolocator/geolocator.dart';
 
 class SecurityStaffController extends GetxController {
   final RxList<SecurityStaff> staffList = <SecurityStaff>[].obs;
@@ -44,7 +51,8 @@ class SecurityStaffController extends GetxController {
       final projects = await LocalPreference.getAccessList();
       projectId = projects?.first.projectId ?? 0;
 
-      final url = '${ApplicationUrl.baseUrl}/users/v2/staff/?project_id=$projectId';
+      final url =
+          '${ApplicationUrl.baseUrl}/users/v2/staff/?project_id=$projectId';
       final response = await getHttp(url);
 
       if (response.statusCode == 200) {
@@ -72,15 +80,19 @@ class SecurityStaffController extends GetxController {
     }
   }
 
-  Future<void> fetchStaffAttendance(int userId, DateTime startDate, DateTime endDate) async {
+  Future<void> fetchStaffAttendance(
+      int userId, DateTime startDate, DateTime endDate) async {
     try {
       isLoadingAttendance.value = true;
       attendanceList.clear();
 
-      final startStr = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
-      final endStr = '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
+      final startStr =
+          '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
+      final endStr =
+          '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
 
-      final url = '${ApplicationUrl.baseUrl}/users/v2/attendance/?project_id=$projectId&user_id=$userId&start_date=$startStr&end_date=$endStr';
+      final url =
+          '${ApplicationUrl.baseUrl}/users/v2/attendance/?project_id=$projectId&user_id=$userId&start_date=$startStr&end_date=$endStr';
       print('API URL: $url');
 
       final response = await getHttp(url);
@@ -88,12 +100,15 @@ class SecurityStaffController extends GetxController {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
-        attendanceList.value = data.map((item) => AttendanceRecord.fromJson(item)).toList();
+        attendanceList.value =
+            data.map((item) => AttendanceRecord.fromJson(item)).toList();
       } else {
-        Fluttertoast.showToast(msg: 'Failed to load attendance', toastLength: Toast.LENGTH_LONG);
+        Fluttertoast.showToast(
+            msg: 'Failed to load attendance', toastLength: Toast.LENGTH_LONG);
       }
     } catch (e) {
-      Fluttertoast.showToast(msg: 'Error loading attendance: $e', toastLength: Toast.LENGTH_LONG);
+      Fluttertoast.showToast(
+          msg: 'Error loading attendance: $e', toastLength: Toast.LENGTH_LONG);
     } finally {
       isLoadingAttendance.value = false;
     }
@@ -149,7 +164,8 @@ class SecurityStaffController extends GetxController {
             Expanded(
               child: TText(
                 'Attendance - ${records.first.dateString}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -211,17 +227,17 @@ class SecurityStaffController extends GetxController {
   }
 
   Widget _buildTimeRow(
-      String label,
-      String time,
-      IconData icon,
-      Color color,
-      bool isMatch,
-      double? faceDistance,
-      ) {
+    String label,
+    String time,
+    IconData icon,
+    Color color,
+    bool isMatch,
+    double? faceDistance,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha:0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isMatch ? Colors.green : Colors.orange,

@@ -1,7 +1,11 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:konstruct/constant/color_constant.dart';
 
+// Package imports:
+import 'package:get/get.dart';
+
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 import '../../../widget/custom_text_t.dart';
 import '../controller/schedule_controller.dart';
 import '../model/profile_model.dart';
@@ -91,7 +95,8 @@ class MySchedulesScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: ColorConstant.primary.withValues(alpha: 0.08),
+                            color:
+                                ColorConstant.primary.withValues(alpha: 0.08),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(

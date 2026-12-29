@@ -1,5 +1,10 @@
+// Dart imports:
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -103,8 +108,8 @@ class PrecautionController extends GetxController {
   // Validate form
   void validateForm() {
     // At least some safety equipment and induction items should be selected
-    isFormValid.value = safetyEquipmentSelected.isNotEmpty &&
-        inductionGivenSelected.isNotEmpty;
+    isFormValid.value =
+        safetyEquipmentSelected.isNotEmpty && inductionGivenSelected.isNotEmpty;
   }
 
   // Clear form

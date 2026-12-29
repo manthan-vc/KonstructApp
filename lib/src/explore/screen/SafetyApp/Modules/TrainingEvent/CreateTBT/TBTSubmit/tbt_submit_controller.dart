@@ -1,7 +1,10 @@
 // File: tbt_submit_controller.dart
 
-import 'package:get/get.dart';
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:get/get.dart';
 
 class TbtSubmitController extends GetxController {
   // Observable variables for submission state
@@ -33,12 +36,19 @@ class TbtSubmitController extends GetxController {
 
         // Get the TBT details data
         tbtDetails.value = {
-          'searchActivity': detailsController.selectedSearchActivity?.value ?? 'Material Handling',
-          'workPermit': detailsController.selectedWorkPermit?.value ?? 'General Work Permit',
-          'trainingName': detailsController.autoAssignedTrainingName?.value ?? 'General Safety Training',
-          'trainingDetails': detailsController.trainingDetailsController?.text ?? 'To handle all the materials arrived.',
-          'inductionGiven': detailsController.selectedInductionGiven?.value ?? 'Yes',
-          'reviewers': detailsController.selectedReviewers?.toList() ?? ['Sample Reviewer 1'],
+          'searchActivity': detailsController.selectedSearchActivity?.value ??
+              'Material Handling',
+          'workPermit': detailsController.selectedWorkPermit?.value ??
+              'General Work Permit',
+          'trainingName': detailsController.autoAssignedTrainingName?.value ??
+              'General Safety Training',
+          'trainingDetails':
+              detailsController.trainingDetailsController?.text ??
+                  'To handle all the materials arrived.',
+          'inductionGiven':
+              detailsController.selectedInductionGiven?.value ?? 'Yes',
+          'reviewers': detailsController.selectedReviewers?.toList() ??
+              ['Sample Reviewer 1'],
         };
       } else {
         _setDefaultData();
@@ -62,20 +72,35 @@ class TbtSubmitController extends GetxController {
 
   void _setSubmissionDateTime() {
     final now = DateTime.now();
-    submissionDate.value = '${now.day.toString().padLeft(2, '0')} ${_getMonthName(now.month)} ${now.year}';
-    submissionTime.value = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    submissionDate.value =
+        '${now.day.toString().padLeft(2, '0')} ${_getMonthName(now.month)} ${now.year}';
+    submissionTime.value =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
   }
 
   String _getMonthName(int month) {
-    const months = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const months = [
+      '',
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC'
+    ];
     return months[month];
   }
 
   // Validation methods
   bool get isFormValid =>
       tbtDetails['searchActivity']?.toString().isNotEmpty == true &&
-          tbtDetails['trainingDetails']?.toString().isNotEmpty == true;
+      tbtDetails['trainingDetails']?.toString().isNotEmpty == true;
 
   // Submit TBT function
   Future<void> submitTBT() async {
@@ -109,7 +134,6 @@ class TbtSubmitController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         duration: const Duration(seconds: 4),
       );
-
     } catch (e) {
       Get.snackbar(
         "Error",

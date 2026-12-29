@@ -1,9 +1,14 @@
+// Dart imports:
 import 'dart:developer';
 
-import 'package:camera/camera.dart';
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 
+// Project imports:
 import '../custom_text_t.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -28,8 +33,8 @@ class _CameraScreenState extends State<CameraScreen> {
   Future<void> _initializeCamera() async {
     final cameras = await availableCameras();
     final camera = cameras.firstWhere(
-            (camera) =>
-        camera.lensDirection ==
+        (camera) =>
+            camera.lensDirection ==
             (widget.isFrontCamera
                 ? CameraLensDirection.front
                 : CameraLensDirection.back),

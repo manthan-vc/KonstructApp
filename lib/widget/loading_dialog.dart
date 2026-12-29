@@ -1,11 +1,17 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:ndialog/ndialog.dart';
+
+// Project imports:
 import 'custom_text_t.dart';
 
 CustomProgressDialog loadingDialog({
   required BuildContext context,
 }) {
-  final CustomProgressDialog progressDialog = CustomProgressDialog(context, blur: 10);
+  final CustomProgressDialog progressDialog =
+      CustomProgressDialog(context, blur: 10);
 
   ///You can set Loading Widget using this function
   progressDialog.setLoadingWidget(const CircularProgressIndicator(

@@ -1,8 +1,15 @@
+// Dart imports:
 import 'dart:convert';
-import 'package:cached_network_image/cached_network_image.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:konstruct/constant/color_constant.dart';
+
+// Package imports:
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:photo_view/photo_view.dart';
+
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 
 class PhotoViewScreen extends StatelessWidget {
   final String imageUrl;

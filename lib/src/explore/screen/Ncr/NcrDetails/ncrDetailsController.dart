@@ -1,16 +1,23 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/sessions/local_preference.dart';
 import 'package:konstruct/widget/pdfView/pdf_viewer_screen.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../ncrController.dart';
 
 class NcrDetailsController extends GetxController {
@@ -32,10 +39,11 @@ class NcrDetailsController extends GetxController {
   // Checker verification form state
   final verificationStatusController = TextEditingController();
   final verificationImages = <File>[].obs;
-  Rxn<File> get verificationImage =>
-      Rxn<File>(verificationImages.isNotEmpty ? verificationImages.first : null);
+  Rxn<File> get verificationImage => Rxn<File>(
+      verificationImages.isNotEmpty ? verificationImages.first : null);
 
-  Future<File> compressImageIfNeeded(File file, {int maxBytes = 400 * 1024}) async {
+  Future<File> compressImageIfNeeded(File file,
+      {int maxBytes = 400 * 1024}) async {
     try {
       if (!await file.exists()) return file;
       final originalSize = await file.length();
@@ -115,7 +123,8 @@ class NcrDetailsController extends GetxController {
     if (ncrId <= 0) return;
     try {
       isPreviewingReport.value = true;
-      final url = "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
+      final url =
+          "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
       debugPrint("Previewing NCR Report from: $url");
 
       final response = await getHttp(url);
@@ -205,7 +214,8 @@ class NcrDetailsController extends GetxController {
     if (ncrId <= 0) return;
     try {
       isDownloadingReport.value = true;
-      final url = "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
+      final url =
+          "https://konstruct.world/checklists/ncr/$ncrId/download-report/";
       debugPrint("Downloading NCR Report from: $url");
 
       final response = await getHttp(url);
@@ -307,8 +317,8 @@ class NcrDetailsController extends GetxController {
     isSubmitting.value = true;
     try {
       final token = await LocalPreference.getAccessToken();
-      final uri = Uri.parse(
-          "https://konstruct.world/checklists/ncr/$id/maker-submit/");
+      final uri =
+          Uri.parse("https://konstruct.world/checklists/ncr/$id/maker-submit/");
 
       final request = http.MultipartRequest("POST", uri)
         ..headers["Authorization"] = "Bearer $token"

@@ -16,7 +16,7 @@ class ChecklistStatusResponse {
       projectId: json['project_id'],
       role: json['role'],
       allowedItemStatuses:
-      List<String>.from(json['allowed_item_statuses'] ?? []),
+          List<String>.from(json['allowed_item_statuses'] ?? []),
       results: (json['results'] as List<dynamic>)
           .map((e) => FlatChecklistStatus.fromJson(e))
           .toList(),

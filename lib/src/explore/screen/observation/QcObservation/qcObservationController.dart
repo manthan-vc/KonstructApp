@@ -1,29 +1,35 @@
+// Dart imports:
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+// Project imports:
 import 'package:konstruct/apiServices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
-import 'package:http_parser/http_parser.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:konstruct/src/home/model/project_by_user_model.dart';
-import 'package:konstruct/widget/toast_dialog.dart';
 import 'package:konstruct/widget/mark_image_screen.dart';
-import '../observation_items_controller.dart';
-import '../observation_list_items_screen.dart';
-
+import 'package:konstruct/widget/toast_dialog.dart';
+import '../../../../checklist/model/add/checklist_category_model.dart';
 import '../../new_forms/model/assign_user_model.dart';
 import '../../new_forms/model/assign_user_role_model.dart';
 import '../../new_forms/model/manual_floor_model.dart';
 import '../../new_forms/model/manual_phase_model.dart';
 import '../../new_forms/model/manual_stage_model.dart';
 import '../../new_forms/model/manual_tower_model.dart';
-import '../../../../checklist/model/add/checklist_category_model.dart';
+import '../observation_items_controller.dart';
+import '../observation_list_items_screen.dart';
 
 class ObservationItemDraft {
   final TextEditingController gapTypeController = TextEditingController();

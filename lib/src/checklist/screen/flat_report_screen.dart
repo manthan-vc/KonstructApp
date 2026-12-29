@@ -1,11 +1,16 @@
+// Dart imports:
 import 'dart:io';
 
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:konstruct/constant/color_constant.dart';
 import 'package:path_provider/path_provider.dart';
 
+// Project imports:
+import 'package:konstruct/constant/color_constant.dart';
 import '../../../widget/custom_text_t.dart';
 import '../../../widget/pdfView/pdf_viewer_screen.dart';
 import '../controller/flat_report_controller.dart';

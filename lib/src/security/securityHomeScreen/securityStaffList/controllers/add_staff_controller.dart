@@ -1,12 +1,19 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:io';
-import 'package:get/get.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
-import 'package:image_picker/image_picker.dart';
 
 class AddStaffController extends GetxController {
   final formKey = GlobalKey<FormState>();

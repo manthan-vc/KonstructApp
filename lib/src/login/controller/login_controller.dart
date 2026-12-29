@@ -1,9 +1,17 @@
+// Dart imports:
 import 'dart:convert';
 import 'dart:developer';
-import 'package:firebase_messaging/firebase_messaging.dart';
+
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:ndialog/ndialog.dart';
+
+// Project imports:
 import 'package:konstruct/apiservices/core_http.dart';
 import 'package:konstruct/constant/application_url.dart';
 import 'package:konstruct/sessions/local_preference.dart';
@@ -12,7 +20,6 @@ import 'package:konstruct/src/login/model/token_model.dart';
 import 'package:konstruct/src/profile/model/profile_model.dart';
 import 'package:konstruct/src/security/securityBottomBar/screens/security_bottom_navigation_screen.dart';
 import 'package:konstruct/widget/toast_dialog.dart';
-import 'package:ndialog/ndialog.dart';
 import '../../../pushNotification/firebase_api.dart';
 import '../../../widget/loading_dialog.dart';
 import '../../staff/staffBottomBar/screens/staff_bottom_navigation_screen.dart';
