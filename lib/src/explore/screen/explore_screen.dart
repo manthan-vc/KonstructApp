@@ -3,6 +3,7 @@ import 'dart:io';
 
 // Flutter imports:
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 // Package imports:
 import 'package:get/get.dart';
@@ -16,6 +17,7 @@ import 'package:konstruct/src/explore/screen/Ncr/ncr.dart';
 import 'package:konstruct/src/explore/screen/NewHoto/newHoto.dart';
 import 'package:konstruct/src/explore/screen/NewSafetyObservation/newSafetyObservation.dart';
 import 'package:konstruct/src/explore/screen/SafePermit/safePermit.dart';
+import 'package:konstruct/src/explore/screen/SafetyPermit/safetyPermit.dart';
 import 'package:konstruct/src/explore/screen/new_forms/screen/new_form_screen.dart';
 import 'package:konstruct/src/explore/screen/observation/observation_list_items_screen.dart';
 import 'package:konstruct/src/project/screen/project_screen.dart';
@@ -36,6 +38,8 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
+  bool _useWebPermit = true;
+  bool _useWebObservation = true;
 
   @override
   void dispose() {
@@ -76,15 +80,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
         icon: Icons.visibility_outlined,
         color: const Color(0xFFDB2777),
         description: 'Safety Observations & Hazards',
+        customFooter: _buildModeToggleFooter(
+          accentColor: const Color(0xFFDB2777),
+          webEndColor: const Color(0xFFEC4899),
+          appStartColor: const Color(0xFFBE185D),
+          useWeb: _useWebObservation,
+          onChanged: (val) {
+            setState(() => _useWebObservation = val);
+            if (!val) {
+              _showComingSoonSnackbar();
+            }
+          },
+        ),
         onTap: () {
-          // Get.to(
-          //   () => const SafetyObservation(),
-          //   transition: Transition.cupertino,
-          // );
-          Get.to(
-            () => const NewSafetyObservation(),
-            transition: Transition.cupertino,
-          );
+          if (_useWebObservation) {
+            Get.to(
+              () => const SafetyObservation(),
+              transition: Transition.cupertino,
+            );
+          } else {
+            _showComingSoonSnackbar();
+            // Get.to(
+            //   () => const NewSafetyObservation(),
+            //   transition: Transition.cupertino,
+            // );
+          }
         },
       ),
       _ExploreModuleItem(
@@ -93,11 +113,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
         icon: Icons.assignment_turned_in_outlined,
         color: const Color(0xFF7C3AED),
         description: 'Permit To Work Authorization',
+        customFooter: _buildModeToggleFooter(
+          accentColor: const Color(0xFF7C3AED),
+          webEndColor: const Color(0xFF9333EA),
+          appStartColor: const Color(0xFF4F46E5),
+          useWeb: _useWebPermit,
+          onChanged: (val) => setState(() => _useWebPermit = val),
+        ),
         onTap: () {
-          Get.to(
-            () => SafePermit(),
-            transition: Transition.cupertino,
-          );
+          if (_useWebPermit) {
+            Get.to(
+              () => SafetyPermit(),
+              transition: Transition.cupertino,
+            );
+          } else {
+            Get.to(
+              () => const SafePermit(),
+              transition: Transition.cupertino,
+            );
+          }
         },
       ),
     ];
@@ -648,30 +682,296 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Bottom action affordance
-                Row(
-                  children: [
-                    Text(
-                      "Launch",
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                // Bottom action affordance (or custom mode toggle footer)
+                if (item.customFooter != null)
+                  item.customFooter!
+                else
+                  Row(
+                    children: [
+                      Text(
+                        "Launch",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: item.color,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
                         color: item.color,
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 13,
-                      color: item.color,
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  // ─── Coming Soon Snackbar ──────────────────────────────────────────────────
+
+  void _showComingSoonSnackbar() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        duration: const Duration(milliseconds: 2600),
+        content: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFBE185D),
+                Color(0xFFDB2777),
+                Color(0xFFEC4899),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFDB2777).withValues(alpha: 0.35),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.rocket_launch_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Coming Soon!',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Native Safety Observation is under development. Use Web view for now.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─── Animated Mode Toggle Footer (Web / App) ───────────────────────────────
+
+  Widget _buildModeToggleFooter({
+    required Color accentColor,
+    required Color webEndColor,
+    required Color appStartColor,
+    required bool useWeb,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 28,
+            padding: const EdgeInsets.all(2.5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: accentColor.withValues(alpha: 0.22),
+              ),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Stack(
+                  children: [
+                    // Sliding active thumb
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      alignment:
+                          useWeb ? Alignment.centerLeft : Alignment.centerRight,
+                      child: Container(
+                        width: constraints.maxWidth / 2,
+                        height: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: useWeb
+                                ? [accentColor, webEndColor]
+                                : [appStartColor, accentColor],
+                          ),
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accentColor.withValues(alpha: 0.28),
+                              blurRadius: 6,
+                              offset: const Offset(0, 1.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Interactive labels
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              if (!useWeb) {
+                                HapticFeedback.selectionClick();
+                                onChanged(true);
+                              }
+                            },
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.language_rounded,
+                                        size: 11.5,
+                                        color: useWeb
+                                            ? Colors.white
+                                            : const Color(0xFF64748B),
+                                      ),
+                                      const SizedBox(width: 2.5),
+                                      AnimatedDefaultTextStyle(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: useWeb
+                                              ? Colors.white
+                                              : const Color(0xFF64748B),
+                                        ),
+                                        child: const Text('Web'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              if (useWeb) {
+                                HapticFeedback.selectionClick();
+                                onChanged(false);
+                              }
+                            },
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.phone_android_rounded,
+                                        size: 11.5,
+                                        color: !useWeb
+                                            ? Colors.white
+                                            : const Color(0xFF64748B),
+                                      ),
+                                      const SizedBox(width: 2.5),
+                                      AnimatedDefaultTextStyle(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: !useWeb
+                                              ? Colors.white
+                                              : const Color(0xFF64748B),
+                                        ),
+                                        child: const Text('App'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: accentColor.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            transitionBuilder: (child, anim) =>
+                ScaleTransition(scale: anim, child: child),
+            child: Icon(
+              Icons.arrow_forward_rounded,
+              key: ValueKey(useWeb),
+              size: 13.5,
+              color: useWeb ? accentColor : appStartColor,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -684,6 +984,7 @@ class _ExploreModuleItem {
   final IconData icon;
   final Color color;
   final String description;
+  final Widget? customFooter;
   final VoidCallback onTap;
 
   const _ExploreModuleItem({
@@ -692,6 +993,7 @@ class _ExploreModuleItem {
     required this.icon,
     required this.color,
     required this.description,
+    this.customFooter,
     required this.onTap,
   });
 }

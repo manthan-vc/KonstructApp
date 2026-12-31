@@ -565,9 +565,31 @@ class RaiseSafePermitDetailsController extends GetxController {
           'PTW-$currentPermitId')
       .toString();
 
-  String get templateName =>
-      (permitDetail.value?['template_name'] ?? 'General Safe Permit')
-          .toString();
+  String get templateName {
+    final candidates = [
+      permitDetail.value?['template_name'],
+      templateMap['name'],
+      templateMap['title'],
+      templateMap['template_name'],
+      templateSnapshotMap['name'],
+      templateSnapshotMap['title'],
+      templateSnapshotMap['template_name'],
+      headerConfig['title'],
+      headerConfig['name'],
+      headerConfig['permit_type'],
+      formData['template_name'],
+      formData['permit_type'],
+      formData['work_type'],
+    ];
+
+    for (final raw in candidates) {
+      final val = raw?.toString().trim() ?? '';
+      if (val.isNotEmpty && val.toLowerCase() != 'null') {
+        return val;
+      }
+    }
+    return '';
+  }
 
   String get currentStatus =>
       (permitDetail.value?['current_status'] ?? 'Pending').toString();
@@ -2603,7 +2625,9 @@ class RaiseSafePermitDetailsController extends GetxController {
 
       final normalizedDate = formatTbtDateDdMmYyyy(dateOfTraining);
       final sheetMap = <String, dynamic>{
-        "topic": topic.trim().isNotEmpty ? topic.trim() : templateName,
+        "topic": topic.trim().isNotEmpty
+            ? topic.trim()
+            : (templateName.isNotEmpty ? templateName : 'Safety Training'),
         "format_no": (formatNo != null && formatNo.trim().isNotEmpty)
             ? formatNo.trim()
             : "ADL-OH&S-F003",

@@ -17,7 +17,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:konstruct/constant/color_constant.dart';
 import 'package:konstruct/constant/webview_helper.dart';
 import '../../../../widget/custom_text_t.dart';
-import 'MakerViewObservation/makerViewObservation.dart';
+import '../NewSafetyObservation/newSafetyObservation.dart';
 import 'RaiseSafetyObservation/raise_safety_observation.dart';
 import 'safety_observation_controller.dart';
 
@@ -242,7 +242,7 @@ class _SafetyObservationState extends State<SafetyObservation> {
                 return const SizedBox.shrink();
               }),
         body: !_showWebView
-            ? _buildNativeList()
+            ? const NewSafetyObservation(embedded: true)
             : Obx(() {
                 if (_webController.isApiLoading.value) {
                   return const Center(
@@ -589,134 +589,5 @@ class _SafetyObservationState extends State<SafetyObservation> {
               }),
       ),
     );
-  }
-
-  Widget _buildNativeList() {
-    return Obx(() {
-      if (_webController.isListLoading.value) {
-        return const Center(child: CircularProgressIndicator());
-      }
-
-      if (_webController.observations.isEmpty) {
-        return const Center(child: TText("No safety observations found."));
-      }
-
-      return RefreshIndicator(
-        onRefresh: () async {
-          await _webController.fetchObservations();
-        },
-        child: ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: _webController.observations.length,
-          itemBuilder: (context, index) {
-            final obs = _webController.observations[index];
-            final title = obs['unsafe_act_condition_category'] ?? "Unknown";
-            final desc = obs['unsafe_act_condition_description'] ?? "";
-            final location = obs['location_combined'] ?? "";
-            final risk = obs['risk'] ?? "";
-            final status = obs['status'] ?? "";
-            final dateStr = obs['created_at'] ?? "";
-
-            DateTime? date;
-            if (dateStr.isNotEmpty) {
-              date = DateTime.tryParse(dateStr);
-            }
-            final dateDisplay = date != null
-                ? "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}"
-                : "";
-
-            Color statusColor = Colors.grey;
-            if (status == 'PENDING_MAKER' || status == 'PENDING_CHECKER') {
-              statusColor = Colors.orange;
-            } else if (status == 'APPROVED') {
-              statusColor = Colors.green;
-            } else if (status == 'REJECTED') {
-              statusColor = Colors.red;
-            }
-
-            return GestureDetector(
-              onTap: () {
-                Get.to(() => const MakerViewObservation(),
-                    arguments: {'observation': obs});
-              },
-              child: Card(
-                elevation: 2,
-                margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                  color: statusColor.withValues(alpha: 0.3)),
-                            ),
-                            child: TText(
-                              status.replaceAll('_', ' '),
-                              style: TextStyle(
-                                  color: statusColor,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          TText(
-                            dateDisplay,
-                            style: const TextStyle(
-                                fontSize: 12, color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      TText(
-                        "$title - $risk",
-                        style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87),
-                      ),
-                      const SizedBox(height: 6),
-                      TText(
-                        desc,
-                        style: const TextStyle(
-                            fontSize: 13, color: Colors.black54),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on_outlined,
-                              size: 14, color: Colors.grey),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: TText(
-                              location,
-                              style: const TextStyle(
-                                  fontSize: 12, color: Colors.grey),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      );
-    });
   }
 }

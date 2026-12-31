@@ -13,7 +13,9 @@ import 'NewSafetyObservationController.dart';
 import 'new_safety_observation_model.dart';
 
 class NewSafetyObservation extends StatefulWidget {
-  const NewSafetyObservation({super.key});
+  final bool embedded;
+
+  const NewSafetyObservation({super.key, this.embedded = false});
 
   @override
   State<NewSafetyObservation> createState() => _NewSafetyObservationState();
@@ -25,6 +27,56 @@ class _NewSafetyObservationState extends State<NewSafetyObservation> {
 
   @override
   Widget build(BuildContext context) {
+    final bodyContent = RefreshIndicator(
+      color: const Color(0xFFEA580C),
+      onRefresh: () => controller.fetchObservations(isRefresh: true),
+      child: SingleChildScrollView(
+        controller: controller.scrollController,
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top Hero Banner
+            _buildTopBanner(context),
+            const SizedBox(height: 14),
+
+            // Summary Key Metrics Cards
+            _buildMetricsSection(),
+            const SizedBox(height: 12),
+
+            // Quick Filter Pills (Risk & Categories)
+            _buildQuickFilterPills(),
+            const SizedBox(height: 14),
+
+            // Search Bar
+            _buildSearchBar(),
+            const SizedBox(height: 12),
+
+            // Section Tabs (Pending for Rectification, Pending for Review, All)
+            _buildTabSelector(),
+            const SizedBox(height: 14),
+
+            // Active Filters Bar (if any filter active)
+            _buildActiveFiltersIndicator(),
+
+            // Observations List with Infinite Scroll
+            _buildObservationsList(),
+            const SizedBox(height: 28),
+          ],
+        ),
+      ),
+    );
+
+    if (widget.embedded) {
+      return ColoredBox(
+        color: const Color(0xFFF8FAFC),
+        child: bodyContent,
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
@@ -121,48 +173,7 @@ class _NewSafetyObservationState extends State<NewSafetyObservation> {
           }),
         ),
       ),
-      body: RefreshIndicator(
-        color: const Color(0xFFEA580C),
-        onRefresh: () => controller.fetchObservations(isRefresh: true),
-        child: SingleChildScrollView(
-          controller: controller.scrollController,
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Hero Banner
-              _buildTopBanner(context),
-              const SizedBox(height: 14),
-
-              // Summary Key Metrics Cards
-              _buildMetricsSection(),
-              const SizedBox(height: 12),
-
-              // Quick Filter Pills (Risk & Categories)
-              _buildQuickFilterPills(),
-              const SizedBox(height: 14),
-
-              // Search Bar
-              _buildSearchBar(),
-              const SizedBox(height: 12),
-
-              // Section Tabs (Pending for Rectification, Pending for Review, All)
-              _buildTabSelector(),
-              const SizedBox(height: 14),
-
-              // Active Filters Bar (if any filter active)
-              _buildActiveFiltersIndicator(),
-
-              // Observations List with Infinite Scroll
-              _buildObservationsList(),
-              const SizedBox(height: 28),
-            ],
-          ),
-        ),
-      ),
+      body: bodyContent,
     );
   }
 

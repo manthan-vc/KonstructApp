@@ -185,16 +185,6 @@ class _SafePermitState extends State<SafePermit>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Obx(() => Text(
-                          '${controller.filteredPermitList.length} of ${controller.totalCount.value} permits',
-                          style: const TextStyle(
-                            color: Color(0xFF64748B),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        )),
                   ],
                 ),
               ),
@@ -919,7 +909,6 @@ class _SafePermitState extends State<SafePermit>
                   final key = tab['key'] as String;
                   final label = tab['label'] as String;
                   final icon = tab['icon'] as IconData;
-                  final count = tab['count'] as int;
                   final color = tab['color'] as Color;
                   final isSelected = selected == key;
 
@@ -931,7 +920,7 @@ class _SafePermitState extends State<SafePermit>
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
+                            horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? const Color(0xFF0F172A)
@@ -963,29 +952,6 @@ class _SafePermitState extends State<SafePermit>
                                 color: isSelected
                                     ? Colors.white
                                     : const Color(0xFF334155),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 1.5),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Colors.white.withValues(alpha: 0.2)
-                                    : const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '$count',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : (count > 0
-                                          ? color
-                                          : const Color(0xFF94A3B8)),
-                                ),
                               ),
                             ),
                           ],

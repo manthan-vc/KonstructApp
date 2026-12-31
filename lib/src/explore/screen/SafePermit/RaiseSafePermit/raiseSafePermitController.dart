@@ -1012,18 +1012,11 @@ class RaiseSafePermitController extends GetxController {
     if (tbtAttendanceRows.isEmpty) {
       tbtAttendanceRows.add({
         'name': '',
-        'contractor': effectiveContractor,
-        'designation': 'Workman',
+        'contractor': '',
+        'designation': '',
         'has_signature': false,
         'signature_bytes': null,
       });
-    } else {
-      for (final r in tbtAttendanceRows) {
-        if (r['contractor'] == null ||
-            r['contractor'].toString().trim().isEmpty) {
-          r['contractor'] = effectiveContractor;
-        }
-      }
     }
   }
 
@@ -1787,14 +1780,14 @@ class RaiseSafePermitController extends GetxController {
                     : specialSectionValues['tbt_person_${i}_contractor']?.text)
                 ?.toString()
                 .trim() ??
-            effectiveContractor;
+            '';
         final designation =
             ((row['designation']?.toString().trim().isNotEmpty == true)
                         ? row['designation']
                         : specialSectionValues['tbt_person_${i}_desig']?.text)
                     ?.toString()
                     .trim() ??
-                'Workman';
+                '';
         final Uint8List? sigData = row['signature_bytes'] as Uint8List?;
         final bool hasSig = row['has_signature'] == true &&
             sigData != null &&
@@ -1806,9 +1799,8 @@ class RaiseSafePermitController extends GetxController {
           "question_id": firstQuestionId,
           "person_name":
               personName.isNotEmpty ? personName : 'Workman ${i + 1}',
-          "contractor_name":
-              contractor.isNotEmpty ? contractor : effectiveContractor,
-          "designation": designation.isNotEmpty ? designation : 'Workman',
+          "contractor_name": contractor,
+          "designation": designation,
         });
         inlineTbtSigs.add(hasSig ? sigData : null);
       }
@@ -2069,22 +2061,21 @@ class RaiseSafePermitController extends GetxController {
                     : specialSectionValues['tbt_person_${i}_contractor']?.text)
                 ?.toString()
                 .trim() ??
-            defaultContractor;
+            '';
         final designation =
             (row['designation']?.toString().trim().isNotEmpty == true
                         ? row['designation']
                         : specialSectionValues['tbt_person_${i}_desig']?.text)
                     ?.toString()
                     .trim() ??
-                'Workman';
+                '';
 
         tbtRowsList.add({
           "question_id": firstQId,
           "person_name":
               personName.isNotEmpty ? personName : 'Workman ${i + 1}',
-          "contractor_name":
-              contractor.isNotEmpty ? contractor : defaultContractor,
-          "designation": designation.isNotEmpty ? designation : 'Workman',
+          "contractor_name": contractor,
+          "designation": designation,
         });
 
         // Attach compressed attendee signature if present

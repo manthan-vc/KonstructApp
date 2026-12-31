@@ -19,10 +19,10 @@ subprojects {
 subprojects {
     afterEvaluate {
         extensions.findByType<com.android.build.api.dsl.LibraryExtension>()?.apply {
-            compileSdk = 36
+            compileSdk = 37
         }
         extensions.findByType<com.android.build.api.dsl.ApplicationExtension>()?.apply {
-            compileSdk = 36
+            compileSdk = 37
         }
     }
 }

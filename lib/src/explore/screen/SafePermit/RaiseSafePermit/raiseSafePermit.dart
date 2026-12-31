@@ -5126,8 +5126,8 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                           onTap: () {
                             controller.tbtAttendanceRows.add({
                               'name': '',
-                              'contractor': controller.effectiveContractor,
-                              'designation': 'Workman',
+                              'contractor': '',
+                              'designation': '',
                               'has_signature': false,
                               'signature_bytes': null,
                             });
@@ -5213,6 +5213,23 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                             if (ctrlName != null && ctrlName.isNotEmpty) {
                               controller.tbtAttendanceRows[i]['name'] =
                                   ctrlName;
+                            }
+                            final ctrlDesig = controller
+                                .specialSectionValues['tbt_person_${i}_desig']
+                                ?.text
+                                .trim();
+                            if (ctrlDesig != null) {
+                              controller.tbtAttendanceRows[i]['designation'] =
+                                  ctrlDesig;
+                            }
+                            final ctrlContractor = controller
+                                .specialSectionValues[
+                                    'tbt_person_${i}_contractor']
+                                ?.text
+                                .trim();
+                            if (ctrlContractor != null) {
+                              controller.tbtAttendanceRows[i]['contractor'] =
+                                  ctrlContractor;
                             }
                           }
                           controller.tbtAttendanceRows.refresh();
@@ -5533,17 +5550,12 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
     final nameCtrl = _getSpecialSectionTextController(
         'tbt_person_${index}_name',
         defaultValue: row['name']?.toString() ?? '');
-    final String currentContractor =
-        (row['contractor']?.toString().trim().isNotEmpty == true)
-            ? row['contractor'].toString().trim()
-            : controller.effectiveContractor;
-    row['contractor'] = currentContractor;
-
-    final String currentDesignation =
-        (row['designation']?.toString().trim().isNotEmpty == true)
-            ? row['designation'].toString().trim()
-            : 'Workman';
-    row['designation'] = currentDesignation;
+    final desigCtrl = _getSpecialSectionTextController(
+        'tbt_person_${index}_desig',
+        defaultValue: row['designation']?.toString() ?? '');
+    final contractorCtrl = _getSpecialSectionTextController(
+        'tbt_person_${index}_contractor',
+        defaultValue: row['contractor']?.toString() ?? '');
 
     final bool hasSig = row['has_signature'] == true;
     final Uint8List? sigBytes = row['signature_bytes'] as Uint8List?;
@@ -5684,18 +5696,23 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFCBD5E1)),
                       ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          currentDesignation,
-                          style: const TextStyle(
+                      child: TextField(
+                        controller: desigCtrl,
+                        style: const TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF0F172A),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F172A)),
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          hintText: 'Enter designation',
+                          hintStyle:
+                              TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                          contentPadding: EdgeInsets.symmetric(vertical: 9),
+                          border: InputBorder.none,
                         ),
+                        onChanged: (val) {
+                          row['designation'] = val;
+                        },
                       ),
                     ),
                   ],
@@ -5706,7 +5723,7 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
 
           const SizedBox(height: 8),
 
-          // Name of Contractor Field (Auto-filled & Non-editable)
+          // Name of Contractor Field (Manual Entry)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -5724,18 +5741,23 @@ class _RaiseSafePermitState extends State<RaiseSafePermit> {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: const Color(0xFFCBD5E1)),
                 ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    currentContractor,
-                    style: const TextStyle(
+                child: TextField(
+                  controller: contractorCtrl,
+                  style: const TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF0F172A),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF0F172A)),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    hintText: 'Enter contractor name',
+                    hintStyle:
+                        TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                    contentPadding: EdgeInsets.symmetric(vertical: 9),
+                    border: InputBorder.none,
                   ),
+                  onChanged: (val) {
+                    row['contractor'] = val;
+                  },
                 ),
               ),
             ],

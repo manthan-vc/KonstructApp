@@ -140,9 +140,52 @@ class FloorLevelChecklistController extends GetxController {
   }
 
   var floorChecklistResponse = Rxn<CheckListModelCSM>();
+  var allChecklists = <Checklist>[].obs;
   var floorNotificationCount = 0.obs;
   var floorNotificationLoading = false.obs;
   var role = "".obs;
+
+  List<Checklist> _extractChecklistsFromJson(dynamic jsonData) {
+    final List<Checklist> extracted = [];
+    if (jsonData is! Map) return extracted;
+
+    void addIfUnique(Checklist checklist) {
+      if (checklist.items == null || checklist.items!.isEmpty) return;
+      if (checklist.id == null) {
+        extracted.add(checklist);
+        return;
+      }
+      if (!extracted.any((e) => e.id == checklist.id)) {
+        extracted.add(checklist);
+      }
+    }
+
+    void addFromList(dynamic rawList) {
+      if (rawList is! List) return;
+      for (final raw in rawList) {
+        if (raw is! Map) continue;
+        final map = Map<String, dynamic>.from(raw);
+        if (map.containsKey('assigned_to_me') ||
+            map.containsKey('available_for_me') ||
+            map.containsKey('checklists')) {
+          final result = Results.fromJson(map);
+          for (final c in result.assignedToMe ?? const <Checklist>[]) {
+            addIfUnique(c);
+          }
+          for (final c in result.availableForMe ?? const <Checklist>[]) {
+            addIfUnique(c);
+          }
+        } else if (map.containsKey('items') || map.containsKey('id')) {
+          addIfUnique(Checklist.fromJson(map));
+        }
+      }
+    }
+
+    addFromList(jsonData['results']);
+    addFromList(jsonData['user_generated_checklists']);
+    addFromList(jsonData['tracked_checklists']);
+    return extracted;
+  }
 
   Future<void> fetchTowerChecklistData({
     required String projectId,
@@ -153,30 +196,80 @@ class FloorLevelChecklistController extends GetxController {
   }) async {
     try {
       role.value = await LocalPreference.getRole();
+      final normalizedRole = role.value.trim().toLowerCase();
       floorNotificationLoading.value = true;
+      submittedItemIds.clear();
+
       final url = "${ApplicationUrl.baseUrl}checklists/transfer-getchchklist/"
           "?project_id=$projectId"
           "&tower_id=$towerId"
           "&building_id=$buildingId"
           "&phase_id=$phaseId"
           "&level_id=$levelId"
-          "&role_id=$role"
+          "&role_id=${role.value}"
           "&limit=50"
           "&offset=0";
 
       final response = await getHttp(url);
+      final List<Checklist> mergedChecklists = [];
+      CheckListModelCSM? model;
+
+      void mergeUnique(List<Checklist> source) {
+        for (final c in source) {
+          if (c.items == null || c.items!.isEmpty) continue;
+          if (c.id == null || !mergedChecklists.any((e) => e.id == c.id)) {
+            mergedChecklists.add(c);
+          }
+        }
+      }
 
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
-        if (role.value.trim().toLowerCase() == "intializer" ||
-            role.value.trim().toLowerCase() == "maker") {
-          initializerList.value = (jsonData['results'] as List)
+        if (normalizedRole == "intializer" || normalizedRole == "maker") {
+          initializerList.value = (jsonData['results'] as List? ?? [])
               .map((e) => Checklist.fromJson(e))
               .toList();
         }
-        final model = CheckListModelCSM.fromJson(jsonData);
-        floorChecklistResponse.value = model;
-        floorNotificationCount.value = model.count ?? 0;
+        model = CheckListModelCSM.fromJson(jsonData);
+        mergeUnique(_extractChecklistsFromJson(jsonData));
+      }
+
+      // Fetch all floor checklists via initializer view so maker/checker can
+      // also view checklists that are currently pending for another role.
+      if (normalizedRole != "intializer" && normalizedRole != "initializer") {
+        try {
+          final allUrl =
+              "${ApplicationUrl.baseUrl}checklists/transfer-getchchklist/"
+              "?project_id=$projectId"
+              "&tower_id=$towerId"
+              "&building_id=$buildingId"
+              "&phase_id=$phaseId"
+              "&level_id=$levelId"
+              "&role_id=intializer"
+              "&limit=50"
+              "&offset=0";
+          final allResponse = await getHttp(allUrl);
+          if (allResponse.statusCode == 200) {
+            final allJsonData = jsonDecode(allResponse.body);
+            mergeUnique(_extractChecklistsFromJson(allJsonData));
+            model ??= CheckListModelCSM.fromJson(allJsonData);
+          }
+        } catch (e) {
+          log("Failed to fetch all floor checklists: $e");
+        }
+      }
+
+      if (model != null || mergedChecklists.isNotEmpty) {
+        floorChecklistResponse.value = model ??
+            CheckListModelCSM(
+              count: mergedChecklists.length,
+              results: [],
+              userGeneratedChecklists: [],
+            );
+        allChecklists.value = mergedChecklists;
+        floorNotificationCount.value = mergedChecklists.isNotEmpty
+            ? mergedChecklists.length
+            : (model?.count ?? 0);
       } else {
         _setEmptyTowerChecklist();
       }
@@ -193,6 +286,8 @@ class FloorLevelChecklistController extends GetxController {
       results: [],
       userGeneratedChecklists: [],
     );
+    allChecklists.clear();
+    initializerList.clear();
     floorNotificationCount.value = 0;
   }
 
